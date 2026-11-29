@@ -15,6 +15,31 @@ const publicPages = [
   '/us/accounts', '/us/fire', '/us/tax-calculator', '/us/rewards',
 ];
 
+test('Wealth Rank shows whole currency amounts and percentile bands at different card widths', async ({ page }) => {
+  await page.goto('/wealth-rank');
+  await page.evaluate(() => document.fonts.ready);
+  await page.getByRole('button', { name: 'Enter one total' }).click();
+  await page.locator('#projection > summary').click();
+  const figures = page.locator('#wealthNetWorth, #wealthPercentile, .metric-item strong, .benchmark strong, #projectedNetWorth, #projectedGrowth');
+
+  for (const width of [320, 897, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [input, formatted] of [['395000', '$395,000'], ['-123456789', '-$123,456,789'], ['999999999999999', '$999,999,999,999,999']]) {
+      await page.locator('#wealthDirectTotal').fill(input);
+      await expect(page.locator('#wealthNetWorth')).toHaveText(formatted);
+      const broken = await figures.evaluateAll((elements) => elements.filter((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const box = element.getBoundingClientRect();
+        const text = Array.from(range.getClientRects()).filter(rect => rect.width > 0);
+        return !text.length || text.some(rect =>
+          Math.abs(rect.top - text[0].top) > 1 || rect.left < box.left - 1 || rect.right > box.right + 1);
+      }).map(element => element.id));
+      expect(broken, `${formatted} at ${width}px`).toEqual([]);
+    }
+  }
+});
+
 for (const width of [320, 768, 1440]) {
   test(`public pages reflow and pass automated accessibility checks at ${width}px`, async ({ page }) => {
     test.setTimeout(120_000);

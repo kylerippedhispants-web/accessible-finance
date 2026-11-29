@@ -701,11 +701,11 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <span class="result-status">Estimate ready</span>
           </div>
           <div class="result-summary">
-            <div>
+            <div class="wealth-primary-amount">
               <div class="result-label">Estimated household net worth</div>
-              <div class="result-number" id="wealthNetWorth">$395,000</div>
-              <p class="result-caption" id="wealthRankCaption">Your comparison updates when you change an input.</p>
+              <div class="result-number wealth-money" id="wealthNetWorth">$395,000</div>
             </div>
+            <p class="result-caption" id="wealthRankCaption">Your comparison updates when you change an input.</p>
             <div class="rank-callout">
               <strong id="wealthPercentile">44th</strong>
               <span id="wealthPercentileLabel">national percentile</span>
@@ -792,9 +792,9 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 
           <div class="projection-summary" aria-live="polite">
             <div class="projection-total">
-              <div>
+              <div class="wealth-primary-amount">
                 <span id="projectionHorizon">In 27 years</span>
-                <strong id="projectedNetWorth">$0</strong>
+                <strong id="projectedNetWorth" class="wealth-money">$0</strong>
               </div>
               <div class="projection-rank">
                 <span>Illustrative target-age band</span>
@@ -802,8 +802,8 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
               </div>
             </div>
             <div class="projection-metrics">
-              <div class="projection-metric"><span>Your added savings</span><strong id="projectedContributions">$0</strong></div>
-              <div class="projection-metric"><span>Estimated growth</span><strong id="projectedGrowth">$0</strong></div>
+              <div class="projection-metric"><span>Your added savings</span><strong id="projectedContributions" class="wealth-money">$0</strong></div>
+              <div class="projection-metric"><span>Estimated growth</span><strong id="projectedGrowth" class="wealth-money">$0</strong></div>
             </div>
             <div class="projection-bars" aria-label="Projection comparison">
               <div class="projection-bar"><span>Today</span><div class="projection-bar-track"><i class="projection-bar-fill" id="currentBar"></i></div><strong id="currentBarValue">$0</strong></div>
@@ -1499,6 +1499,16 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 
     function formatMoney(number) {
       return moneyFormatter.format(Math.round(number || 0));
+    }
+
+    function showMoney(element, value) {
+      const amount = formatMoney(value);
+      element.style.setProperty('--amount-length', amount.length);
+      // Long totals may reflow at a thousands separator when the text is enlarged.
+      const groups = amount.split(',');
+      const pieces = [groups[0]];
+      for (const group of groups.slice(1)) pieces.push(',', document.createElement('wbr'), group);
+      element.replaceChildren(...pieces);
     }
 
     function formatCompact(number) {
@@ -2438,7 +2448,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         nationalPercentile,
       };
 
-      output.netWorth.textContent = formatMoney(netWorth);
+      showMoney(output.netWorth, netWorth);
       output.nationalPercentile.textContent = ordinal(nationalPercentile);
       output.provincePercentile.textContent = ordinal(provincePercentile);
       output.agePercentile.textContent = ordinal(agePercentile);
@@ -2491,10 +2501,10 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       const formattedReturn = Number.isInteger(realReturnPercent) ? realReturnPercent.toFixed(0) : realReturnPercent.toFixed(1);
       output.realReturnHelp.textContent = `${formattedReturn}% is the assumed annual return after inflation.`;
       output.projectionHorizon.textContent = `At age ${targetAge} - ${years} ${years === 1 ? 'year' : 'years'}`;
-      output.projectedNetWorth.textContent = formatMoney(projected);
+      showMoney(output.projectedNetWorth, projected);
       output.projectedPercentile.textContent = ordinal(projectedPercentile);
-      output.projectedContributions.textContent = formatMoney(contributions);
-      output.projectedGrowth.textContent = formatMoney(growth);
+      showMoney(output.projectedContributions, contributions);
+      showMoney(output.projectedGrowth, growth);
       output.currentBarValue.textContent = formatCompact(latestResult.netWorth);
       output.projectionBarValue.textContent = formatCompact(projected);
       output.peerBarValue.textContent = formatCompact(targetPeer.median);

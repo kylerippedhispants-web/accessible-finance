@@ -293,6 +293,33 @@
 .af-tool :is(.result-number, .total-tax, .result-total) { font-size: clamp(2.1rem, 4.4vw, 4.6rem); line-height: 1.12; }
 .af-tool :is(.metric .value, .result-card .value, .summary-grid strong, .result-stats strong, .metric-item strong, .benchmark strong, .take-home-line strong) { font-size: clamp(1.125rem, 2vw, 1.65rem); line-height: 1.2; }
 .af-tool :is(.metric .label, .metric-item span, .benchmark span, .flow-insights span, .visual-kicker, .projection-head span, .breakdown th, .form-section-head span) { color: var(--tool-muted); letter-spacing: 0; font-family: var(--sans); font-size: .8125rem; line-height: 1.4; text-transform: none; }
+
+/* Wealth results follow the card width, even in a two-column workspace. */
+.wealth-results { container: wealth-results / inline-size; }
+.wealth-primary-amount, .wealth-results :is(.metric-item, .benchmark), .wealth-projection .projection-metric { container-type: inline-size; }
+.wealth-results .wealth-primary-amount { grid-column: 1 / -1; }
+.wealth-results .result-summary { grid-template-columns: minmax(0, 1fr) auto; row-gap: 1rem; }
+.wealth-results .result-caption { margin-top: 0; }
+.af-tool .wealth-results :is(.metric-item strong, .benchmark strong) { font-size: clamp(1rem, 20cqi, 1.65rem); white-space: nowrap; }
+.wealth-projection .projection-total { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.wealth-projection .projection-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.af-tool main .wealth-money {
+  font-size: clamp(1rem, calc(145cqi / var(--amount-length, 8)), var(--amount-max, 4.6rem));
+  line-height: 1.12;
+  overflow-wrap: normal;
+}
+.wealth-projection .projection-metric { --amount-max: 1.875rem; }
+@container wealth-results (max-width: 31rem) {
+  .wealth-results .result-summary { grid-template-columns: minmax(0, 1fr); }
+  .wealth-results .rank-callout { text-align: start; }
+  .wealth-results :is(.metric-strip, .benchmark-list) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wealth-results :is(.metric-item, .benchmark) { padding: .7rem; }
+  .wealth-results :is(.metric-item, .benchmark):nth-child(odd) { padding-inline-start: 0; border-inline-start: 0; }
+}
+@media (max-width: 48rem) {
+  .wealth-projection .projection-total { grid-template-columns: minmax(0, 1fr); }
+}
+
 .af-tool .calc-results > div:first-child { background: var(--tool-deep); color: var(--tool-paper); border-radius: .3rem; padding: var(--tool-pad); }
 .af-tool .calc-results > div:first-child :is(.total-tax, .result-sub) { color: var(--tool-paper); }
 .af-tool .calc-results > div:first-child .result-kicker { color: var(--tool-gold); font-weight: 650; }

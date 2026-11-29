@@ -1,0 +1,141 @@
+/* Shared referral directory for the Canadian and U.S. editions. */
+.af-rewards {
+  padding-block-end: clamp(3rem, 7vw, 6rem);
+  color: var(--af-ink);
+  background: var(--af-paper);
+  font: 400 var(--type-compact)/var(--line-compact) var(--af-sans);
+}
+.af-rewards :is(.rewards-intro, .rewards-disclosure, .rewards-list, .rewards-note) {
+  width: min(calc(100% - 2 * var(--af-gutter)), 68rem);
+  margin-inline: auto;
+}
+.af-rewards :is(.rewards-intro, .rewards-list, .rewards-note) :is(h1, h2, h3) {
+  color: var(--af-deep);
+  font-family: var(--af-serif);
+  font-weight: 400;
+  letter-spacing: -.025em;
+}
+.af-rewards :is(.rewards-intro, .rewards-list, .rewards-note) :is(h1, h2, h3) em { color: var(--af-green); }
+.rewards-intro {
+  display: grid;
+  gap: .75rem;
+  padding-block: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 3.5vw, 3rem);
+}
+.rewards-intro h1 {
+  --type-title: clamp(3rem, 6vw, 5.5rem);
+  --line-title: 1;
+  margin: 0;
+  font-size: var(--type-title);
+  line-height: var(--line-title);
+}
+.rewards-intro > p {
+  max-width: 54ch;
+  margin: 0;
+  color: var(--af-muted);
+  font-size: var(--type-lead);
+  line-height: 1.5;
+}
+.af-rewards :is(.eyebrow, .reward-category) {
+  color: var(--af-green);
+  font: 650 var(--type-caption)/1.4 var(--af-sans);
+  letter-spacing: .035em;
+}
+.rewards-intro .eyebrow::before { background: currentColor; }
+.rewards-disclosure {
+  padding: 1rem clamp(1rem, 2.2vw, 1.75rem);
+  border-inline-start: .2rem solid var(--af-green);
+  background: var(--af-mint);
+  color: var(--af-deep);
+}
+.rewards-disclosure p { max-width: 78ch; margin: 0; }
+.rewards-list { padding-block-start: clamp(2rem, 4.5vw, 3.5rem); }
+.rewards-intro + .rewards-list { padding-block-start: 0; }
+.af-rewards :is(.rewards-list > h2, .rewards-note h2) {
+  margin: 0 0 .75rem;
+  font-size: var(--type-section);
+  line-height: var(--line-heading);
+}
+.rewards-list > p {
+  max-width: var(--af-measure);
+  margin: 0 0 1.5rem;
+  color: var(--af-muted);
+}
+.reward-entry {
+  display: grid;
+  gap: 1rem;
+  padding-block: clamp(1.5rem, 3.6vw, 2.75rem);
+  border-block-start: 1px solid var(--af-line);
+}
+.reward-entry:first-of-type { border-block-start-color: var(--af-deep); }
+.reward-entry:last-of-type { border-block-end: 1px solid var(--af-line); }
+.reward-info, .reward-actions { min-width: 0; }
+.reward-info { max-width: var(--af-measure); }
+.af-rewards .reward-info :is(h2, h3) {
+  margin-block: 0 .6rem;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1.08;
+}
+.reward-category { display: block; margin-bottom: .45rem; }
+.reward-info :is(p, ul, ol), .rewards-note :is(p, ul, ol) {
+  margin: .65rem 0 0;
+  color: var(--af-muted);
+}
+.af-rewards :is(.reward-info, .rewards-note) :is(ul, ol) { padding-inline-start: 1.3em; }
+.af-rewards li + li { margin-block-start: .25rem; }
+.af-rewards li::marker { color: var(--af-green); }
+.reward-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: .25rem;
+}
+.reward-actions :is(p, small) { margin: .25rem 0; color: var(--af-muted); font-size: var(--type-caption); }
+.af-rewards :where(.rewards-intro, .rewards-disclosure, .rewards-list, .rewards-note) a {
+  color: var(--af-green);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.af-rewards :where(.rewards-intro, .rewards-disclosure, .rewards-list, .rewards-note) a:hover { color: var(--af-deep); }
+.reward-actions > a { display: inline-flex; align-items: center; min-height: 44px; }
+.af-rewards a.reward-cta {
+  max-width: 100%;
+  padding: .65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--af-radius);
+  color: var(--af-white);
+  background: var(--af-deep);
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color var(--af-fast) var(--af-ease);
+}
+.af-rewards a.reward-cta:hover { background: var(--af-green); color: var(--af-white); }
+.af-rewards a.reward-cta:focus-visible { outline-color: var(--af-deep); }
+.rewards-note {
+  margin-block-start: clamp(1.75rem, 4vw, 3.5rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius);
+  background: var(--af-white);
+}
+.rewards-note :is(p, ul, ol) { max-width: var(--af-measure); }
+.af-rewards:has(> .newsletter-section:last-child) { padding-block-end: 0; }
+@media (min-width: 52rem) {
+  .rewards-intro {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 6vw, 5rem);
+    align-items: end;
+  }
+  .rewards-intro .eyebrow { grid-column: 1 / -1; }
+  .rewards-intro > p { padding-block-end: .2rem; }
+  .reward-entry:has(.reward-actions) {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, .47fr);
+    column-gap: clamp(2rem, 6vw, 5rem);
+  }
+  .reward-actions {
+    align-self: center;
+    padding-inline-start: clamp(1.25rem, 3vw, 2rem);
+    border-inline-start: 1px solid var(--af-line);
+  }
+}
