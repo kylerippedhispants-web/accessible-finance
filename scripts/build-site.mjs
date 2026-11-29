@@ -76,7 +76,7 @@ for (const entry of await readdir(output, { withFileTypes: true, recursive: true
   if (!entry.isFile() || extname(entry.name) !== '.html') continue;
   const file = join(entry.parentPath, entry.name);
   const page = relative(output, file).replaceAll('\\', '/');
-  if (page === 'accessible-money-privacy.html' || page === 'stock-tracker-privacy.html' || page.startsWith('tidepost-')) continue;
+  if (['accessible-money-privacy.html', 'stock-tracker-privacy.html', 'finance-dashboard-privacy.html'].includes(page) || page.startsWith('tidepost-')) continue;
   const editorial = editorialPages.has(page) || page.startsWith('guides/');
   const source = await readFile(file, 'utf8');
   if (page === 'index.html') {
