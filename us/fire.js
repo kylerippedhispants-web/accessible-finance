@@ -59,10 +59,12 @@
     const end = Math.max(start, Math.round(targetAge));
     const ages = new Set([start, end]);
     for (let age = start + 5; age < end; age += 5) ages.add(age);
-    return Array.from(ages).sort((a, b) => a - b).slice(0, 9);
+    return Array.from(ages).sort((a, b) => a - b);
   }
 
+  const reviewInputs = createFireInputReview(form);
   function update() {
+    if (!reviewInputs()) return;
     const currentAge = clamp(value('currentAge'), 18, 90);
     const targetAge = clamp(value('targetAge'), currentAge, 95);
     const income = Math.max(0, value('annualIncome'));

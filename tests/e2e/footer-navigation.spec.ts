@@ -6,6 +6,24 @@ test.beforeEach(async ({ context, baseURL }) => {
   await context.route('**/*', (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
 });
 
+test('Subscribe has a usable link when a guide is read without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  try {
+    await context.route('**/*', route => (
+      new URL(route.request().url()).origin === new URL(baseURL!).origin ? route.continue() : route.abort()
+    ));
+    const page = await context.newPage();
+    await page.goto('/guides/what-risk-means');
+    await expect(page.locator('.site-nav [data-open-newsletter]')).toHaveAttribute('href', 'https://accessiblefinance.substack.com/subscribe');
+    for (const path of ['/#newsletter', '/us/#newsletter', '/cash-flow#newsletter']) {
+      await page.goto(path);
+      await expect(page.locator('#newsletter a[href="https://accessiblefinance.substack.com/subscribe"]')).toBeVisible();
+    }
+  } finally {
+    await context.close();
+  }
+});
+
 for (const path of ['/', '/articles', '/guides/compound-interest', '/cash-flow?edition=ca', '/cash-flow?edition=us', '/us/', '/us/accounts', '/start-here', '/journal']) {
   test(`footer navigation matches the header edition and fits narrow screens on ${path}`, async ({ page }) => {
     await page.goto(path);

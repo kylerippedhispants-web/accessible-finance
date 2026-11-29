@@ -219,25 +219,35 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
   <a href="#newsletter" class="cta" data-open-newsletter>Subscribe</a>
 </div>
 
-<header class="legal-hero" id="main-content" tabindex="-1">
+<main class="contact-page" id="main-content" tabindex="-1">
+<header class="legal-hero">
   <a href="index.html" class="legal-back">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
     Back home
   </a>
-  <div class="updated">Contact Accessible Finance</div>
-  <h1>Questions and <em>corrections</em></h1>
-  <p class="lead">Found a factual error, a broken source, an accessibility problem, or a calculation that looks wrong? Send enough detail for us to reproduce and review it.</p>
+  <div class="contact-heading">
+    <div class="updated">Contact Accessible Finance</div>
+    <h1>Questions and <em>corrections</em></h1>
+    <p class="lead">Found an error, a broken source, or a page that is difficult to use? Tell us which page you visited and what happened.</p>
+    <a class="contact-email" href="mailto:accessiblefinanceca@gmail.com">accessiblefinanceca@gmail.com</a>
+  </div>
+  <nav class="contact-index" aria-label="Contact topics">
+    <a href="#contact-correction">Report a correction</a>
+    <a href="#contact-accessibility">Give accessibility feedback</a>
+    <a href="#contact-account">Ask about a Planner account</a>
+  </nav>
 </header>
 
-<main class="legal-body">
-  <section>
+<div class="legal-body">
+  <section class="contact-direct" id="contact-account">
     <h2>Contact the <em>publication</em></h2>
-    <p>Email <a href="mailto:accessiblefinanceca@gmail.com">accessiblefinanceca@gmail.com</a> for questions, corrections, accessibility feedback, or Planner privacy and account-deletion requests. You do not need a social media account or newsletter subscription to contact AF.</p>
+    <p>Use email for questions, corrections, accessibility feedback, or Planner privacy and account-deletion requests.</p>
+    <p>You can write to us without a social media account or newsletter subscription.</p>
     <p>Include the page URL and a short description. For a Planner account request, write from the email associated with that account; never include its password. Newsletter subscribers may also reply to a Dispatch email.</p>
     <p>Do not send account numbers, tax documents, passwords, government identification, or other sensitive financial information. Accessible Finance cannot provide personal investment, legal, accounting, or tax advice.</p>
   </section>
 
-  <section>
+  <section id="contact-correction">
     <h2>Report a <em>correction</em></h2>
     <p>A useful correction report includes:</p>
     <ul>
@@ -250,7 +260,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
     <p>Reports are checked against the source material and the process described in our <a href="editorial-policy.html">editorial and corrections policy</a>.</p>
   </section>
 
-  <section>
+  <section id="contact-accessibility">
     <h2>Accessibility <em>feedback</em></h2>
     <p>Please report keyboard traps, low-contrast text, labels that are unclear with a screen reader, text that clips at larger zoom levels, or interactions that do not work on your device. Include a screenshot or short description when practical.</p>
   </section>
@@ -264,6 +274,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
   <a href="editorial-policy.html" class="legal-back">Read our editorial standards
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
   </a>
+</div>
 </main>
 
 <footer class="site-footer">

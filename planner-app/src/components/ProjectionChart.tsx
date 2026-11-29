@@ -32,11 +32,11 @@ const DESKTOP_CHART = {
   margin: { top: 28, right: 24, bottom: 58, left: 78 },
 } as const;
 const COMPACT_CHART = {
-  width: 440,
-  height: 350,
-  margin: { top: 22, right: 12, bottom: 54, left: 68 },
+  width: 308,
+  height: 244,
+  margin: { top: 22, right: 12, bottom: 54, left: 72 },
 } as const;
-const COMPACT_QUERY = '(max-width: 600px)';
+const COMPACT_QUERY = '(max-width: 760px)';
 const EMPTY_MILESTONES: ProjectionMilestone[] = [];
 
 function compactChartSnapshot(): boolean {
@@ -328,7 +328,7 @@ export const ProjectionChart = memo(function ProjectionChart({
               {geometry.ticks.map((value) => (
                 <g key={value}>
                   <line x1={dimensions.margin.left} x2={dimensions.width - dimensions.margin.right} y1={geometry.y(value)} y2={geometry.y(value)} />
-                  <text x={dimensions.margin.left - 12} y={geometry.y(value) + 4} textAnchor="end">{formatCadCompact(value)}</text>
+                  <text x={dimensions.margin.left - (compact ? 8 : 12)} y={geometry.y(value) + 4} textAnchor="end">{formatCadCompact(value)}</text>
                 </g>
               ))}
               {xIndexes.map((index) => (
@@ -349,10 +349,11 @@ export const ProjectionChart = memo(function ProjectionChart({
                 const milestonePoint = baseline.find((row) => row.year === milestone.year);
                 if (!milestonePoint) return null;
                 const x = geometry.x(milestonePoint);
+                const alignsLeftOfMarker = x > dimensions.width / 2;
                 return (
                   <g key={`${milestone.kind}-${milestone.year}`} className={`chart-milestone ${milestone.kind}`}>
                     <line x1={x} x2={x} y1={dimensions.margin.top} y2={dimensions.height - dimensions.margin.bottom} />
-                    <text x={x + 6} y={dimensions.margin.top + 15 + index * 17}>{milestone.label}</text>
+                    <text x={x + (alignsLeftOfMarker ? -6 : 6)} y={dimensions.margin.top + 15 + index * 17} textAnchor={alignsLeftOfMarker ? 'end' : 'start'}>{milestone.label}</text>
                   </g>
                 );
               })}

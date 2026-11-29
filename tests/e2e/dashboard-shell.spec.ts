@@ -48,6 +48,24 @@ test('dashboard comparison starts aligned and its chart is keyboard and pointer 
   expect(axe.violations).toEqual([]);
 });
 
+test('keyboard route changes keep the new title below the sticky planner header', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 820 });
+  await openDemo(page);
+  await page.getByText('View projection as a data table').first().scrollIntoViewIfNeeded();
+
+  await page.getByRole('navigation', { name: 'Planner sections' }).getByRole('link', { name: 'Scenarios' }).focus();
+  await page.keyboard.press('Enter');
+
+  const title = page.getByRole('heading', { name: 'Scenarios', exact: true });
+  await expect(title).toBeVisible();
+  await expect(page.locator('#planner-main')).toBeFocused();
+  await expect.poll(async () => {
+    const header = await page.locator('.app-header').boundingBox();
+    const heading = await title.boundingBox();
+    return Boolean(header && heading && heading.y >= header.y + header.height);
+  }).toBe(true);
+});
+
 test('mobile drawer traps focus, locks scroll, and leaves the dashboard contained', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openDemo(page);
@@ -90,4 +108,20 @@ test('mobile drawer traps focus, locks scroll, and leaves the dashboard containe
   expect(await page.locator('.fire-overview').evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   expect(await page.locator('.chart-canvas').first().evaluate((chart) => chart.scrollWidth <= chart.clientWidth)).toBe(true);
   await expect(page.locator('.chart-inspector-card').first()).toBeVisible();
+});
+
+test('reselecting the current mobile page closes the drawer and route titles follow history', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openDemo(page);
+  await expect(page).toHaveTitle('Dashboard · Accessible Finance Planner');
+  const menu = page.locator('#planner-menu-button');
+  await menu.click();
+  await page.getByRole('link', { name: 'Dashboard', exact: true }).press('Enter');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await page.getByRole('link', { name: 'Income', exact: true }).press('Enter');
+  await expect(page).toHaveTitle('Income · Accessible Finance Planner');
+  await page.goBack();
+  await expect(page).toHaveTitle('Dashboard · Accessible Finance Planner');
 });

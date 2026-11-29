@@ -53,27 +53,33 @@
     });
   }
 
-  function initializeSimpleNavigation() {
+  function usesUsEdition() {
     const universal = document.body.hasAttribute('data-region-universal');
     let edition = new URLSearchParams(location.search).get('edition');
     if (universal && !['ca', 'us'].includes(edition)) {
       try { edition = localStorage.getItem('accessibleFinanceRegion'); } catch (_) { edition = 'ca'; }
     }
-    const us = isUsSite || (universal && edition === 'us');
+    return isUsSite || (universal && edition === 'us');
+  }
+
+  function initializeSimpleNavigation() {
+    const us = usesUsEdition();
     const root = (path) => new URL(path, shellSource).href;
+    const rewardsPath = us ? 'us/rewards.html' : 'earn.html';
     const groups = [
       ['Learn', us
         ? [['U.S. account guide', 'us/accounts.html'], ['FIRE explained', 'us/fire.html'], ['Newsletter articles', 'journal.html']]
         : [['Start with the basics', 'start-here.html'], ['All guides', 'articles.html'], ['Glossary', 'index.html#glossary'], ['Newsletter articles', 'journal.html']]],
       ['Tools', us
-        ? [['U.S. tax estimate', 'us/tax-calculator.html'], ['Cash flow', 'cash-flow.html?edition=us'], ['Quick FIRE calculator', 'us/fire.html#fire-planner']]
-        : [['Canadian tax estimate', 'tax-calculator.html'], ['Cash flow', 'cash-flow.html?edition=ca'], ['Quick FIRE calculator', 'fire.html#fire-calculator'], ['Wealth context', 'wealth-rank.html']]],
+        ? [['U.S. tax estimate', 'us/tax-calculator.html'], ['Cash flow', 'cash-flow.html?edition=us'], ['Quick FIRE calculator', 'us/fire.html#fire-planner'], ['Rewards', rewardsPath]]
+        : [['Canadian tax estimate', 'tax-calculator.html'], ['Cash flow', 'cash-flow.html?edition=ca'], ['Quick FIRE calculator', 'fire.html#fire-calculator'], ['Wealth context', 'wealth-rank.html'], ['Rewards', rewardsPath]]],
     ];
     const normalize = (url) => new URL(url, location.href).pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
     function makeLink(label, path) {
       const link = document.createElement('a');
       link.textContent = label;
       link.href = root(path);
+      if (path === rewardsPath) link.dataset.regionRewards = '';
       if (normalize(link.href) === normalize(location.href) && !link.hash) link.setAttribute('aria-current', 'page');
       return link;
     }
@@ -151,6 +157,15 @@
         footer.append(inner);
       }
       footer.classList.add('site-footer', 'shared-footer');
+      const brandRow = top.querySelector('.footer-brand .wordmark-row');
+      if (brandRow && brandRow.tagName !== 'A') {
+        const home = makeLink('', us ? 'us/index.html' : 'index.html');
+        home.className = 'footer-wordmark';
+        home.append(...brandRow.childNodes);
+        brandRow.replaceWith(home);
+      }
+      const brandDescription = top.querySelector('.footer-brand p');
+      if (brandDescription) brandDescription.textContent = 'Independent financial education. Free guides and tools for the money decisions you make every day.';
       top.querySelectorAll('.footer-col').forEach((column) => column.remove());
 
       function addColumn(label, links) {
@@ -181,15 +196,13 @@
         if (label === 'Tools') {
           const planner = makeLink(us ? 'Canadian Planner' : 'Planner', 'planner/');
           planner.dataset.plannerLink = '';
-          const rewards = makeLink('Rewards', us ? 'us/rewards.html' : 'earn.html');
-          rewards.dataset.regionRewards = '';
-          items.push(planner, rewards);
+          items.push(planner);
         }
         addColumn(label, items);
       });
 
       const subscribe = document.createElement('a');
-      subscribe.href = '#newsletter';
+      subscribe.href = document.getElementById('newsletter') ? '#newsletter' : 'https://accessiblefinance.substack.com/subscribe';
       subscribe.textContent = 'Subscribe';
       subscribe.dataset.openNewsletter = '';
       const instagram = makeLink('Instagram', 'https://www.instagram.com/accessible.finance?igsh=MXVobG52emdvMTBudw==');
@@ -214,6 +227,102 @@
     document.querySelectorAll('footer a').forEach((link) => {
       const label = link.textContent.trim().toLowerCase();
       if (label === 'beginner' || label === 'intermediate') link.href = root(`articles.html?cat=${label}`);
+    });
+  }
+
+  function initializeSiteSearch() {
+    const dialog = document.getElementById('af-search');
+    const actions = document.querySelector('.site-nav .nav-actions');
+    if (!dialog?.showModal || !actions) return;
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'af-search-trigger';
+    trigger.textContent = 'Search';
+    trigger.setAttribute('aria-label', 'Search Accessible Finance');
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', dialog.id);
+    const social = actions.querySelector('.nav-social');
+    if (social) social.replaceWith(trigger);
+    else actions.prepend(trigger);
+
+    const input = dialog.querySelector('input');
+    const status = dialog.querySelector('[role=status]');
+    const results = dialog.querySelector('ul');
+    const us = usesUsEdition();
+    let entries;
+    let loading;
+
+    function render() {
+      if (!entries) return;
+      const normalize = value => value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+        .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      const query = normalize(input.value).replace(/^(?:what (?:is|are)|definition of|define)\s+(?:(?:a|an|the)\s+)?/, '');
+      const terms = query.split(/\s+/).filter(Boolean);
+      const matches = entries.filter(item => us ? item.section !== 'Tool · Canada' : item.section !== 'Tool · US')
+        .map(item => {
+          const title = normalize(item.title);
+          const searchable = normalize([title, item.section, item.keywords].join(' '));
+          const titleMatches = terms.filter(term => title.includes(term)).length;
+          const prefixBonus = query && title.startsWith(query) ? terms.length + 1 : 0;
+          const exactBonus = query === title ? terms.length + 1 : 0;
+          return { item, score: terms.every(term => searchable.includes(term))
+            ? 1 + titleMatches + prefixBonus + exactBonus : 0 };
+        })
+        .filter(match => match.score)
+        .sort((a, b) => b.score - a.score);
+      const visible = terms.length ? matches : matches.slice(0, 4);
+      status.textContent = !terms.length ? 'Starting points' : !matches.length
+        ? 'No matches. Try a shorter phrase or browse all guides.'
+        : `${matches.length} ${matches.length === 1 ? 'result' : 'results'}`;
+      results.replaceChildren(...visible.map(({ item }) => {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        const label = document.createElement('span');
+        label.textContent = item.section;
+        link.href = new URL(item.path, shellSource).href;
+        link.append(document.createTextNode(item.title), label);
+        li.append(link);
+        return li;
+      }));
+    }
+
+    trigger.addEventListener('click', async () => {
+      const menuToggle = document.getElementById('hamburger');
+      if (menuToggle?.getAttribute('aria-expanded') === 'true') menuToggle.click();
+      input.value = '';
+      results.replaceChildren();
+      status.textContent = 'Loading search…';
+      dialog.returnValue = '';
+      dialog.showModal();
+      try {
+        if (!entries) {
+          loading ??= fetch(new URL('site-search.json', shellSource)).then(response => {
+            if (!response.ok) throw new Error('Search index unavailable');
+            return response.json();
+          });
+          entries = await loading;
+        }
+        render();
+      } catch {
+        loading = null;
+        status.textContent = 'Search could not load. Browse all guides or reopen search to retry.';
+      }
+    });
+    input.addEventListener('input', render);
+    dialog.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      if (dialog.returnValue !== 'navigate') trigger.focus({ preventScroll: true });
+    });
+    dialog.addEventListener('click', event => {
+      if (event.target.closest('a') && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) dialog.close('navigate');
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
     });
   }
 
@@ -245,7 +354,8 @@
       if (!link || link.hasAttribute('data-open-newsletter') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const destination = new URL(link.href, location.href);
       const documentPath = (path) => path.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/\/$/, '');
-      if (destination.origin !== location.origin || documentPath(destination.pathname) !== documentPath(location.pathname)) return;
+      if (destination.origin !== location.origin || destination.search !== location.search
+        || documentPath(destination.pathname) !== documentPath(location.pathname)) return;
       const hash = destination.hash;
       if (!hash || hash === '#') return;
       let target;
@@ -253,7 +363,10 @@
       if (!target) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      const dialog = link.closest('dialog[open]');
+      if (dialog) dialog.close('navigate');
       revealDetails(target);
+      target.dispatchEvent(new Event('af:reveal-anchor', { bubbles: true }));
       const menu = document.getElementById('mobile-menu');
       if (menu?.contains(link)) {
         menu.classList.remove('open');
@@ -267,7 +380,7 @@
       const toc = link.closest('details');
       if (toc && !toc.contains(target) && (toc.classList.contains('nav-group')
         || (toc.classList.contains('toc') && matchMedia('(max-width: 1024px)').matches))) toc.open = false;
-      history.pushState(null, '', hash);
+      if (location.hash !== hash) history.pushState(null, '', hash);
       target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches || link.classList.contains('skip-link') ? 'instant' : 'smooth', block: 'start' });
     }, true);
   }
@@ -548,6 +661,7 @@
   function initialize() {
     initializePlannerNavigation();
     initializeSimpleNavigation();
+    initializeSiteSearch();
     initializeAnchorNavigation();
     initializeScrollableTables();
     initializePlannerBridge();

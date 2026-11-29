@@ -50,7 +50,7 @@ for (const width of [320, 768, 1440]) {
     for (const selector of ['.article-body section > p', '.article-body section > ul:not(.source-list) > li']) {
       const copy = page.locator(selector).first();
       await expect(copy).toBeVisible();
-      await expect(copy).toHaveCSS('font-family', /Literata/);
+      await expect(copy).toHaveCSS('font-family', /Inter/);
       await expect(copy).toHaveCSS('font-size', `${bodySize}px`);
       expect(await copy.evaluate((element) => {
         const styles = getComputedStyle(element);
@@ -71,8 +71,10 @@ test('guide reading text follows a 200% text-size preference and reflows on a na
   await page.setViewportSize({ width: 320, height: 950 });
   await page.goto('/guides/compound-interest');
   // Changing the root size models a browser text-size preference, not page zoom.
+  const heading = page.locator('h1');
+  const defaultHeadingSize = await heading.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
   await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
-  await expect(page.locator('h1')).toHaveCSS('font-size', '80px');
+  expect(await heading.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeCloseTo(defaultHeadingSize * 2, 1);
   const paragraph = page.locator('.article-body section > p').first();
   await expect(paragraph).toHaveCSS('font-size', '34px');
   await paragraph.scrollIntoViewIfNeeded();
@@ -142,6 +144,12 @@ test('the main reading path uses one example and keeps supporting examples optio
   await expect(supportingExample.locator('.case-study')).toBeVisible();
   await summary.press('Space');
   await expect(supportingExample).not.toHaveAttribute('open', '');
+});
+
+test('legacy guide links retain a worked-example fragment', async ({ page }) => {
+  await page.goto('/article.html?id=tfsa-explained#worked-example');
+  await expect(page).toHaveURL(/\/guides\/tfsa-explained\.html#worked-example$/);
+  await expect(page.locator('#worked-example')).toBeInViewport();
 });
 
 test('existing example fragments reveal the supporting example on arrival and hash changes', async ({ page }) => {

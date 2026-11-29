@@ -27,15 +27,19 @@ test('cards and images stay still while hover feedback remains available', async
   const topic = page.locator('.topic').first();
   await topic.hover();
   await expect.poll(() => topic.evaluate((element) => getComputedStyle(element).transform)).toBe('none');
-  expect(await topic.locator('.topic-photo').evaluate((element) => getComputedStyle(element).transform)).toBe('none');
+  const artwork = page.locator('.featured-photo');
+  await page.locator('.featured').hover();
+  await expect(artwork).toHaveCSS('transform', 'none');
 
   const sideArticle = page.locator('.side-article').first();
   const originalPadding = await sideArticle.evaluate((element) => getComputedStyle(element).paddingLeft);
   await sideArticle.hover();
   expect(await sideArticle.evaluate((element) => getComputedStyle(element).paddingLeft)).toBe(originalPadding);
   expect(await sideArticle.locator('h4').evaluate((element) => getComputedStyle(element).fontStyle)).toBe('normal');
-  expect(await page.locator('.hero-chart .bar').evaluateAll((bars) =>
-    bars.every((bar) => getComputedStyle(bar).animationName === 'none'),
+  const ribbons = page.locator('[data-flow-ribbon]');
+  await expect(ribbons).toHaveCount(4);
+  expect(await ribbons.evaluateAll((paths) =>
+    paths.every((path) => getComputedStyle(path).animationName === 'none'),
   )).toBe(true);
 });
 

@@ -48,7 +48,7 @@ test('website visitors can try a plan and read guides without losing an unsaved 
   await page.goto('/');
   await expect(page.locator('[aria-labelledby="planning-journey-title"]')).toBeVisible();
   await page.locator('.planning-journey').screenshot({ path: testInfo.outputPath('learning-and-planner.png') });
-  await page.getByRole('link', { name: 'Explore planner demos', exact: true }).click();
+  await page.getByRole('link', { name: 'Open Accessible Finance Planner', exact: true }).click();
   await expect(page).toHaveURL(new URL('/planner/', baseURL!).href);
   await page.getByRole('button', { name: 'Try the fictional demo', exact: true }).click();
   await expect(page).toHaveURL(/\/planner\/dashboard$/);

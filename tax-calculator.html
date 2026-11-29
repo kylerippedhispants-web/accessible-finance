@@ -234,11 +234,12 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 <link rel="stylesheet" href="site-language.css?v=20260801">
 <link rel="stylesheet" href="site-region.css?v=20260801">
 <link id="site-polish-styles" rel="stylesheet" href="site-polish.css?v=20261026">
+<link rel="stylesheet" href="/clarity-tools.css">
 <script src="site-language.js?v=20260801" defer></script>
 <script src="site-region.js?v=20260801" defer></script>
 <script src="site-shell.js?v=20260801" defer></script>
 </head>
-<body>
+<body class="af-tool af-tool-tax-ca">
 <a class="skip-link" href="#main-content">Skip to content</a>
 
 <nav class="site-nav">
@@ -304,53 +305,60 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
   <a href="#newsletter" class="cta" data-open-newsletter>Subscribe</a>
 </div>
 
-<header class="tax-hero" id="main-content" tabindex="-1">
+<main id="main-content" tabindex="-1">
+<header class="tax-hero">
   <div class="reveal">
     <span class="eyebrow">2026 Canada estimator</span>
     <h1>Income tax <em>calculator.</em></h1>
     <p class="lead">Estimate federal and provincial income tax from ordinary income and net realized capital gains, then compare the result by province or territory.</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="#tax-inputs">Estimate my income tax</a>
+    </div>
   </div>
-  <p class="hero-note reveal d2"><strong>Plain-English note.</strong> This is a bracket-based estimate. Real tax returns can change after credits, deductions, CPP/EI, surtaxes, premiums, capital-loss carryovers, exemptions, and other personal details.</p>
+  <aside class="tool-estimate-note reveal d2" aria-label="What the estimate includes">
+    <p class="tool-label">Before tax credits</p>
+    <p><strong>Federal and provincial bracket tax.</strong> Real tax returns can change after credits, deductions, CPP/EI, surtaxes, premiums, capital-loss carryovers, exemptions, and other personal details.</p>
+  </aside>
 </header>
 
-<main>
-  <section class="calculator-wrap" aria-labelledby="calculatorTitle">
+  <section class="calculator-wrap" id="tax-inputs" aria-labelledby="calculatorTitle" tabindex="-1">
     <div class="calculator-shell">
       <div class="calc-inputs">
         <h2 class="calc-title" id="calculatorTitle">Estimate your tax</h2>
         <p class="calc-copy">Enter ordinary income, net realized capital gains, RRSP and TFSA contributions, then choose your province or territory of residence on December 31, 2026.</p>
+        <a class="tool-result-link" href="#tax-results">Jump to results</a>
         <form class="field-stack" id="taxForm">
           <div class="field">
             <label for="incomeInput">Annual ordinary income before RRSP deduction</label>
             <div class="money-field">
               <span aria-hidden="true">$</span>
-              <input id="incomeInput" name="income" type="number" inputmode="decimal" min="0" step="500" value="75000" autocomplete="off">
+              <input id="incomeInput" name="income" type="number" inputmode="decimal" min="0" step="500" value="75000" autocomplete="off" aria-describedby="incomeHelp">
             </div>
-            <p class="input-help">Use employment, pension, interest, rental, or other ordinary income before the RRSP deduction. Do not include the capital gain entered below.</p>
+            <p class="input-help" id="incomeHelp">Use employment, pension, interest, rental, or other ordinary income before the RRSP deduction. Do not include the capital gain entered below.</p>
           </div>
           <div class="field">
             <label for="capitalGainInput">Net realized capital gain</label>
             <div class="money-field">
               <span aria-hidden="true">$</span>
-              <input id="capitalGainInput" name="capitalGain" type="number" inputmode="decimal" min="0" step="1000" value="0" autocomplete="off">
+              <input id="capitalGainInput" name="capitalGain" type="number" inputmode="decimal" min="0" step="1000" value="0" autocomplete="off" aria-describedby="capitalGainHelp">
             </div>
-            <p class="input-help">Enter the gain, not the sale proceeds, after current-year capital losses. The estimate includes 50% of this amount in taxable income. Gains inside an RRSP, TFSA, or FHSA and an exempt principal residence should not be entered.</p>
+            <p class="input-help" id="capitalGainHelp">Enter the gain, not the sale proceeds, after current-year capital losses. The estimate includes 50% of this amount in taxable income. Gains inside an RRSP, TFSA, or FHSA and an exempt principal residence should not be entered.</p>
           </div>
           <div class="field">
             <label for="rrspInput">RRSP contribution deducted</label>
             <div class="money-field">
               <span aria-hidden="true">$</span>
-              <input id="rrspInput" name="rrsp" type="number" inputmode="decimal" min="0" step="500" value="0" autocomplete="off">
+              <input id="rrspInput" name="rrsp" type="number" inputmode="decimal" min="0" step="500" value="0" autocomplete="off" aria-describedby="rrspHelp">
             </div>
-            <p class="input-help">RRSP deductions lower taxable income. The 2026 RRSP dollar limit used to calculate new room is $33,810, but your available room may differ because of income, pension adjustments, and unused room. Amounts above income are ignored in this estimate.</p>
+            <p class="input-help" id="rrspHelp">RRSP deductions lower taxable income. The 2026 RRSP dollar limit used to calculate new room is $33,810, but your available room may differ because of income, pension adjustments, and unused room. Amounts above income are ignored in this estimate.</p>
           </div>
           <div class="field">
             <label for="tfsaInput">TFSA contribution</label>
             <div class="money-field">
               <span aria-hidden="true">$</span>
-              <input id="tfsaInput" name="tfsa" type="number" inputmode="decimal" min="0" step="500" value="0" autocomplete="off">
+              <input id="tfsaInput" name="tfsa" type="number" inputmode="decimal" min="0" step="500" value="0" autocomplete="off" aria-describedby="tfsaHelp">
             </div>
-            <p class="input-help">TFSA contributions do not reduce taxable income. The 2026 annual TFSA dollar limit is $7,000, plus any unused room.</p>
+            <p class="input-help" id="tfsaHelp">TFSA contributions do not reduce taxable income. The 2026 annual TFSA dollar limit is $7,000, plus any unused room.</p>
           </div>
           <div class="field">
             <label for="provinceSelect">Province or territory</label>
@@ -380,7 +388,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           </div>
         </form>
       </div>
-      <div class="calc-results" aria-live="polite">
+      <section class="calc-results" id="tax-results" aria-label="Income tax results" aria-live="polite" tabindex="-1">
         <div>
           <div class="result-kicker" id="resultLocation">Ontario estimate</div>
           <p class="result-sub"><strong>Income tax before credits</strong></p>
@@ -448,7 +456,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           </table>
         </div>
         <p class="source-note">Sources: <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html" target="_blank" rel="noopener noreferrer">CRA 2026 federal and provincial/territorial brackets</a>, <a href="https://budget.canada.ca/2025/report-rapport/anx1-en.html" target="_blank" rel="noopener noreferrer">Budget 2025 cancellation of the proposed capital-gains inclusion-rate increase</a>, <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses.html" target="_blank" rel="noopener noreferrer">CRA capital-gain calculation guidance</a>, <a href="https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/" target="_blank" rel="noopener noreferrer">Revenu Quebec 2026 rates</a>, <a href="https://www.canada.ca/en/department-finance/programs/federal-transfers/quebec-abatement.html" target="_blank" rel="noopener noreferrer">Quebec abatement</a>, and <a href="https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html" target="_blank" rel="noopener noreferrer">CRA RRSP and TFSA dollar limits</a>.</p>
-      </div>
+      </section>
     </div>
   </section>
 

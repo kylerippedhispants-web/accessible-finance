@@ -453,6 +453,9 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
   ]
 }
 </script>
+<noscript><style>
+  #guideSearchForm, .filters-wrap .filters, .filters-wrap .filter-scroll-hint, .load-wrap { display: none !important; }
+</style></noscript>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -521,36 +524,45 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 </div>
 
 <main id="main-content" tabindex="-1">
-<header class="page-head reveal">
-  <div>
-    <span class="eyebrow">Guide Library</span>
-    <h1>Guides that<br><em>make sense.</em></h1>
+<header class="page-head library-masthead reveal">
+  <div class="library-introduction">
+    <span class="eyebrow">Guide library</span>
+    <h1><span class="library-title-lead">Start with a</span> <em>money question.</em></h1>
+    <p class="lead">Find a plain-language explanation, a worked example, or a next step for the money question on your mind.</p>
+    <form class="library-search-form" id="guideSearchForm" role="search" aria-label="Guide library" action="#articlesGrid">
+      <label for="guideSearch">Search guides</label>
+      <div class="library-search-controls">
+        <input id="guideSearch" type="search" placeholder="Try TFSA" aria-controls="articlesGrid" autocomplete="off">
+        <button type="submit">Show results</button>
+      </div>
+      <p class="guide-results" id="guideResults" role="status" aria-live="polite" aria-atomic="true">42 guides in the library.</p>
+    </form>
   </div>
-  <p class="lead">Find a clear explanation, a worked example, and a practical checklist. Search all 42 guides, or follow a short path if you are not sure where to begin.</p>
+  <figure class="library-cover">
+    <img src="/assets/editorial-budget.webp" alt="" width="1254" height="1254" fetchpriority="high" decoding="async">
+  </figure>
 </header>
 
 <div class="filters-wrap reveal">
-  <p class="library-start"><strong>New to finance?</strong> <a href="start-here.html">Choose a path for spending, savings, investing, or retirement accounts →</a></p>
-  <div class="guide-search-row">
-    <div class="guide-search">
-      <label for="guideSearch">Search guides</label>
-      <input id="guideSearch" type="search" placeholder="Try compound interest or TFSA" aria-controls="articlesGrid" autocomplete="off">
-    </div>
-    <p class="guide-results" id="guideResults" role="status" aria-live="polite" aria-atomic="true">42 guides in the library.</p>
-  </div>
+  <p class="library-start"><strong>New to finance?</strong> <a href="start-here.html">Find a short learning path</a>.</p>
   <div class="filters" role="group" aria-label="Filter guides">
-    <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">All Topics</button>
-    <button class="filter-btn" type="button" data-filter="fundamentals" aria-pressed="false">Fundamentals</button>
-    <button class="filter-btn" type="button" data-filter="assets" aria-pressed="false">Asset Classes</button>
-    <button class="filter-btn" type="button" data-filter="portfolio" aria-pressed="false">Portfolio Thinking</button>
-    <button class="filter-btn" type="button" data-filter="behavior" aria-pressed="false">Market Behavior</button>
-    <button class="filter-btn" type="button" data-filter="canadian" aria-pressed="false">Canadian</button>
-    <button class="filter-btn" type="button" data-filter="getting-started" aria-pressed="false">Getting Started</button>
-    <button class="filter-btn" type="button" data-filter="money-systems" aria-pressed="false">Money Systems</button>
-    <button class="filter-btn" type="button" data-filter="beginner" aria-pressed="false">Beginner</button>
-    <button class="filter-btn" type="button" data-filter="intermediate" aria-pressed="false">Intermediate</button>
+    <div class="filter-topics" role="group" aria-label="Topics">
+      <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">All Topics</button>
+      <button class="filter-btn" type="button" data-filter="fundamentals" aria-pressed="false">Fundamentals</button>
+      <button class="filter-btn" type="button" data-filter="assets" aria-pressed="false">Asset Classes</button>
+      <button class="filter-btn" type="button" data-filter="portfolio" aria-pressed="false">Portfolio Thinking</button>
+      <button class="filter-btn" type="button" data-filter="behavior" aria-pressed="false">Market Behavior</button>
+      <button class="filter-btn" type="button" data-filter="canadian" aria-pressed="false">Canadian</button>
+      <button class="filter-btn" type="button" data-filter="getting-started" aria-pressed="false">Getting Started</button>
+      <button class="filter-btn" type="button" data-filter="money-systems" aria-pressed="false">Money Systems</button>
+    </div>
+    <div class="filter-levels" role="group" aria-label="Reading level">
+      <button class="filter-btn active" type="button" data-filter="all-levels" aria-pressed="true">All levels</button>
+      <button class="filter-btn" type="button" data-filter="beginner" aria-pressed="false">Beginner</button>
+      <button class="filter-btn" type="button" data-filter="intermediate" aria-pressed="false">Intermediate</button>
+    </div>
   </div>
-  <p class="filter-scroll-hint">Scroll to explore all topics <span aria-hidden="true">→</span></p>
+  <p class="filter-scroll-hint">Scroll for more topics and reading levels <span aria-hidden="true">→</span></p>
 </div>
 
 <!-- FEATURED_GUIDE_START -->
@@ -901,9 +913,9 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
   </div>
 
   <div class="empty-state" id="emptyState">
-    <strong>No guides match your search and topic.</strong>
-    <p>Try another search or clear both filters to explore the library.</p>
-    <button class="load-btn" id="clearGuideFilters" type="button">Clear search and topic</button>
+    <strong>No matching guides</strong>
+    <p>Try a broader search, choose a different topic or reading level, or start over.</p>
+    <button class="load-btn" id="clearGuideFilters" type="button">Clear search and filters</button>
   </div>
 
   <div class="load-wrap">
@@ -1018,7 +1030,8 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
     const cards = Array.from(grid.querySelectorAll('.card'));
     const featured = document.querySelector('.featured');
     const featuredWrap = featured?.closest('.featured-wrap');
-    const filterBtns = document.querySelectorAll('.filter-btn');
+    const topicBtns = Array.from(document.querySelectorAll('.filter-topics .filter-btn'));
+    const levelBtns = Array.from(document.querySelectorAll('.filter-levels .filter-btn'));
     const loadBtn = document.getElementById('loadMore');
     const emptyState = document.getElementById('emptyState');
     const clearFilters = document.getElementById('clearGuideFilters');
@@ -1028,21 +1041,53 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       card,
       Array.from(card.querySelectorAll('h2, h3, .ex')).map(part => part.textContent).join(' ').toLowerCase(),
     ]));
-    let visibleCount = PAGE_SIZE;
-    let currentFilter = 'all';
+    // Keep old ?cat=beginner links working. Combined views use ?cat=…&level=….
+    const params = new URLSearchParams(location.search);
+    const category = params.get('cat');
+    let topic = topicBtns.find(btn => btn.dataset.filter === category)?.dataset.filter || 'all';
+    let level = levelBtns.find(btn => btn.dataset.filter === (params.get('level') || category))?.dataset.filter || 'all-levels';
+    const saved = history.state?.guideLibrary;
+    let visibleCount = Number.isInteger(saved?.visibleCount)
+      ? Math.max(PAGE_SIZE, Math.min(cards.length, saved.visibleCount)) : PAGE_SIZE;
+    searchInput.value = typeof saved?.query === 'string' ? saved.query : '';
     let searchWords = [];
 
-    function matches(card, f) {
-      const matchesFilter = f === 'all'
-        || ((f === 'beginner' || f === 'intermediate') ? card.dataset.level === f : card.dataset.cat === f);
-      return matchesFilter && searchWords.every(word => searchableText.get(card).includes(word));
+    function matches(card) {
+      return (topic === 'all' || card.dataset.cat === topic)
+        && (level === 'all-levels' || card.dataset.level === level)
+        && searchWords.every(word => searchableText.get(card).includes(word));
+    }
+
+    function rememberView() {
+      const url = new URL(location.href);
+      const category = topic === 'all' && level !== 'all-levels' ? level : topic;
+      if (category === 'all') url.searchParams.delete('cat');
+      else url.searchParams.set('cat', category);
+      if (topic !== 'all' && level !== 'all-levels') url.searchParams.set('level', level);
+      else url.searchParams.delete('level');
+      try {
+        history.replaceState({ ...history.state, guideLibrary: { query: searchInput.value, visibleCount } }, '', url);
+      } catch {
+        // Filtering remains available when browser history writes are limited.
+      }
+    }
+
+    function markSelection(buttons, selected) {
+      buttons.forEach(button => {
+        const active = button.dataset.filter === selected;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
     }
 
     function applyView() {
+      markSelection(topicBtns, topic);
+      markSelection(levelBtns, level);
+      searchWords = searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
       let shown = 0;
       let totalMatching = 0;
       cards.forEach(c => {
-        if (matches(c, currentFilter)) {
+        if (matches(c)) {
           totalMatching++;
           if (shown < visibleCount) { c.style.display = ''; shown++; }
           else { c.style.display = 'none'; }
@@ -1050,41 +1095,48 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           c.style.display = 'none';
         }
       });
-      const featuredMatches = featured && matches(featured, currentFilter);
+      const featuredMatches = featured && matches(featured);
       if (featuredWrap) featuredWrap.hidden = !featuredMatches;
       const totalGuides = totalMatching + (featuredMatches ? 1 : 0);
       const shownGuides = shown + (featuredMatches ? 1 : 0);
       resultCount.textContent = totalGuides
         ? `Showing ${shownGuides} of ${totalGuides} ${totalGuides === 1 ? 'guide' : 'guides'}.`
-        : 'No guides match. Try another search or choose All Topics.';
+        : 'No guides match. Try another search or clear the filters.';
       emptyState.classList.toggle('show', totalGuides === 0);
       loadBtn.style.display = totalMatching > visibleCount ? '' : 'none';
     }
 
-    filterBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        filterBtns.forEach(b => {
-          b.classList.remove('active');
-          b.setAttribute('aria-pressed', 'false');
-        });
-        btn.classList.add('active');
-        btn.setAttribute('aria-pressed', 'true');
-        currentFilter = btn.dataset.filter;
-        visibleCount = PAGE_SIZE;
-        applyView();
-      });
-    });
-
-    searchInput.addEventListener('input', () => {
-      searchWords = searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    function filterChanged() {
       visibleCount = PAGE_SIZE;
       applyView();
+      rememberView();
+    }
+
+    for (const btn of topicBtns) btn.addEventListener('click', () => {
+      topic = btn.dataset.filter;
+      filterChanged();
+    });
+    for (const btn of levelBtns) btn.addEventListener('click', () => {
+      level = btn.dataset.filter;
+      filterChanged();
+    });
+    searchInput.addEventListener('input', filterChanged);
+
+    document.getElementById('guideSearchForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const firstMatch = featured && !featuredWrap.hidden
+        ? featured
+        : cards.find(matches);
+      const target = firstMatch || clearFilters;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'center', behavior: 'instant' });
     });
 
     loadBtn.addEventListener('click', () => {
-      const firstNewGuide = cards.filter(card => matches(card, currentFilter))[visibleCount];
+      const firstNewGuide = cards.filter(matches)[visibleCount];
       visibleCount += PAGE_SIZE;
       applyView();
+      rememberView();
       if (firstNewGuide) {
         firstNewGuide.focus({ preventScroll: true });
         firstNewGuide.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -1093,17 +1145,13 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 
     clearFilters.addEventListener('click', () => {
       searchInput.value = '';
-      searchWords = [];
-      Array.from(filterBtns).find(button => button.dataset.filter === 'all').click();
+      topic = 'all';
+      level = 'all-levels';
+      filterChanged();
       searchInput.focus();
     });
 
-    // URL ?cat=... pre-filter
-    const params = new URLSearchParams(location.search);
-    const cat = params.get('cat');
-    const initialFilter = Array.from(filterBtns).find(b => b.dataset.filter === cat);
-    if (initialFilter) initialFilter.click();
-    else applyView();
+    applyView();
   })();
 
   (function () {

@@ -468,6 +468,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 <link rel="stylesheet" href="site-language.css?v=20260801">
 <link rel="stylesheet" href="site-region.css?v=20260801">
 <link id="site-polish-styles" rel="stylesheet" href="site-polish.css?v=20261026">
+<link rel="stylesheet" href="/clarity-tools.css">
 <script src="site-language.js?v=20260801" defer></script>
 <script src="site-region.js?v=20260801" defer></script>
 <script src="site-shell.js?v=20260801" defer></script>
@@ -488,7 +489,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 }
 </script>
 </head>
-<body>
+<body class="af-tool af-tool-wealth">
 <a class="skip-link" href="#main-content">Skip to content</a>
 
 <nav class="site-nav">
@@ -561,7 +562,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       <h1 id="wealth-page-title">Put your income and net worth <em>in context</em>.</h1>
       <p class="wealth-lead">Build your household net worth, add the main earner's employment income, compare both with public Canadian benchmarks, then explore how age, province, and steady saving change the picture.</p>
       <div class="hero-actions">
-        <a class="btn-primary" href="#calculator">Compare the benchmarks <span aria-hidden="true">&#8595;</span></a>
+        <a class="btn-primary" href="#calculator">Compare the benchmarks</a>
         <span class="privacy-note">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 10V7a5 5 0 0 1 10 0v3"></path><rect x="4" y="10" width="16" height="11" rx="2"></rect></svg>
           No signup. Inputs stay in your browser.
@@ -569,7 +570,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       </div>
     </div>
     <div class="wealth-snapshot reveal d2" role="note" aria-label="How net worth is calculated">
-      <div class="snapshot-label">Net worth, made simple</div>
+      <div class="snapshot-label">Example household · Canadian dollars</div>
       <div class="snapshot-equation" aria-label="Assets minus debts equals net worth">
         <div class="snapshot-term">
           <span>Assets</span>
@@ -581,6 +582,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           <strong>$15K</strong>
         </div>
       </div>
+      <p class="wealth-example-total"><strong>$395,000</strong> net worth</p>
       <p class="snapshot-text">Include cash, investments, pensions and other assets. Use home equity after its mortgage, then subtract debts that have not already been deducted.</p>
       <div class="snapshot-proof" aria-label="Canadian benchmark snapshot">
         <div><strong>$519.7K</strong><span>2023 Canada median</span></div>
@@ -606,6 +608,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <h3>Build your <em>profile</em></h3>
             <span class="panel-step">Household view</span>
           </div>
+          <a class="tool-result-link" href="#wealth-results">Jump to results</a>
 
           <div class="mode-switch" role="group" aria-label="Net worth input method">
             <button class="mode-button" type="button" data-mode="details" aria-pressed="true">Build from details</button>

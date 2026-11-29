@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 const referralUrl = 'https://www.wealthsimple.com/invite/BZJM-A';
 const dismissalKey = 'af-wealthsimple-referral-dismissed';
 
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.beforeEach(async ({ context, baseURL }) => {
   const siteOrigin = new URL(baseURL!).origin;
   await context.route('**/*', (route) => (
@@ -10,17 +12,27 @@ test.beforeEach(async ({ context, baseURL }) => {
   ));
 });
 
-test('first visit shows a desktop referral without interrupting site navigation', async ({ page }) => {
+test('first visit opens a native modal and Continue returns to site navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
 
-  const offer = page.locator('#wealthsimple-referral');
+  const offer = page.getByRole('dialog', { name: 'New to Wealthsimple?' });
   await expect(offer).toBeVisible();
-  await expect(offer).toHaveCSS('position', 'fixed');
+  expect(await offer.evaluate((dialog) => dialog.matches(':modal'))).toBe(true);
   await expect(offer.getByRole('heading', { name: 'New to Wealthsimple?' })).toBeVisible();
   await expect(offer).toContainText(/Accessible Finance may (receive|earn) a (referral )?(reward|benefit)/i);
+  const close = offer.getByRole('button', { name: 'Dismiss Wealthsimple referral' });
+  const continueButton = offer.getByRole('button', { name: 'Continue to Accessible Finance' });
+  await expect(close).toBeFocused();
+  await page.locator('.skip-link').evaluate((link) => (link as HTMLElement).focus());
+  await expect(close).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.locator('.skip-link')).toBeFocused();
+  await expect(offer.getByRole('link', { name: 'Visit Wealthsimple' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(continueButton).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(offer).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 
   const nav = page.locator('.site-nav');
   await nav.getByText('Learn', { exact: true }).click();
@@ -35,14 +47,24 @@ test('mobile referral fits 320px and keyboard dismissal persists across visits',
 
   const offer = page.locator('#wealthsimple-referral');
   await expect(offer).toBeVisible();
-  await expect(offer).toHaveCSS('position', 'static');
   const geometry = await offer.evaluate((panel) => {
     const bounds = panel.getBoundingClientRect();
     const viewportWidth = document.documentElement.clientWidth;
-    return { left: bounds.left, right: bounds.right, viewportWidth, contentWidth: panel.scrollWidth, panelWidth: panel.clientWidth };
+    return {
+      left: bounds.left,
+      right: bounds.right,
+      top: bounds.top,
+      bottom: bounds.bottom,
+      viewportWidth,
+      viewportHeight: document.documentElement.clientHeight,
+      contentWidth: panel.scrollWidth,
+      panelWidth: panel.clientWidth,
+    };
   });
   expect(geometry.left).toBeGreaterThanOrEqual(0);
   expect(geometry.right).toBeLessThanOrEqual(geometry.viewportWidth);
+  expect(geometry.top).toBeGreaterThanOrEqual(0);
+  expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewportHeight);
   expect(geometry.contentWidth).toBeLessThanOrEqual(geometry.panelWidth);
 
   const dismiss = offer.getByRole('button', { name: 'Dismiss Wealthsimple referral' });
@@ -73,6 +95,16 @@ test('desktop referral also dismisses with the close button', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });
 
+test('clicking the backdrop dismisses the offer', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const offer = page.locator('#wealthsimple-referral');
+  await expect(offer).toBeVisible();
+  await page.mouse.click(8, 8);
+  await expect(offer).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+});
+
 test('referral uses the existing sponsored link and only follows it on activation', async ({ page, context }) => {
   let intercepted = 0;
   await context.route(referralUrl, (route) => {
@@ -87,6 +119,9 @@ test('referral uses the existing sponsored link and only follows it on activatio
   expect(intercepted).toBe(0);
   await link.press('Enter');
   await expect.poll(() => intercepted).toBe(1);
+  await expect(page).toHaveURL(referralUrl);
+  await page.goBack();
+  await expect(page.locator('#wealthsimple-referral')).toBeHidden();
 });
 
 test('the US homepage and guide pages have no entry referral', async ({ page }) => {

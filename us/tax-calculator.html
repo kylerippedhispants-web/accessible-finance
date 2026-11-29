@@ -28,13 +28,14 @@
 <link rel="stylesheet" href="../site-language.css?v=20260801">
 <link rel="stylesheet" href="../site-region.css?v=20260801">
 <link id="site-polish-styles" rel="stylesheet" href="../site-polish.css?v=20261026">
+<link rel="stylesheet" href="/clarity-tools.css">
 <script src="../site-language.js?v=20260801" defer></script>
 <script src="../site-region.js?v=20260801" defer></script>
 <script src="site.js" defer></script>
 <script src="../site-shell.js?v=20260801" defer></script>
 <script src="tax-calculator.js" defer></script>
 </head>
-<body>
+<body class="af-tool af-tool-tax-us">
 <a class="skip-link" href="#main-content">Skip to content</a>
 
 <nav class="site-nav">
@@ -103,7 +104,7 @@
       <span class="eyebrow">2026 federal + selected state estimates</span>
       <h1>See how income and investment gains move through <em>the brackets</em></h1>
       <p>Estimate ordinary income tax, short- and long-term capital-gains tax, and simplified state tax using your filing status, deductions, and pre-tax contributions.</p>
-      <a class="button-primary" href="#tax-calculator">Estimate total tax <span aria-hidden="true">&rarr;</span></a>
+      <a class="button-primary" href="#tax-calculator">Estimate total tax</a>
     </div>
     <aside class="tax-year-panel">
       <span>Tax year</span>
@@ -125,6 +126,7 @@
 
       <div class="tax-calculator-layout">
         <form class="tax-form" id="taxForm">
+          <a class="tool-result-link" href="#tax-results">Jump to results</a>
           <div class="form-grid tax-selector-grid">
             <label class="field">
               <span>Federal filing status</span>
@@ -210,7 +212,7 @@
           <button class="form-reset" type="reset">Reset estimate</button>
         </form>
 
-        <aside class="tax-results" aria-live="polite">
+        <aside class="tax-results" id="tax-results" aria-live="polite" aria-label="Income tax results" tabindex="-1">
           <span class="result-kicker" id="resultStatus">Single filer federal estimate</span>
           <strong class="result-total" id="totalTax">$0</strong>
           <p id="taxSummary">Estimated 2026 federal and selected-state income tax.</p>
@@ -301,7 +303,7 @@
     <div class="shell">
       <div class="newsletter-band">
         <div><span class="label">The Dispatch</span><h2>One money idea, explained clearly.</h2></div>
-        <button type="button" data-open-newsletter>Subscribe</button>
+        <a href="https://accessiblefinance.substack.com/subscribe" data-open-newsletter>Subscribe</a>
       </div>
     </div>
   </section>

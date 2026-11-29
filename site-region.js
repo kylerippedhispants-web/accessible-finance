@@ -223,7 +223,7 @@
 
   function initialize() {
     const savedRegion = getSavedRegion();
-    if (savedRegion && savedRegion !== getCurrentRegion() && document.body.hasAttribute('data-region-home')) {
+    if (!location.hash && savedRegion && savedRegion !== getCurrentRegion() && document.body.hasAttribute('data-region-home')) {
       window.location.replace(getDestination(savedRegion));
       return;
     }

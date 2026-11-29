@@ -1,6 +1,7 @@
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
+import { createGzip } from 'node:zlib';
 
 const root = resolve('dist');
 const port = process.argv[2] === undefined ? 4173 : Number(process.argv[2]);
@@ -12,6 +13,7 @@ const mimeTypes = {
   '.jpeg': 'image/jpeg',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
@@ -63,7 +65,11 @@ const server = createServer((request, response) => {
     return;
   }
 
-  response.setHeader('Content-Type', mimeTypes[extname(target).toLowerCase()] ?? 'application/octet-stream');
+  const type = mimeTypes[extname(target).toLowerCase()] ?? 'application/octet-stream';
+  response.setHeader('Content-Type', type);
+  const compressible = /^(?:text\/|application\/json|image\/svg\+xml)/.test(type);
+  if (compressible) response.setHeader('Vary', 'Accept-Encoding');
+  const compression = compressible && /(?:^|,)\s*gzip\s*(?:,|$)/i.test(request.headers['accept-encoding'] ?? '');
   const stream = createReadStream(target);
   stream.on('error', (error) => {
     if (response.headersSent) {
@@ -71,11 +77,20 @@ const server = createServer((request, response) => {
       return;
     }
     const missing = error.code === 'ENOENT' || error.code === 'ENOTDIR';
+    response.removeHeader('Content-Encoding');
     response.writeHead(missing ? 404 : 500, { 'Content-Type': 'text/plain; charset=utf-8' })
       .end(missing ? 'Not Found' : 'Unable to read preview file');
   });
   response.on('close', () => stream.destroy());
-  stream.pipe(response);
+  if (compression) {
+    const gzip = createGzip();
+    response.setHeader('Content-Encoding', 'gzip');
+    gzip.on('error', (error) => response.destroy(error));
+    response.on('close', () => gzip.destroy());
+    stream.pipe(gzip).pipe(response);
+  } else {
+    stream.pipe(response);
+  }
 }).listen(port, '127.0.0.1', () => {
   process.stdout.write(`Built site: http://127.0.0.1:${server.address().port}\n`);
 });

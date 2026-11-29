@@ -112,10 +112,6 @@ nav.site-nav { position: sticky; top: 0; z-index: 100; background: rgba(247,245,
 .side-stats .k { font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink3); }
 .side-stats .v { font-family: var(--serif); font-size: 22px; color: var(--ink); letter-spacing: -0.01em; }
 .side-stats .v em { font-style: italic; color: var(--green); }
-.side-progress { margin-top: 28px; }
-.side-progress .bar { height: 6px; background: var(--bg-warm); border-radius: 100px; overflow: hidden; }
-.side-progress .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--green) 0%, var(--gold) 100%); border-radius: 100px; transition: width 1.8s cubic-bezier(.2,.7,.2,1); }
-.side-progress .lbl { font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink3); margin-top: 10px; }
 .side-cta { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; width: 100%; justify-content: center; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; background: var(--ink); color: var(--bg); padding: 18px 24px; border-radius: 100px; transition: background 0.3s, transform 0.3s; }
 .side-cta:hover { background: var(--green); transform: translateY(-1px); }
 
@@ -264,15 +260,15 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
   <a href="#newsletter" class="cta" data-open-newsletter>Subscribe</a>
 </div>
 
-<header class="topic-hero reveal" id="main-content" tabindex="-1">
+<main class="topic-page" id="main-content" tabindex="-1">
+<header class="topic-hero reveal">
   <div class="crumb"><a href="index.html">Home</a><span class="sep">›</span><a href="index.html#topics">Topics</a><span class="sep">›</span>Investing Fundamentals</div>
-  <div class="topic-symbol">F</div>
   <h1>Investing <em>Fundamentals</em></h1>
   <p class="lead">Risk and return, time in the market, inflation, compound interest, and how markets actually work. Start here if you're new — or revisit to strengthen your foundation.</p>
 </header>
 
 <div class="topic-layout">
-  <main>
+  <div class="topic-chapters">
     <section class="chapter reveal">
       <div class="chapter-head">
         <div class="chapter-num">01</div>
@@ -507,25 +503,18 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         </a>
       </div>
     </section>
-  </main>
+  </div>
 
   <aside class="topic-side">
     <div class="side-card">
-      <div class="label">Topic Overview</div>
-      <h3>Investing Fundamentals</h3>
+      <h2>Course overview</h2>
       <ul class="side-stats">
         <li><span class="k">Total guides</span><span class="v"><em>34</em></span></li>
         <li><span class="k">Reading time</span><span class="v">~4.5 hrs</span></li>
         <li><span class="k">Difficulty</span><span class="v">Beginner → Inter.</span></li>
         <li><span class="k">Chapters</span><span class="v"><em>5</em></span></li>
       </ul>
-      <div class="side-progress">
-        <div class="bar"><div class="fill" id="progressFill"></div></div>
-        <div class="lbl">Your progress · 0%</div>
-      </div>
-      <a href="guides/investing-vs-speculating.html" class="side-cta">Start Chapter 1
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      </a>
+      <a href="guides/investing-vs-speculating.html" class="side-cta">Start Chapter 1</a>
     </div>
   </aside>
 </div>
@@ -541,29 +530,26 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         <div class="other-glyph">A</div>
         <h3>Asset Classes</h3>
         <p>Stocks, bonds, real estate, commodities, cash, and alternatives — what they are and how each behaves.</p>
-        <div class="n">34 guides</div>
       </a>
       <a href="articles.html?cat=portfolio" class="other-card reveal">
         <div class="other-glyph">P</div>
         <h3>Portfolio Thinking</h3>
         <p>Asset allocation, rebalancing, building for different goals, and common portfolio frameworks explained clearly.</p>
-        <div class="n">22 guides</div>
       </a>
       <a href="articles.html?cat=behavior" class="other-card reveal">
         <div class="other-glyph">M</div>
         <h3>Market Behavior</h3>
         <p>Bull and bear markets, bubbles, volatility, economic cycles, and the psychology behind price movements.</p>
-        <div class="n">36 guides</div>
       </a>
       <a href="articles.html?cat=canadian" class="other-card reveal">
         <div class="other-glyph">C</div>
         <h3>Canadian Finance</h3>
         <p>TFSA, RRSP, FHSA, CPP, OAS, RDSP — all the Canada-specific accounts and programs explained clearly.</p>
-        <div class="n">18 guides</div>
       </a>
     </div>
   </div>
 </section>
+</main>
 
 <footer class="site-footer">
   <div class="footer-inner">
@@ -661,12 +647,6 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
   });
-
-  /* PROGRESS BAR (illustrative animate on load) */
-  setTimeout(() => {
-    const fill = document.getElementById('progressFill');
-    if (fill) fill.style.width = '12%';
-  }, 600);
 
   (function () {
     const overlay = document.getElementById('nlOverlay');

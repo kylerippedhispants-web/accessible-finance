@@ -28,13 +28,15 @@
 <link rel="stylesheet" href="../site-language.css?v=20260801">
 <link rel="stylesheet" href="../site-region.css?v=20260801">
 <link id="site-polish-styles" rel="stylesheet" href="../site-polish.css?v=20261026">
+<link rel="stylesheet" href="/clarity-tools.css">
 <script src="../site-language.js?v=20260801" defer></script>
 <script src="../site-region.js?v=20260801" defer></script>
 <script src="site.js" defer></script>
 <script src="../site-shell.js?v=20260801" defer></script>
+<script src="../fire-input-review.js" defer></script>
 <script src="fire.js" defer></script>
 </head>
-<body>
+<body class="af-tool af-tool-fire-us">
 <a class="skip-link" href="#main-content">Skip to content</a>
 
 <nav class="site-nav">
@@ -104,7 +106,7 @@
       <h1>Build freedom before you pick <em>a retirement date</em></h1>
       <p>FIRE is the practice of spending intentionally, saving and investing consistently, and building enough financial resilience that work becomes a choice rather than an immediate requirement.</p>
       <div class="hero-actions">
-        <a class="button-primary" href="#fire-planner">Start your FIRE journey <span aria-hidden="true">&rarr;</span></a>
+        <a class="button-primary" href="#fire-planner">Estimate my FIRE number</a>
         <a class="button-secondary" href="#bridge-years">Understand the bridge years</a>
       </div>
     </div>
@@ -147,30 +149,31 @@
 
       <div class="planner-layout">
         <form class="planner-form" id="fireForm">
+          <a class="tool-result-link" href="#fire-results">Jump to results</a>
           <div class="form-section-head"><span>01</span><h3>Your timeline</h3></div>
           <div class="form-grid compact-grid">
-            <label class="field"><span>Current age</span><input id="currentAge" type="number" min="18" max="90" step="1" value="30"></label>
-            <label class="field"><span>Target age</span><input id="targetAge" type="number" min="18" max="95" step="1" value="50"></label>
+            <label class="field"><span>Current age</span><input id="currentAge" type="number" min="18" max="90" step="1" value="30" required></label>
+            <label class="field"><span>Target age</span><input id="targetAge" type="number" min="18" max="95" step="1" value="50" required></label>
           </div>
 
           <div class="form-section-head"><span>02</span><h3>Your money</h3></div>
           <div class="form-grid">
             <label class="field"><span>Annual gross income</span><span class="money-input"><b>$</b><input id="annualIncome" type="number" inputmode="decimal" min="0" step="1000" value="90000"></span></label>
-            <label class="field"><span>Annual spending</span><span class="money-input"><b>$</b><input id="annualSpending" type="number" inputmode="decimal" min="0" step="1000" value="48000"></span></label>
+            <label class="field"><span>Annual spending</span><span class="money-input"><b>$</b><input id="annualSpending" type="number" inputmode="decimal" min="0" step="1000" value="48000" required></span></label>
             <label class="field"><span>Currently invested</span><span class="money-input"><b>$</b><input id="currentInvestments" type="number" inputmode="decimal" min="0" step="1000" value="100000"></span></label>
             <label class="field"><span>Annual investing</span><span class="money-input"><b>$</b><input id="annualInvesting" type="number" inputmode="decimal" min="0" step="500" value="20000"></span></label>
           </div>
 
           <div class="form-section-head"><span>03</span><h3>Your assumptions</h3></div>
           <div class="form-grid compact-grid">
-            <label class="field"><span>Expected real return</span><span class="suffix-input"><input id="realReturn" type="number" inputmode="decimal" min="-10" max="15" step="0.1" value="5"><b>%</b></span></label>
-            <label class="field"><span>Withdrawal rate</span><span class="suffix-input"><input id="withdrawalRate" type="number" inputmode="decimal" min="2" max="8" step="0.1" value="4"><b>%</b></span></label>
+            <label class="field"><span>Expected real return</span><span class="suffix-input"><input id="realReturn" type="number" inputmode="decimal" min="-10" max="15" step="0.1" value="5" required><b>%</b></span></label>
+            <label class="field"><span>Withdrawal rate</span><span class="suffix-input"><input id="withdrawalRate" type="number" inputmode="decimal" min="2" max="8" step="0.1" value="4" required><b>%</b></span></label>
             <label class="field"><span>Later annual Social Security</span><span class="money-input"><b>$</b><input id="socialSecurity" type="number" inputmode="decimal" min="0" step="500" value="0"></span></label>
             <label class="field"><span>Benefit start age</span><input id="benefitAge" type="number" min="62" max="70" step="1" value="67"></label>
           </div>
         </form>
 
-        <aside class="planner-results" aria-live="polite">
+        <aside class="planner-results" id="fire-results" aria-live="polite" aria-label="FIRE results" tabindex="-1">
           <span class="result-kicker">Your base FIRE number</span>
           <strong class="result-total" id="fireNumber">$0</strong>
           <p id="fireSummary">Based on annual spending and the selected withdrawal rate.</p>
@@ -251,7 +254,7 @@
     <div class="shell">
       <div class="newsletter-band">
         <div><span class="label">The Dispatch</span><h2>One money idea, explained clearly.</h2></div>
-        <button type="button" data-open-newsletter>Subscribe</button>
+        <a href="https://accessiblefinance.substack.com/subscribe" data-open-newsletter>Subscribe</a>
       </div>
     </div>
   </section>

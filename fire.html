@@ -264,11 +264,12 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 <link rel="stylesheet" href="site-language.css?v=20260801">
 <link rel="stylesheet" href="site-region.css?v=20260801">
 <link id="site-polish-styles" rel="stylesheet" href="site-polish.css?v=20261026">
+<link rel="stylesheet" href="/clarity-tools.css">
 <script src="site-language.js?v=20260801" defer></script>
 <script src="site-region.js?v=20260801" defer></script>
 <script src="site-shell.js?v=20260801" defer></script>
 </head>
-<body>
+<body class="af-tool af-tool-fire-ca">
 <a class="skip-link" href="#main-content">Skip to content</a>
 
 <nav class="site-nav">
@@ -338,29 +339,25 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
   <section class="fire-hero">
     <div class="reveal">
       <span class="eyebrow">Financial Independence</span>
-      <h1>FIRE: Financial Independence, <em>Retire Early</em></h1>
-      <p class="fire-lead">FIRE is a personal finance approach built around one goal: creating enough freedom that work becomes optional. It usually means saving a high percentage of income, investing consistently, keeping expenses intentional, and building assets that can support your life over time.</p>
+      <h1>When could work become <em>optional?</em></h1>
+      <p class="fire-lead">FIRE stands for financial independence, retire early. Try a spending goal and withdrawal rate to see the portfolio they imply, then explore how savings and benefits change the estimate.</p>
       <div class="fire-actions">
-        <a href="#fire-calculator" class="btn-primary">Start Your FIRE Journey
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-        <a href="articles.html" class="btn-ghost">Browse Guides
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
+        <a href="#fire-calculator" class="btn-primary">Estimate my FIRE number</a>
+        <a href="articles.html" class="btn-ghost">Browse guides</a>
       </div>
     </div>
     <aside class="fire-snapshot reveal d2" aria-label="FIRE snapshot">
-      <div class="snapshot-label">Simple starting point</div>
+      <div class="snapshot-label">Example withdrawal rate · 4%</div>
       <div class="snapshot-number">25<span>x</span></div>
-      <p class="snapshot-text">A common FIRE shortcut is estimating the portfolio needed by multiplying annual spending by 25. It is not a guarantee, but it helps beginners understand the scale of the goal.</p>
+      <p class="snapshot-text">At a 4% starting withdrawal rate, each dollar of annual spending requires 25 dollars invested. Actual returns and withdrawals will vary.</p>
       <div class="snapshot-grid">
         <div class="snapshot-stat">
-          <strong>50%</strong>
-          <span>Example savings rate</span>
+          <strong>$50,000</strong>
+          <span>Annual spending</span>
         </div>
         <div class="snapshot-stat">
-          <strong>4%</strong>
-          <span>Common withdrawal idea</span>
+          <strong>$1.25M</strong>
+          <span>Illustrative portfolio</span>
         </div>
       </div>
     </aside>
@@ -418,42 +415,43 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       <div class="planner-shell reveal d2">
         <form class="planner-panel" id="firePlanner" aria-label="FIRE planner inputs">
           <h3>Your FIRE <em>inputs</em></h3>
+          <a class="tool-result-link" href="#fire-results">Jump to results</a>
           <div class="planner-grid">
             <div class="planner-field">
               <label for="currentAge">Current age</label>
-              <input class="planner-control" id="currentAge" name="currentAge" type="number" inputmode="numeric" min="18" max="90" value="30">
+              <input class="planner-control" id="currentAge" name="currentAge" type="number" inputmode="numeric" min="18" max="90" value="30" required>
             </div>
             <div class="planner-field">
               <label for="targetAge">Target retirement age</label>
-              <input class="planner-control" id="targetAge" name="targetAge" type="number" inputmode="numeric" min="19" max="95" value="50">
+              <input class="planner-control" id="targetAge" name="targetAge" type="number" inputmode="numeric" min="19" max="95" value="50" required>
             </div>
             <div class="planner-field">
-              <label for="annualSpending">Annual spending</label>
-              <input class="planner-control" id="annualSpending" name="annualSpending" type="number" inputmode="decimal" min="0" step="500" value="50000">
-              <span class="planner-help">Use today's dollars.</span>
+              <label for="annualSpending">Annual spending (CAD)</label>
+              <input class="planner-control" id="annualSpending" name="annualSpending" type="number" inputmode="decimal" min="0" step="500" value="50000" aria-describedby="annualSpendingHelp" required>
+              <span class="planner-help" id="annualSpendingHelp">Use today's dollars.</span>
             </div>
             <div class="planner-field">
-              <label for="currentSavings">Current investments</label>
-              <input class="planner-control" id="currentSavings" name="currentSavings" type="number" inputmode="decimal" min="0" step="500" value="75000">
-              <span class="planner-help">TFSA, RRSP, non-registered, and cash set aside for FIRE.</span>
+              <label for="currentSavings">Current investments (CAD)</label>
+              <input class="planner-control" id="currentSavings" name="currentSavings" type="number" inputmode="decimal" min="0" step="500" value="75000" aria-describedby="currentSavingsHelp">
+              <span class="planner-help" id="currentSavingsHelp">TFSA, RRSP, non-registered, and cash set aside for FIRE.</span>
             </div>
             <div class="planner-field">
-              <label for="annualSavings">Annual savings</label>
+              <label for="annualSavings">Annual savings (CAD)</label>
               <input class="planner-control" id="annualSavings" name="annualSavings" type="number" inputmode="decimal" min="0" step="500" value="24000">
             </div>
             <div class="planner-field">
-              <label for="expectedReturn">Expected real return</label>
-              <input class="planner-control" id="expectedReturn" name="expectedReturn" type="number" inputmode="decimal" min="-10" max="15" step="0.1" value="5">
-              <span class="planner-help">After inflation, before tax.</span>
+              <label for="expectedReturn">Expected real return (%)</label>
+              <input class="planner-control" id="expectedReturn" name="expectedReturn" type="number" inputmode="decimal" min="-10" max="15" step="0.1" value="5" aria-describedby="expectedReturnHelp" required>
+              <span class="planner-help" id="expectedReturnHelp">After inflation, before tax.</span>
             </div>
             <div class="planner-field">
-              <label for="withdrawalRate">Withdrawal rate</label>
-              <input class="planner-control" id="withdrawalRate" name="withdrawalRate" type="number" inputmode="decimal" min="2" max="8" step="0.1" value="4">
+              <label for="withdrawalRate">Withdrawal rate (%)</label>
+              <input class="planner-control" id="withdrawalRate" name="withdrawalRate" type="number" inputmode="decimal" min="2" max="8" step="0.1" value="4" required>
             </div>
             <div class="planner-field">
-              <label for="annualIncome">Annual after-tax income</label>
-              <input class="planner-control" id="annualIncome" name="annualIncome" type="number" inputmode="decimal" min="0" step="500" value="74000">
-              <span class="planner-help">Used only for savings-rate context.</span>
+              <label for="annualIncome">Annual after-tax income (CAD)</label>
+              <input class="planner-control" id="annualIncome" name="annualIncome" type="number" inputmode="decimal" min="0" step="500" value="74000" aria-describedby="annualIncomeHelp">
+              <span class="planner-help" id="annualIncomeHelp">Used only for savings-rate context.</span>
             </div>
           </div>
 
@@ -461,9 +459,9 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           <h3>Canadian <em>benefits</em></h3>
           <div class="planner-grid">
             <div class="planner-field">
-              <label for="cppMonthly">Estimated CPP at 65</label>
-              <input class="planner-control" id="cppMonthly" name="cppMonthly" type="number" inputmode="decimal" min="0" step="25" value="0">
-              <span class="planner-help">Use your My Service Canada estimate if you have one.</span>
+              <label for="cppMonthly">Estimated monthly CPP at 65</label>
+              <input class="planner-control" id="cppMonthly" name="cppMonthly" type="number" inputmode="decimal" min="0" step="25" value="0" aria-describedby="cppMonthlyHelp">
+              <span class="planner-help" id="cppMonthlyHelp">Use your My Service Canada estimate if you have one.</span>
             </div>
             <div class="planner-field">
               <label for="cppStartAge">CPP start age</label>
@@ -474,9 +472,9 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
               </select>
             </div>
             <div class="planner-field">
-              <label for="oasMonthly">Estimated OAS at 65</label>
-              <input class="planner-control" id="oasMonthly" name="oasMonthly" type="number" inputmode="decimal" min="0" step="25" value="0">
-              <span class="planner-help">Optional. OAS can be affected by residency and income.</span>
+              <label for="oasMonthly">Estimated monthly OAS at 65</label>
+              <input class="planner-control" id="oasMonthly" name="oasMonthly" type="number" inputmode="decimal" min="0" step="25" value="0" aria-describedby="oasMonthlyHelp">
+              <span class="planner-help" id="oasMonthlyHelp">Optional. OAS can be affected by residency and income.</span>
             </div>
             <div class="planner-field">
               <label for="oasStartAge">OAS start age</label>
@@ -488,7 +486,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           </div>
         </form>
 
-        <aside class="planner-panel planner-results" id="fire-results" aria-live="polite">
+        <aside class="planner-panel planner-results" id="fire-results" aria-live="polite" aria-label="FIRE results" tabindex="-1">
           <h3>Your FIRE <em>breakdown</em></h3>
           <div class="result-hero">
             <div class="result-label">Base FIRE number</div>
@@ -534,7 +532,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         </aside>
       </div>
 
-      <div class="projection reveal d3" id="fire-projection">
+      <div class="projection projection-ca reveal d3" id="fire-projection" role="region" aria-label="Scrollable FIRE projection table" tabindex="0">
         <div class="projection-head">
           <h3>Projection to retirement</h3>
           <span>Real-dollar estimate</span>
@@ -725,6 +723,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
   </div>
 </div>
 
+<script src="fire-input-review.js"></script>
 <script>
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
@@ -815,10 +814,12 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       const end = Math.max(start, Math.round(targetAge));
       const ages = new Set([start, end]);
       for (let age = start + 5; age < end; age += 5) ages.add(age);
-      return Array.from(ages).sort((a, b) => a - b).slice(0, 9);
+      return Array.from(ages).sort((a, b) => a - b);
     }
 
+    const reviewInputs = createFireInputReview(form);
     function updatePlanner() {
+      if (!reviewInputs()) return;
       const currentAge = clamp(value('currentAge'), 18, 90);
       const targetAge = clamp(value('targetAge'), currentAge, 95);
       const annualSpending = Math.max(0, value('annualSpending'));
