@@ -1,0 +1,71 @@
+import { expect, test } from '@playwright/test';
+
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.route('**/*', route => (
+    new URL(route.request().url()).origin === new URL(baseURL!).origin ? route.continue() : route.abort()
+  ));
+});
+
+test('a reader can search from a guide, recover from an empty result and open a tool by keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/guides/tfsa-explained');
+  const trigger = page.getByRole('button', { name: 'Search Accessible Finance' });
+  await trigger.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Search Accessible Finance' });
+  const field = dialog.getByRole('searchbox', { name: 'Search guides, tools and definitions' });
+  await expect(field).toBeFocused();
+  await field.fill('nonsense-zzzzz');
+  await expect(dialog.getByRole('status')).toContainText('No matches');
+  await field.fill('cash flow');
+  await field.press('Tab');
+  const link = dialog.getByRole('link', { name: /Cash-flow planner.*Canada/ });
+  await expect(link).toBeFocused();
+  await link.press('Enter');
+  await expect(page).toHaveURL(/cash-flow\.html\?edition=ca/);
+});
+
+test('homepage search takes a question directly to the matching definition', async ({ page }) => {
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Search Accessible Finance' });
+  await trigger.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Search Accessible Finance' });
+  await dialog.getByRole('searchbox').fill('What is market capitalization?');
+  const definition = dialog.getByRole('link', { name: 'Market Capitalization Glossary definition' });
+  await definition.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/#term-market-capitalization$/);
+  await expect(page.locator('#term-market-capitalization')).toBeFocused();
+});
+
+test('search preserves edition and returns focus after Escape', async ({ page }) => {
+  await page.goto('/us/');
+  const trigger = page.getByRole('button', { name: 'Search Accessible Finance' });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Search Accessible Finance' });
+  await dialog.getByRole('searchbox').fill('income tax');
+  await expect(dialog.getByRole('link', { name: /U.S. income tax estimate/ })).toBeVisible();
+  await expect(dialog.getByRole('link', { name: 'Canadian income tax estimate', exact: false })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});
+
+test('a direct definition link honors the destination with a saved US edition', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('accessibleFinanceRegion', 'us'));
+  await page.goto('/index.html#term-portfolio');
+  await expect(page).toHaveURL(/index\.html#term-portfolio$/);
+  await expect(page.locator('#term-portfolio')).toBeInViewport();
+});
+
+test('opening search from the mobile header closes the menu and restores focus to search', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/about');
+  const menu = page.locator('#hamburger');
+  const trigger = page.getByRole('button', { name: 'Search Accessible Finance' });
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await trigger.click();
+  await expect(page.getByRole('dialog', { name: 'Search Accessible Finance' })).toBeVisible();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});

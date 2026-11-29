@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="440" viewBox="0 0 840 440">
+  <defs>
+    <pattern id="graph" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0h40" fill="none" stroke="#89a28b" stroke-opacity=".33"/>
+    </pattern>
+  </defs>
+  <path fill="#dce9d9" d="M0 0h840v440H0z"/>
+  <path fill="url(#graph)" d="M0 0h840v440H0z"/>
+  <circle cx="622" cy="178" r="140" fill="#b8cdb2" opacity=".7"/>
+  <path fill="#719e7f" d="M50 353C214 353 264 305 354 255S565 194 790 68v51C576 241 441 251 370 292S206 374 50 368z"/>
+  <path fill="#365a45" d="M50 355C213 355 294 294 360 267S572 249 790 272v59C578 303 466 289 379 309S218 378 50 369z"/>
+  <path d="M55 360C173 360 241 330 338 284S571 237 782 96" fill="none" stroke="#f9f6e9" stroke-width="2"/>
+  <g fill="#eac387" stroke="#18382b" stroke-width="2">
+    <circle cx="55" cy="360" r="6"/>
+    <circle cx="338" cy="284" r="6"/>
+    <circle cx="782" cy="96" r="6"/>
+  </g>
+</svg>

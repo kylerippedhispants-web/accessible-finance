@@ -728,7 +728,7 @@ html:is(.site-ca, .site-us) :is(
 }
 
 html:is(.site-ca, .site-us) :is(
-  .tool-link, .card-link, .card .read, .filter-btn, .newsletter-band button,
+  .tool-link, .card-link, .card .read, .filter-btn, .newsletter-band :is(button, a[data-open-newsletter]),
   .legal-back
 ) {
   font-family: var(--sans, sans-serif);

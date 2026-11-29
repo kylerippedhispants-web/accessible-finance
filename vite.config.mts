@@ -10,10 +10,18 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      name: 'shared-site-fonts',
+      name: 'shared-site-assets',
       apply: 'serve',
       configureServer(server) {
-        // Keep development on the same shared font URLs as the static production site.
+        // Keep development on the same tokens and font URLs as the static build.
+        server.middlewares.use('/clarity.css', (_request, response, next) => {
+          const stream = createReadStream(resolve(import.meta.dirname, 'clarity.css'));
+          stream.on('open', () => {
+            response.setHeader('Content-Type', 'text/css; charset=utf-8');
+            stream.pipe(response);
+          });
+          stream.on('error', next);
+        });
         server.middlewares.use('/assets/fonts/', (request, response, next) => {
           const pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
           if (!/^\/[\w.-]+\.(?:css|woff2)$/.test(pathname)) return next();

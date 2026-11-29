@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4537695061199720"
      crossorigin="anonymous"></script>
-<link rel="icon" type="image/png" href="Logo-256.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/af-favicon-32.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/editorial-hero-768.webp 768w, /assets/editorial-hero.webp 1536w" imagesizes="(max-width: 720px) 100vw, 68vw" fetchpriority="high">
 <title>Accessible Finance — Understand Your Money</title>
 <meta name="description" content="Free financial education for beginners. Learn about spending, saving, investing, and Canadian accounts with clear guides, examples, and practical tools.">
 <link rel="canonical" href="https://accessible-finance.com/">
@@ -18,7 +19,6 @@
 <meta property="og:image" content="https://accessible-finance.com/Logo.png">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#f7f5f0">
-<link rel="icon" type="image/png" href="Logo-256.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -50,7 +50,7 @@
 
 
 
-<link rel="preload" href="/assets/fonts/instrument-serif-normal-latin.5eb09b5ac0e2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-serif-italic-latin.5a51946dfffa.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/literata-normal-latin.9adbeac5b167.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts-00b70c3ea8c7.css">
 <link rel="stylesheet" href="/type-scale.css?v=20261026">
@@ -197,17 +197,6 @@ nav.site-nav {
 }
 .section-divider { height: 1px; background: var(--border); flex: 1; }
 
-/* Reveal */
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s cubic-bezier(.16,1,.3,1), transform 0.9s cubic-bezier(.16,1,.3,1); }
-.reveal.visible { opacity: 1; transform: translateY(0); }
-.reveal.d2 { transition-delay: 0.08s; }
-.reveal.d3 { transition-delay: 0.16s; }
-.reveal.d4 { transition-delay: 0.24s; }
-@media (max-width: 768px), (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .hero .hero-chart .bar { animation: none; transform: scaleY(1); }
-}
-
 /* ═══════════ HERO ═══════════ */
 .hero {
   padding: 80px 40px 120px;
@@ -256,103 +245,6 @@ nav.site-nav {
 }
 .hero-trust span { display: inline-flex; align-items: center; gap: 8px; }
 .hero-trust .dot { width: 4px; height: 4px; background: var(--gold); border-radius: 50%; }
-
-/* Hero illustrative card with organic overlap */
-.hero-card-wrap {
-  position: relative;
-  padding: 24px 24px 24px 0;
-  min-width: 0;
-}
-.hero-card-wrap::before {
-  content: ''; position: absolute;
-  top: 0; left: 0; right: 80px; bottom: 60px;
-  background: var(--sage-light);
-  border-radius: 28px;
-  z-index: 0;
-}
-.hero-card {
-  position: relative; z-index: 1;
-  background: var(--surface);
-  border-radius: 24px;
-  padding: 40px;
-  box-shadow: 0 30px 80px -20px rgba(26,24,22,0.18), 0 8px 24px -8px rgba(26,24,22,0.08);
-  overflow: hidden;
-  min-width: 0;
-}
-.hero-card-eyebrow {
-  font-family: var(--body); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--green);
-  margin-bottom: 24px;
-}
-.hero-chart {
-  height: 180px; display: flex; align-items: flex-end; gap: 10px;
-  padding-bottom: 4px; border-bottom: 1px solid var(--border);
-}
-.hero-chart .bar {
-  flex: 1; border-radius: 3px 3px 0 0;
-  background: linear-gradient(180deg, var(--ink) 0%, #2c2925 100%);
-  opacity: 0.55;
-  transform-origin: bottom;
-  animation: barGrow 1.2s cubic-bezier(.2,.7,.2,1) forwards;
-  transform: scaleY(0);
-}
-/* Year 0–8 balances at 5% annually, shown relative to the final balance. */
-.hero-chart .bar:nth-child(1) { height: 67.68%; animation-delay: .05s; }
-.hero-chart .bar:nth-child(2) { height: 71.07%; animation-delay: .1s; }
-.hero-chart .bar:nth-child(3) { height: 74.62%; animation-delay: .15s; }
-.hero-chart .bar:nth-child(4) { height: 78.35%; animation-delay: .2s; }
-.hero-chart .bar:nth-child(5) { height: 82.27%; animation-delay: .25s; }
-.hero-chart .bar:nth-child(6) { height: 86.38%; animation-delay: .3s; }
-.hero-chart .bar:nth-child(7) { height: 90.70%; animation-delay: .35s; }
-.hero-chart .bar:nth-child(8) {
-  height: 95.24%; animation-delay: .4s;
-  background: linear-gradient(180deg, var(--green) 0%, var(--green-mid) 100%); opacity: 0.9;
-}
-.hero-chart .bar:nth-child(9) {
-  height: 100%; animation-delay: .45s;
-  background: linear-gradient(180deg, var(--green) 0%, var(--green-mid) 100%); opacity: 1;
-}
-@keyframes barGrow { to { transform: scaleY(1); } }
-.hero-chart-axis {
-  display: flex; justify-content: space-between;
-  font-family: var(--body); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink3);
-  margin-top: 12px;
-}
-.hero-stat-row {
-  margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--border);
-  display: flex; justify-content: space-between; align-items: center; gap: 24px;
-}
-.hero-stat-num {
-  font-family: var(--serif); font-size: 48px; line-height: 1; color: var(--ink); letter-spacing: -0.02em;
-}
-.hero-stat-label {
-  font-family: var(--body); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink3);
-  margin-top: 8px;
-}
-.hero-stat-badge {
-  width: 176px; min-width: 176px; min-height: 132px;
-  padding: 20px 22px;
-  border: 1px solid rgba(29,107,69,0.18); border-radius: 50%;
-  background: var(--green-light); color: var(--green);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center;
-}
-.hero-stat-badge span {
-  font-family: var(--sans); font-size: 10px; font-weight: 700;
-  letter-spacing: 0.08em; text-transform: uppercase;
-}
-.hero-stat-badge strong {
-  margin-top: 5px;
-  font-family: var(--sans); font-size: 25px; font-weight: 800;
-  letter-spacing: 0; line-height: 1;
-}
-.hero-stat-badge small {
-  margin-top: 7px;
-  font-family: var(--sans); font-size: 11px; font-weight: 700;
-  letter-spacing: 0; line-height: 1.25;
-}
 
 /* Tools */
 .tools {
@@ -965,7 +857,7 @@ footer.site-footer {
   .hamburger { display: block; }
   .wrap, .hero, .tools, .topics, .articles, .canada, .glossary, .newsletter { padding-left: 24px; padding-right: 24px; }
   .hero { width: 100vw; max-width: 100vw; margin-left: 0; margin-right: 0; padding-top: 40px; padding-bottom: 60px; }
-  .hero > *, .hero-actions, .hero-card-wrap, .hero-card { min-width: 0; max-width: 100%; }
+  .hero > *, .hero-actions { min-width: 0; max-width: 100%; }
   .hero h1, .hero-sub { max-width: 100%; overflow-wrap: break-word; }
   .eyebrow {
     display: inline-block;
@@ -982,16 +874,6 @@ footer.site-footer {
   .hero-actions { flex-direction: column; align-items: stretch; gap: 18px; }
   .btn-primary, .btn-ghost { width: 100%; max-width: calc(100vw - 48px); justify-content: center; }
   .hero-trust { flex-direction: column; gap: 14px; margin-top: 42px; }
-  .hero-card-wrap { width: 100%; padding: 0; max-width: 100%; }
-  .hero-card-wrap::before { display: none; }
-  .hero-card { width: 100%; max-width: calc(100vw - 48px); padding: 30px 24px; border-radius: 20px; }
-  .hero-chart { height: 132px; gap: 7px; }
-  .hero-chart-axis span:nth-child(even) { display: none; }
-  .hero-stat-row { flex-direction: column; align-items: flex-start; gap: 18px; }
-  .hero-stat-badge {
-    width: 100%; min-width: 0; min-height: 108px;
-    border-radius: 999px;
-  }
   .tools { padding-top: 78px; padding-bottom: 78px; }
   .tools-grid { grid-template-columns: 1fr; }
   .tool-card.primary { grid-column: auto; }
@@ -1006,74 +888,6 @@ footer.site-footer {
   .footer-top { grid-template-columns: 1fr; gap: 40px; padding-bottom: 48px; }
   footer.site-footer { padding: 64px 24px 36px; }
   .newsletter-box { padding: 40px 28px; }
-  .hero-card-wrap::before { right: 40px; bottom: 40px; }
-}
-.wealthsimple-referral {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-8) var(--space-12);
-  align-items: start;
-  margin: var(--space-16) var(--page-gutter) 0;
-  padding: var(--space-16);
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-inline-start: 3px solid var(--green);
-  border-radius: 0.75rem;
-  color: var(--ink);
-  font: var(--type-control)/var(--line-label) var(--sans);
-}
-
-.wealthsimple-referral[hidden] { display: none; }
-.wealthsimple-referral-label { color: var(--green); font-weight: 600; }
-.wealthsimple-referral h2 {
-  margin: var(--space-4) 0 0;
-  font: var(--type-subheading)/var(--line-heading) var(--serif);
-}
-.wealthsimple-referral-disclosure {
-  grid-column: 1 / -1;
-  color: var(--ink2);
-}
-.wealthsimple-referral-dismiss {
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  background: var(--bg-warm);
-  border: 1px solid var(--border-strong);
-  border-radius: 50%;
-  color: var(--ink);
-  cursor: pointer;
-  font: 1.5rem/1 var(--sans);
-}
-.wealthsimple-referral-link {
-  grid-column: 1 / -1;
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: var(--space-8) var(--space-16);
-  border-radius: 2rem;
-  background: var(--ink);
-  color: var(--surface);
-  font-weight: 600;
-}
-.wealthsimple-referral-link:hover { background: var(--green); }
-.wealthsimple-referral :is(a, button):focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 3px;
-}
-
-@media (min-width: 64rem) and (min-height: 40rem) {
-  .wealthsimple-referral {
-    position: fixed;
-    inset-inline-end: var(--space-24);
-    bottom: var(--space-24);
-    z-index: 20;
-    width: 21rem;
-    margin: 0;
-    padding: var(--space-20);
-    box-shadow: 0 0.5rem 2rem rgb(26 24 22 / 12%);
-  }
 }
 </style>
 <link rel="stylesheet" href="site-language.css?v=20260801">
@@ -1082,14 +896,16 @@ footer.site-footer {
 <script src="site-language.js?v=20260801" defer></script>
 <script src="site-region.js?v=20260801" defer></script>
 <script src="site-shell.js?v=20260801" defer></script>
+<script src="/clarity-cover.js" defer></script>
+<script src="/clarity-flow.js" defer></script>
 </head>
-<body data-region-home>
+<body class="af-home" data-region-home>
 <a class="skip-link" href="#main-content">Skip to content</a>
 
 <!-- ═══════════════ NAV ═══════════════ -->
 <nav class="site-nav">
   <a href="index.html" class="nav-logo" aria-label="Accessible Finance — Home">
-    <img src="Logo-256.png" alt="" width="256" height="256" decoding="async">
+    <img src="Logo-256.png" alt="" width="256" height="256" decoding="async" fetchpriority="low">
     <span class="wordmark">Accessible Finance</span>
   </a>
   <div class="nav-links">
@@ -1151,103 +967,45 @@ footer.site-footer {
 </div>
 
 <main id="main-content" tabindex="-1">
-<aside class="wealthsimple-referral" id="wealthsimple-referral" aria-labelledby="wealthsimple-referral-title" hidden>
-  <div>
-    <p class="wealthsimple-referral-label">Referral offer</p>
-    <h2 id="wealthsimple-referral-title">New to Wealthsimple?</h2>
-  </div>
-  <button type="button" class="wealthsimple-referral-dismiss" aria-label="Dismiss Wealthsimple referral">×</button>
-  <p class="wealthsimple-referral-disclosure">Accessible Finance may receive a reward if you sign up through this link and meet Wealthsimple’s terms.</p>
-  <a class="wealthsimple-referral-link" href="https://www.wealthsimple.com/invite/BZJM-A" rel="sponsored nofollow noreferrer">Visit Wealthsimple</a>
-</aside>
-<script>
-  (() => {
-    const offer = document.getElementById('wealthsimple-referral');
-    const dismissalKey = 'af-wealthsimple-referral-dismissed';
-    try {
-      if (localStorage.getItem(dismissalKey) === '1') return;
-    } catch {
-      // The offer is optional when the browser cannot remember dismissal.
-      return;
-    }
-
-    function hideOffer() {
-      offer.hidden = true;
-      try { localStorage.setItem(dismissalKey, '1'); } catch { /* Storage can become unavailable. */ }
-    }
-
-    function dismissOffer() {
-      hideOffer();
-      const heading = document.querySelector('.hero h1');
-      const bounds = heading.getBoundingClientRect();
-      const focusTarget = bounds.bottom > 0 && bounds.top < window.innerHeight
-        ? heading
-        : document.querySelector('.nav-logo');
-      focusTarget.focus({ preventScroll: true });
-    }
-
-    offer.querySelector('button').addEventListener('click', dismissOffer);
-    offer.querySelector('a').addEventListener('click', hideOffer);
-    offer.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      event.stopPropagation();
-      dismissOffer();
-    });
-    offer.hidden = false;
-  })();
-</script>
 <!-- ═══════════════ HERO ═══════════════ -->
-<section class="hero">
-  <div>
-    <span class="eyebrow">Free financial education · Start where you are</span>
-    <h1 tabindex="-1">Understand your money,<br><em>one clear step</em><br>at a time.</h1>
-    <p class="hero-sub">Free guides and practical tools for budgeting, investing, and planning ahead. Start with everyday money questions, then explore the choices that matter to you.</p>
+<section class="hero af-home-hero" aria-labelledby="home-title">
+  <div class="af-hero-copy">
+    <span class="eyebrow">Free financial education</span>
+    <h1 id="home-title" tabindex="-1"><span>Make room</span><span>for <em>living.</em></span></h1>
+    <p class="hero-sub">A practical field guide to spending, saving, and investing. Start with a question, learn one idea, then try it with your own numbers.</p>
     <div class="hero-actions">
-      <a href="start-here.html" class="btn-primary">Start with the basics
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      </a>
-      <a href="/planner/" class="btn-ghost">Explore planner demos
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      </a>
-    </div>
-    <div class="hero-trust">
-      <span><span class="dot"></span>No account needed to read</span>
-      <span><span class="dot"></span>Sources and assumptions explained</span>
-      <span><span class="dot"></span>Plain English, always</span>
+      <a href="start-here.html" class="btn-primary">Find my starting point</a>
+      <a href="articles.html" class="btn-ghost">Browse the guides</a>
     </div>
   </div>
-
-  <div class="hero-card-wrap">
-    <div class="hero-card" role="img" aria-label="Hypothetical chart: a $10,000 starting balance with no added deposits, compounding at 5% annually, reaches about $14,775 after eight years, an increase of $4,775. Actual investment returns are not guaranteed.">
-      <div class="hero-card-eyebrow">Hypothetical Growth · 5% a Year</div>
-      <div class="hero-chart" aria-hidden="true">
-        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
-        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
-      </div>
-      <div class="hero-chart-axis"><span>Year 0</span><span>Year 2</span><span>Year 4</span><span>Year 6</span><span>Year 8</span></div>
-      <div class="hero-stat-row">
-        <div>
-          <div class="hero-stat-num">$10,000</div>
-          <div class="hero-stat-label">Starting balance · No added deposits</div>
-        </div>
-        <div class="hero-stat-badge">
-          <span>After 8 years</span>
-          <strong>$14,775</strong>
-          <small>+$4,775 from growth</small>
-        </div>
-      </div>
+  <nav class="af-hero-art" aria-label="Explore spending, saving, and investing">
+    <img src="/assets/editorial-hero.webp" srcset="/assets/editorial-hero-768.webp 768w, /assets/editorial-hero.webp 1536w" sizes="(max-width: 720px) 100vw, 68vw" width="1536" height="1024" fetchpriority="high" alt="">
+    <div class="af-ribbon-topics">
+      <a class="af-ribbon-link" href="#flow-example">
+        <span class="af-ribbon-marker"><strong>Spending</strong><span class="af-ribbon-action">Try the chart</span><span class="af-ribbon-arrow" aria-hidden="true">↗</span></span>
+      </a>
+      <a class="af-ribbon-link" href="start-here.html#unexpected-costs">
+        <span class="af-ribbon-marker"><strong>Saving</strong><span class="af-ribbon-action">Build a buffer</span><span class="af-ribbon-arrow" aria-hidden="true">↗</span></span>
+      </a>
+      <a class="af-ribbon-link" href="start-here.html#investing">
+        <span class="af-ribbon-marker"><strong>Investing</strong><span class="af-ribbon-action">Learn the basics</span><span class="af-ribbon-arrow" aria-hidden="true">↗</span></span>
+      </a>
     </div>
-  </div>
+  </nav>
 </section>
+<nav class="af-cover-index" aria-label="On this page">
+  <a href="#learning-paths">Learning paths</a>
+  <a href="#cash-flow-example">Cash-flow example</a>
+  <a href="#tools">Financial tools</a>
+  <a href="#glossary">Glossary</a>
+</nav>
 
-<section class="planning-journey" aria-labelledby="planning-journey-title">
+<section class="planning-journey" id="learning-paths" aria-labelledby="planning-journey-title">
   <div class="planning-journey-copy">
-    <span class="eyebrow">Choose a starting point</span>
-    <h2 id="planning-journey-title">One question.<br>A useful <em>next step.</em></h2>
-    <p>You do not need to read everything or have money invested already. Choose a short learning path, follow the steps at your own pace, and finish with something you can use.</p>
+    <span class="eyebrow">Learning paths</span>
+    <h2 id="planning-journey-title">What's on<br><em>your mind?</em></h2>
+    <p>Each path starts with an everyday question and takes you through a short guide and a practical exercise.</p>
     <a class="journey-action" href="start-here.html">Find your starting point <span aria-hidden="true">↗</span></a>
-    <p class="journey-note">Plain-language guides · Free tools · Canadian account rules are clearly marked</p>
   </div>
   <ol class="journey-steps">
     <li><span aria-hidden="true">01</span><div><a href="start-here.html#spending">Understand my spending</a><p>See what comes in, what goes out, and what needs attention.</p></div></li>
@@ -1256,6 +1014,126 @@ footer.site-footer {
     <li><span aria-hidden="true">04</span><div><a href="start-here.html#retirement-accounts">Understand retirement accounts</a><p>Separate the account's rules from the investments inside it.</p></div></li>
   </ol>
 </section>
+
+<div class="af-playground" id="cash-flow-example">
+  <div class="af-playground-intro">
+    <span class="eyebrow">Cash-flow example</span>
+    <h2>One income.<br><em>Where it goes.</em></h2>
+    <p>Start with your take-home pay. Add the expenses that make up your month, then see what’s left after savings.</p>
+  </div>
+  <section class="af-flow" id="flow-example" aria-labelledby="af-flow-title">
+    <header>
+      <h2 class="af-flow-title" id="af-flow-title">Where does the money go?</h2>
+      <p class="af-flow-meta">Monthly cash flow in Canadian dollars</p>
+    </header>
+    <fieldset class="af-flow-budget" id="af-flow-budget" hidden>
+      <legend>Income and expenses</legend>
+      <p class="af-budget-hint" id="af-budget-hint">Use monthly figures in CAD. Rename or remove the sample categories as you add your own. Count each expense once and enter savings separately.</p>
+      <div class="af-budget-fields">
+        <div class="af-budget-field af-income-field">
+          <label for="af-budget-income">Income after tax</label>
+          <div class="af-budget-money">
+            <span aria-hidden="true">$</span>
+            <input id="af-budget-income" type="number" inputmode="decimal" min="0" step="0.01" required value="5000" autocomplete="off" aria-describedby="af-budget-hint af-budget-income-error">
+          </div>
+          <span class="af-budget-error" id="af-budget-income-error" hidden></span>
+        </div>
+        <div class="af-expense-rows" id="af-expense-rows">
+          <div class="af-expense-row" data-expense-row="essentials">
+            <div class="af-budget-field af-expense-name">
+              <label for="af-budget-essentials-name">Category name</label>
+              <input id="af-budget-essentials-name" data-expense-name type="text" required value="Essentials" autocomplete="off" aria-describedby="af-budget-essentials-name-error">
+              <span class="af-budget-error" id="af-budget-essentials-name-error" hidden></span>
+            </div>
+            <div class="af-budget-field af-expense-amount">
+              <label for="af-budget-essentials">Monthly amount</label>
+              <div class="af-budget-money">
+                <span aria-hidden="true">$</span>
+                <input id="af-budget-essentials" data-expense-amount type="number" inputmode="decimal" min="0" step="0.01" required value="2900" autocomplete="off" aria-describedby="af-budget-essentials-error">
+              </div>
+              <span class="af-budget-error" id="af-budget-essentials-error" hidden></span>
+            </div>
+            <button type="button" class="af-remove-expense" data-remove-expense aria-label="Remove Essentials" title="Remove this category"><span aria-hidden="true">×</span></button>
+          </div>
+          <div class="af-expense-row" data-expense-row="other">
+            <div class="af-budget-field af-expense-name">
+              <label for="af-budget-other-name">Category name</label>
+              <input id="af-budget-other-name" data-expense-name type="text" required value="Other costs" autocomplete="off" aria-describedby="af-budget-other-name-error">
+              <span class="af-budget-error" id="af-budget-other-name-error" hidden></span>
+            </div>
+            <div class="af-budget-field af-expense-amount">
+              <label for="af-budget-other">Monthly amount</label>
+              <div class="af-budget-money">
+                <span aria-hidden="true">$</span>
+                <input id="af-budget-other" data-expense-amount type="number" inputmode="decimal" min="0" step="0.01" required value="1000" autocomplete="off" aria-describedby="af-budget-other-error">
+              </div>
+              <span class="af-budget-error" id="af-budget-other-error" hidden></span>
+            </div>
+            <button type="button" class="af-remove-expense" data-remove-expense aria-label="Remove Other costs" title="Remove this category"><span aria-hidden="true">×</span></button>
+          </div>
+        </div>
+        <div class="af-budget-actions">
+          <button type="button" class="af-add-expense" id="af-add-expense">Add expense category</button>
+          <button type="button" class="af-flow-jump" id="af-view-chart" aria-controls="flow-streams">View chart</button>
+        </div>
+      </div>
+      <div class="af-budget-foot">
+        <p id="af-budget-summary"><span id="af-budget-summary-label">Left after savings</span> <strong id="af-budget-balance">$200</strong></p>
+        <button type="button" id="af-budget-reset">Restore sample budget</button>
+      </div>
+    </fieldset>
+    <fieldset class="af-flow-view" id="af-flow-view" hidden>
+      <legend>Show amounts</legend>
+      <label><input name="af-flow-unit" type="radio" value="month" checked>Per month</label>
+      <label><input name="af-flow-unit" type="radio" value="hundred">Per $100 of income</label>
+    </fieldset>
+    <div class="af-flow-control" id="af-flow-control" hidden>
+      <label for="af-flow-range">Change the amount set aside</label>
+      <span class="af-flow-setting" id="af-flow-setting">$900 per month</span>
+      <div class="af-flow-adjust">
+        <button type="button" id="af-flow-down" aria-label="Decrease savings by $50">−</button>
+        <input id="af-flow-range" type="range" min="0" max="1100" step="50" value="900" aria-valuetext="$900 set aside per month" aria-describedby="af-flow-assumption">
+        <button type="button" id="af-flow-up" aria-label="Increase savings by $50">+</button>
+      </div>
+      <div class="af-flow-control-foot">
+        <p id="af-flow-assumption">The savings slider uses monthly dollars in both views.</p>
+        <button type="button" id="af-flow-reset" disabled>Reset savings</button>
+      </div>
+      <output id="af-flow-live" class="sr-only" for="af-flow-range"></output>
+    </div>
+    <p class="af-flow-warning" id="af-flow-warning" role="status" hidden></p>
+    <div id="af-flow-results">
+      <div class="af-flow-readout">
+        <dl class="af-flow-total"><dt id="af-flow-basis">Income after tax</dt><dd id="af-flow-income">$5,000</dd></dl>
+        <p class="af-flow-instruction" id="af-flow-instruction" hidden>Select a ribbon or label for details.</p>
+      </div>
+      <div class="af-flow-chart" id="flow-streams">
+        <figure class="af-flow-figure" aria-hidden="true">
+          <svg width="400" height="256" viewBox="0 0 400 256" preserveAspectRatio="none" focusable="false">
+            <path data-flow-ribbon="essentials" d="M12 80C162 80 224 4.16 368 4.16H400V59.84H368C224 59.84 162 135.68 12 135.68Z" fill="#81ac91"/>
+            <path data-flow-ribbon="other" d="M12 135.68C162 135.68 224 86.4 368 86.4H400V105.6H368C224 105.6 162 154.88 12 154.88Z" fill="#cbdac7"/>
+            <path data-flow-ribbon="savings" class="is-selected" d="M12 154.88C162 154.88 224 151.36 368 151.36H400V168.64H368C224 168.64 162 172.16 12 172.16Z" fill="#d4e87a"/>
+            <path data-flow-ribbon="left" d="M12 172.16C162 172.16 224 222.08 368 222.08H400V225.92H368C224 225.92 162 176 12 176Z" fill="#f4bc7c"/>
+            <rect x="8" y="80" width="4" height="96" rx="2" fill="#fffdf8"/>
+          </svg>
+        </figure>
+        <div class="af-flow-destinations" role="group" aria-label="Cash-flow destinations">
+          <button type="button" class="af-flow-destination" data-category="essentials" aria-pressed="false" aria-controls="af-flow-detail" disabled><span class="af-flow-name">Essentials</span><strong id="af-flow-essentials">$2,900</strong></button>
+          <button type="button" class="af-flow-destination" data-category="other" aria-pressed="false" aria-controls="af-flow-detail" disabled><span class="af-flow-name">Other costs</span><strong id="af-flow-other">$1,000</strong></button>
+          <button type="button" class="af-flow-destination" data-category="savings" aria-pressed="true" aria-controls="af-flow-detail" disabled><span class="af-flow-name">Set aside</span><strong id="af-flow-savings">$900</strong></button>
+          <button type="button" class="af-flow-destination" data-category="left" aria-pressed="false" aria-controls="af-flow-detail" disabled><span class="af-flow-name">Left over</span><strong id="af-flow-left">$200</strong></button>
+        </div>
+      </div>
+      <div class="af-flow-detail" id="af-flow-detail" data-category="savings" hidden>
+        <h3 id="af-flow-detail-title">Set aside</h3>
+        <p id="af-flow-detail-amount">$900 per month · 18% of income</p>
+        <p id="af-flow-detail-note">Money reserved for savings and investing. Each extra $50 set aside leaves $50 less unassigned.</p>
+        <button type="button" class="af-flow-jump" id="af-edit-destination" aria-controls="af-flow-range">Adjust savings</button>
+      </div>
+    </div>
+    <a class="af-flow-link" href="cash-flow.html?edition=ca">Open the full cash-flow tool</a>
+  </section>
+</div>
 
 <!-- Tools -->
 <section class="tools" id="tools">
@@ -1272,20 +1150,6 @@ footer.site-footer {
         <span class="tool-kicker">Income tax</span>
         <h3>Estimate Canadian income tax before credits.</h3>
         <p>Compare federal and provincial estimates using income, net realized gains, RRSP deductions, and TFSA tracking. TFSA contributions do not reduce taxable income.</p>
-        <div class="tool-metrics" aria-hidden="true">
-          <div class="tool-metric">
-            <strong>13</strong>
-            <span>Regions</span>
-          </div>
-          <div class="tool-metric">
-            <strong>RRSP</strong>
-            <span>Deductions</span>
-          </div>
-          <div class="tool-metric">
-            <strong>TFSA</strong>
-            <span>Tracking</span>
-          </div>
-        </div>
         <span class="tool-link">Open calculator
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </span>
@@ -1327,8 +1191,6 @@ footer.site-footer {
   </div>
   <div class="topics-grid">
     <a href="topic.html" class="topic wide reveal">
-      <img class="topic-photo" src="https://images.unsplash.com/photo-1542621334-a254cf47733d?auto=format&fit=crop&w=768&q=70" srcset="https://images.unsplash.com/photo-1542621334-a254cf47733d?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1542621334-a254cf47733d?auto=format&fit=crop&w=768&q=70 768w, https://images.unsplash.com/photo-1542621334-a254cf47733d?auto=format&fit=crop&w=1200&q=80 1200w" sizes="(max-width: 768px) calc(100vw - 48px), (max-width: 1024px) calc((100vw - 104px) / 2), 350px" alt="" width="1200" height="800" loading="lazy" decoding="async">
-      <div class="topic-scrim"></div>
       <div class="level">Level I</div>
       <h3>Investing fundamentals</h3>
       <p>Risk and return, time in the market, inflation, compound interest, and how markets actually work.</p>
@@ -1346,8 +1208,6 @@ footer.site-footer {
       <p>Asset allocation, rebalancing, and building for different goals.</p>
     </a>
     <a href="articles.html?cat=behavior" class="topic wide reveal d4">
-      <img class="topic-photo" src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=768&q=70" srcset="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=768&q=70 768w, https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80 1200w" sizes="(max-width: 768px) calc(100vw - 48px), (max-width: 1024px) calc((100vw - 104px) / 2), 350px" alt="" width="1200" height="800" loading="lazy" decoding="async">
-      <div class="topic-scrim"></div>
       <div class="level">Specialization</div>
       <h3>Market behavior</h3>
       <p>Bulls, bears, bubbles, cycles, and the psychology behind price movements.</p>
@@ -1369,7 +1229,7 @@ footer.site-footer {
   <div class="articles-grid">
     <a href="guides/investing-vs-speculating.html" class="featured reveal">
       <div class="featured-photo-wrap">
-        <img class="featured-photo" src="https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=768&q=70" srcset="https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=480&q=70 480w, https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=768&q=70 768w, https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=1400&q=80 1400w" sizes="(max-width: 768px) calc(100vw - 48px), (max-width: 1024px) calc(100vw - 80px), (max-width: 1200px) calc((100vw - 144px) * 7 / 12), 616px" alt="" width="1400" height="900" loading="lazy" decoding="async">
+        <img class="featured-photo" src="/assets/editorial-time.webp" alt="" width="1254" height="1254" loading="lazy" decoding="async">
         <span class="tag">Fundamentals</span>
       </div>
       <span class="featured-tagline">Featured Guide</span>
@@ -1478,13 +1338,18 @@ footer.site-footer {
       <span class="eyebrow">Quick Reference</span>
       <h2 class="section-title">Financial terms, <em>demystified</em></h2>
     </div>
-    <p class="right">Common investing vocabulary explained without the stuffy finance-speak.</p>
+    <p class="right">Look up a term or search its definition.</p>
   </div>
   <div class="glossary-layout">
-    <aside class="glossary-sticky reveal">
-      <label class="sr-only" for="glossSearch">Search glossary terms</label>
-      <input class="glossary-search" type="text" placeholder="Search a term…" id="glossSearch">
-      <div class="alpha-nav" id="alphNav">
+    <aside class="glossary-sticky reveal" id="glossFilters" hidden>
+      <form role="search" aria-label="Glossary" id="glossForm">
+        <label class="af-glossary-label" for="glossSearch">Search glossary terms</label>
+        <div class="glossary-search-row">
+          <input class="glossary-search" type="search" placeholder="Try ETF" id="glossSearch" aria-controls="glossTerms">
+          <button class="glossary-submit" type="submit" id="glossSubmit">Show results</button>
+        </div>
+      </form>
+      <div class="alpha-nav" id="alphNav" role="group" aria-label="Filter by first letter">
         <button type="button" class="alpha-btn active" data-alpha="all">All</button>
         <button type="button" class="alpha-btn" data-alpha="A">A</button>
         <button type="button" class="alpha-btn" data-alpha="B">B</button>
@@ -1499,65 +1364,67 @@ footer.site-footer {
         <button type="button" class="alpha-btn" data-alpha="V">V</button>
         <button type="button" class="alpha-btn" data-alpha="Y">Y</button>
       </div>
+      <p class="af-glossary-status" id="glossStatus" role="status"></p>
+      <button class="glossary-clear" id="glossClear" type="button" hidden>Clear filters</button>
     </aside>
     <div class="glossary-terms" id="glossTerms">
       <div class="glossary-group" data-letter="A">
         <div class="group-letter">A</div>
-        <div class="term-item"><div class="term-word">Asset Allocation</div><div class="term-def">How you divide your investments across different asset types — like stocks, bonds, and cash. The single most important factor in long-term portfolio performance.</div></div>
-        <div class="term-item"><div class="term-word">Alpha</div><div class="term-def">Returns earned beyond what the broader market delivers. An investment manager with positive alpha has outperformed their benchmark after fees — though consistently doing so is extremely rare.</div></div>
+        <div class="term-item" id="term-asset-allocation" tabindex="-1" role="group" aria-labelledby="term-asset-allocation-name"><div class="term-word" id="term-asset-allocation-name">Asset Allocation</div><div class="term-def">How you divide your investments among stocks, bonds, cash, and other assets. For example, a portfolio with $600 in stocks and $400 in bonds has a 60% stock allocation.</div></div>
+        <div class="term-item" id="term-alpha" tabindex="-1" role="group" aria-labelledby="term-alpha-name"><div class="term-word" id="term-alpha-name">Alpha</div><div class="term-def">Returns earned beyond what the broader market delivers. An investment manager with positive alpha has outperformed their benchmark after fees — though consistently doing so is extremely rare.</div></div>
       </div>
       <div class="glossary-group" data-letter="B">
         <div class="group-letter">B</div>
-        <div class="term-item"><div class="term-word">Bear Market</div><div class="term-def">A period where the stock market falls 20% or more from its recent peak. Typically accompanied by pessimism and slowing economic activity.</div></div>
-        <div class="term-item"><div class="term-word">Bond</div><div class="term-def">A loan you make to a government or company. In return, they pay you regular interest and return your principal at maturity. Generally lower risk — and lower return — than stocks.</div></div>
-        <div class="term-item"><div class="term-word">Bull Market</div><div class="term-def">A prolonged period of rising stock prices, typically by 20% or more. Often coincides with strong economic growth and investor optimism.</div></div>
+        <div class="term-item" id="term-bear-market" tabindex="-1" role="group" aria-labelledby="term-bear-market-name"><div class="term-word" id="term-bear-market-name">Bear Market</div><div class="term-def">A period where the stock market falls 20% or more from its recent peak. Typically accompanied by pessimism and slowing economic activity.</div></div>
+        <div class="term-item" id="term-bond" tabindex="-1" role="group" aria-labelledby="term-bond-name"><div class="term-word" id="term-bond-name">Bond</div><div class="term-def">A loan you make to a government or company. In return, they pay you regular interest and return your principal at maturity. Generally lower risk — and lower return — than stocks.</div></div>
+        <div class="term-item" id="term-bull-market" tabindex="-1" role="group" aria-labelledby="term-bull-market-name"><div class="term-word" id="term-bull-market-name">Bull Market</div><div class="term-def">A prolonged period of rising stock prices, typically by 20% or more. Often coincides with strong economic growth and investor optimism.</div></div>
       </div>
       <div class="glossary-group" data-letter="C">
         <div class="group-letter">C</div>
-        <div class="term-item"><div class="term-word">Capital Gains</div><div class="term-def">The profit you make when you sell an investment for more than you paid. In Canada, a portion of capital gains are included in your taxable income.</div></div>
-        <div class="term-item"><div class="term-word">Compound Interest</div><div class="term-def">Earning returns on your returns. When your investment gains generate their own gains over time, growth accelerates — which is why starting early matters enormously.</div></div>
+        <div class="term-item" id="term-capital-gains" tabindex="-1" role="group" aria-labelledby="term-capital-gains-name"><div class="term-word" id="term-capital-gains-name">Capital Gains</div><div class="term-def">The profit you make when you sell an investment for more than you paid. In Canada, a portion of capital gains are included in your taxable income.</div></div>
+        <div class="term-item" id="term-compound-interest" tabindex="-1" role="group" aria-labelledby="term-compound-interest-name"><div class="term-word" id="term-compound-interest-name">Compound Interest</div><div class="term-def">Interest earned on your starting amount and on earlier interest. At 5% compounded annually, $100 grows to $105 after one year and $110.25 after two, assuming no fees, deposits, or withdrawals.</div></div>
       </div>
       <div class="glossary-group" data-letter="D">
         <div class="group-letter">D</div>
-        <div class="term-item"><div class="term-word">Diversification</div><div class="term-def">Spreading investments across many different assets so that a single loss doesn't devastate your portfolio. Often described as "not putting all your eggs in one basket."</div></div>
-        <div class="term-item"><div class="term-word">Dividend</div><div class="term-def">A portion of a company's profits paid out to shareholders, usually quarterly. Not all stocks pay dividends — growth companies often reinvest profits instead.</div></div>
+        <div class="term-item" id="term-diversification" tabindex="-1" role="group" aria-labelledby="term-diversification-name"><div class="term-word" id="term-diversification-name">Diversification</div><div class="term-def">Spreading money across different investments to reduce reliance on any one of them. A diversified portfolio can still lose value.</div></div>
+        <div class="term-item" id="term-dividend" tabindex="-1" role="group" aria-labelledby="term-dividend-name"><div class="term-word" id="term-dividend-name">Dividend</div><div class="term-def">A portion of a company's profits paid out to shareholders, usually quarterly. Not all stocks pay dividends — growth companies often reinvest profits instead.</div></div>
       </div>
       <div class="glossary-group" data-letter="E">
         <div class="group-letter">E</div>
-        <div class="term-item"><div class="term-word">ETF (Exchange-Traded Fund)</div><div class="term-def">A basket of securities that trades on a stock exchange like a single share. ETFs typically track an index, making them a low-cost way to own a diversified slice of the market.</div></div>
-        <div class="term-item"><div class="term-word">Expense Ratio</div><div class="term-def">The annual fee a fund charges to manage your money, expressed as a percentage. A 0.05% expense ratio means you pay 50 cents per $1,000 invested per year.</div></div>
+        <div class="term-item" id="term-etf" tabindex="-1" role="group" aria-labelledby="term-etf-name"><div class="term-word" id="term-etf-name">ETF (Exchange-Traded Fund)</div><div class="term-def">A basket of securities that trades on a stock exchange like a single share. ETFs typically track an index, making them a low-cost way to own a diversified slice of the market.</div></div>
+        <div class="term-item" id="term-expense-ratio" tabindex="-1" role="group" aria-labelledby="term-expense-ratio-name"><div class="term-word" id="term-expense-ratio-name">Expense Ratio</div><div class="term-def">The annual fee a fund charges to manage your money, expressed as a percentage. A 0.05% expense ratio means you pay 50 cents per $1,000 invested per year.</div></div>
       </div>
       <div class="glossary-group" data-letter="I">
         <div class="group-letter">I</div>
-        <div class="term-item"><div class="term-word">Index Fund</div><div class="term-def">A fund designed to replicate the performance of a market index like the S&amp;P 500. No active stock-picking — just owning the whole market. Usually the lowest-cost option available.</div></div>
-        <div class="term-item"><div class="term-word">Inflation</div><div class="term-def">The rate at which prices rise over time, reducing your purchasing power. Investing is partly about ensuring your money grows faster than inflation erodes it.</div></div>
+        <div class="term-item" id="term-index-fund" tabindex="-1" role="group" aria-labelledby="term-index-fund-name"><div class="term-word" id="term-index-fund-name">Index Fund</div><div class="term-def">A fund that aims to track a particular index. The index determines which part of the market the fund follows.</div></div>
+        <div class="term-item" id="term-inflation" tabindex="-1" role="group" aria-labelledby="term-inflation-name"><div class="term-word" id="term-inflation-name">Inflation</div><div class="term-def">The rate at which prices rise over time, reducing your purchasing power. Investing is partly about ensuring your money grows faster than inflation erodes it.</div></div>
       </div>
       <div class="glossary-group" data-letter="L">
         <div class="group-letter">L</div>
-        <div class="term-item"><div class="term-word">Liquidity</div><div class="term-def">How quickly and easily you can convert an investment to cash without losing value. Stocks are highly liquid; real estate is not.</div></div>
+        <div class="term-item" id="term-liquidity" tabindex="-1" role="group" aria-labelledby="term-liquidity-name"><div class="term-word" id="term-liquidity-name">Liquidity</div><div class="term-def">How quickly and easily you can convert an investment to cash without losing value. Stocks are highly liquid; real estate is not.</div></div>
       </div>
       <div class="glossary-group" data-letter="M">
         <div class="group-letter">M</div>
-        <div class="term-item"><div class="term-word">MER (Management Expense Ratio)</div><div class="term-def">The annual fee charged by a Canadian mutual fund or ETF, expressed as a percentage of assets. Low-cost index ETFs in Canada often have MERs below 0.25%.</div></div>
-        <div class="term-item"><div class="term-word">Market Capitalization</div><div class="term-def">The total market value of a company's outstanding shares. Large-cap companies (like major banks) tend to be more stable than small-caps, which carry more growth potential but also more risk.</div></div>
+        <div class="term-item" id="term-mer" tabindex="-1" role="group" aria-labelledby="term-mer-name"><div class="term-word" id="term-mer-name">MER (Management Expense Ratio)</div><div class="term-def">The annual fee charged by a Canadian mutual fund or ETF, expressed as a percentage of assets. Low-cost index ETFs in Canada often have MERs below 0.25%.</div></div>
+        <div class="term-item" id="term-market-capitalization" tabindex="-1" role="group" aria-labelledby="term-market-capitalization-name"><div class="term-word" id="term-market-capitalization-name">Market Capitalization</div><div class="term-def">The total market value of a company's outstanding shares. Large-cap companies (like major banks) tend to be more stable than small-caps, which carry more growth potential but also more risk.</div></div>
       </div>
       <div class="glossary-group" data-letter="P">
         <div class="group-letter">P</div>
-        <div class="term-item"><div class="term-word">Portfolio</div><div class="term-def">All the investments you hold as a whole. Thinking in terms of your portfolio rather than individual picks is a key mindset shift for long-term investors.</div></div>
-        <div class="term-item"><div class="term-word">Principal</div><div class="term-def">The original amount of money you invest, before any interest or returns. When someone says "preserve your principal," they mean protect the money you started with.</div></div>
+        <div class="term-item" id="term-portfolio" tabindex="-1" role="group" aria-labelledby="term-portfolio-name"><div class="term-word" id="term-portfolio-name">Portfolio</div><div class="term-def">All the investments you hold as a whole. Thinking in terms of your portfolio rather than individual picks is a key mindset shift for long-term investors.</div></div>
+        <div class="term-item" id="term-principal" tabindex="-1" role="group" aria-labelledby="term-principal-name"><div class="term-word" id="term-principal-name">Principal</div><div class="term-def">The original amount of money you invest, before any interest or returns. When someone says "preserve your principal," they mean protect the money you started with.</div></div>
       </div>
       <div class="glossary-group" data-letter="R">
         <div class="group-letter">R</div>
-        <div class="term-item"><div class="term-word">Rebalancing</div><div class="term-def">The process of realigning your portfolio back to your target asset allocation. Over time, some investments grow faster than others, shifting your mix — rebalancing restores it.</div></div>
-        <div class="term-item"><div class="term-word">Risk Tolerance</div><div class="term-def">How much volatility and potential loss you can accept — emotionally and financially. A realistic understanding of your risk tolerance is foundational to choosing the right portfolio.</div></div>
+        <div class="term-item" id="term-rebalancing" tabindex="-1" role="group" aria-labelledby="term-rebalancing-name"><div class="term-word" id="term-rebalancing-name">Rebalancing</div><div class="term-def">The process of realigning your portfolio back to your target asset allocation. Over time, some investments grow faster than others, shifting your mix — rebalancing restores it.</div></div>
+        <div class="term-item" id="term-risk-tolerance" tabindex="-1" role="group" aria-labelledby="term-risk-tolerance-name"><div class="term-word" id="term-risk-tolerance-name">Risk Tolerance</div><div class="term-def">How much volatility and potential loss you can accept — emotionally and financially. A realistic understanding of your risk tolerance is foundational to choosing the right portfolio.</div></div>
       </div>
       <div class="glossary-group" data-letter="V">
         <div class="group-letter">V</div>
-        <div class="term-item"><div class="term-word">Volatility</div><div class="term-def">How much an investment's price swings up and down over time. High volatility doesn't automatically mean bad — it's just a measure of uncertainty and risk.</div></div>
+        <div class="term-item" id="term-volatility" tabindex="-1" role="group" aria-labelledby="term-volatility-name"><div class="term-word" id="term-volatility-name">Volatility</div><div class="term-def">How much an investment's price swings up and down over time. High volatility doesn't automatically mean bad — it's just a measure of uncertainty and risk.</div></div>
       </div>
       <div class="glossary-group" data-letter="Y">
         <div class="group-letter">Y</div>
-        <div class="term-item"><div class="term-word">Yield</div><div class="term-def">The income generated by an investment — like interest from a bond or dividends from a stock — expressed as a percentage of its price. Different from total return, which includes price changes.</div></div>
+        <div class="term-item" id="term-yield" tabindex="-1" role="group" aria-labelledby="term-yield-name"><div class="term-word" id="term-yield-name">Yield</div><div class="term-def">The income generated by an investment — like interest from a bond or dividends from a stock — expressed as a percentage of its price. Different from total return, which includes price changes.</div></div>
       </div>
     </div>
   </div>
@@ -1572,7 +1439,7 @@ footer.site-footer {
       <p class="sub">Occasional, plain-language updates when there is something useful to share. No hype or sales pitch.</p>
     </div>
     <div class="newsletter-form-wrap">
-      <iframe data-src="https://accessiblefinance.substack.com/embed" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" scrolling="no" title="Accessible Finance newsletter signup"></iframe>
+      <a class="newsletter-direct" href="https://accessiblefinance.substack.com/subscribe" target="_blank" rel="noopener noreferrer">Subscribe on Substack (opens a new tab)</a>
       <p class="fine">No spam · Unsubscribe anytime</p>
     </div>
   </div>
@@ -1585,7 +1452,7 @@ footer.site-footer {
     <div class="footer-top">
       <div class="footer-brand">
         <div class="wordmark-row">
-          <img src="Logo-256.png" alt="" width="256" height="256" decoding="async">
+          <img src="Logo-256.png" alt="" width="256" height="256" decoding="async" loading="lazy">
           <span class="name">Accessible Finance</span>
         </div>
         <p>"True understanding is not a destination, but a way of traveling." Free investing education, supported by minimal ads that help cover upkeep.</p>
@@ -1647,17 +1514,6 @@ footer.site-footer {
 </div>
 
 <script>
-  // Reveal on scroll
-  const revealElements = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && !matchMedia('(max-width: 768px), (prefers-reduced-motion: reduce)').matches) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
-    }, { threshold: 0.12 });
-    revealElements.forEach(el => observer.observe(el));
-  } else {
-    revealElements.forEach(el => el.classList.add('visible'));
-  }
-
   // Mobile hamburger
   (function(){
     const btn = document.getElementById('hamburger');
@@ -1681,7 +1537,7 @@ footer.site-footer {
     try { return document.querySelector(hash); } catch (_) { return null; }
   }
 
-  function scrollToAnchor(target, behavior = 'smooth') {
+  function scrollToAnchor(target, behavior = 'auto') {
     const top = target.getBoundingClientRect().top + window.pageYOffset - 88;
     window.scrollTo({ top: Math.max(0, top), behavior });
   }
@@ -1703,36 +1559,81 @@ footer.site-footer {
     window.addEventListener('load', () => setTimeout(realign, 80));
   })();
 
-  // Glossary search
+  // Intersect the search and letter filter so each control keeps its state.
   const searchInput = document.getElementById('glossSearch');
-  if (searchInput) {
-    searchInput.addEventListener('input', function () {
-      const q = this.value.toLowerCase();
-      document.querySelectorAll('.term-item').forEach(item => {
-        const word = item.querySelector('.term-word').textContent.toLowerCase();
-        const def = item.querySelector('.term-def').textContent.toLowerCase();
-        item.style.display = (word.includes(q) || def.includes(q)) ? '' : 'none';
-      });
-      document.querySelectorAll('.glossary-group').forEach(g => {
-        const visible = [...g.querySelectorAll('.term-item')].some(i => i.style.display !== 'none');
-        g.style.display = visible ? '' : 'none';
-      });
+  const glossaryLetters = Array.from(document.querySelectorAll('.alpha-btn'));
+  const glossaryGroups = document.querySelectorAll('.glossary-group');
+  const glossaryStatus = document.getElementById('glossStatus');
+  const glossaryClear = document.getElementById('glossClear');
+  const glossarySubmit = document.getElementById('glossSubmit');
+  const glossaryTerms = document.getElementById('glossTerms');
+  let glossaryLetter = 'all';
+
+  function updateGlossary() {
+    const query = searchInput.value.trim().toLowerCase();
+    let count = 0;
+    glossaryLetters.forEach(button => {
+      const selected = button.dataset.alpha === glossaryLetter;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-pressed', String(selected));
     });
+    glossaryGroups.forEach(group => {
+      let matches = 0;
+      group.querySelectorAll('.term-item').forEach(item => {
+        const visible = (glossaryLetter === 'all' || group.dataset.letter === glossaryLetter)
+          && item.textContent.toLowerCase().includes(query);
+        item.hidden = !visible;
+        if (visible) matches += 1;
+      });
+      group.hidden = matches === 0;
+      count += matches;
+    });
+    glossaryStatus.textContent = count === 0
+      ? 'No terms match your filters.'
+      : count === 1 ? '1 term' : `${count} terms`;
+    glossaryClear.hidden = !query && glossaryLetter === 'all';
+    glossarySubmit.disabled = count === 0;
   }
 
-  // Alpha filter
-  document.querySelectorAll('.alpha-btn').forEach(b => {
-    b.addEventListener('click', () => {
-      const letter = b.dataset.alpha;
-      document.querySelectorAll('.alpha-btn').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      if (searchInput) searchInput.value = '';
-      document.querySelectorAll('.glossary-group').forEach(g => {
-        g.style.display = (letter === 'all' || g.dataset.letter === letter) ? '' : 'none';
-      });
-      document.querySelectorAll('.term-item').forEach(i => { i.style.display = ''; });
+  document.getElementById('glossForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const first = glossaryTerms.querySelector('.term-item:not([hidden])');
+    if (!first) return;
+    first.focus({ preventScroll: true });
+    first.scrollIntoView({ block: 'start' });
+  });
+  glossaryClear.addEventListener('click', () => {
+    searchInput.value = '';
+    glossaryLetter = 'all';
+    updateGlossary();
+    searchInput.focus();
+  });
+
+  // A glossary filter must never conceal the destination of an incoming link.
+  function revealGlossaryTerm(term) {
+    if (!term?.matches('.term-item') || !term.hidden) return false;
+    const group = term.closest('.glossary-group');
+    if (glossaryLetter !== group.dataset.letter) glossaryLetter = 'all';
+    if (!term.textContent.toLowerCase().includes(searchInput.value.trim().toLowerCase())) searchInput.value = '';
+    updateGlossary();
+    return true;
+  }
+  glossaryTerms.addEventListener('af:reveal-anchor', event => revealGlossaryTerm(event.target));
+  window.addEventListener('hashchange', () => {
+    const term = document.getElementById(location.hash.slice(1));
+    if (revealGlossaryTerm(term)) term.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
+
+  searchInput.addEventListener('input', updateGlossary);
+  glossaryLetters.forEach(button => {
+    button.addEventListener('click', () => {
+      glossaryLetter = button.dataset.alpha;
+      updateGlossary();
     });
   });
+  updateGlossary();
+  document.getElementById('glossFilters').hidden = false;
+  revealGlossaryTerm(document.getElementById(location.hash.slice(1)));
 
   // Newsletter modal
   (function () {
@@ -1744,6 +1645,56 @@ footer.site-footer {
     if (closeBtn) closeBtn.addEventListener('click', close);
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  })();
+</script>
+<dialog class="wealthsimple-referral" id="wealthsimple-referral" aria-labelledby="wealthsimple-referral-title" aria-describedby="wealthsimple-referral-disclosure">
+  <div class="wealthsimple-referral-bar">
+    <span>Referral offer</span>
+    <button type="button" class="wealthsimple-referral-dismiss" data-dismiss-referral aria-label="Dismiss Wealthsimple referral" autofocus>Close <span aria-hidden="true">×</span></button>
+  </div>
+  <div class="wealthsimple-referral-body">
+    <h2 id="wealthsimple-referral-title">New to Wealthsimple?</h2>
+    <p>Use our referral link if you decide to sign up.</p>
+    <p id="wealthsimple-referral-disclosure">Accessible Finance may receive a reward for qualifying referrals. Wealthsimple’s terms apply.</p>
+    <a class="wealthsimple-referral-link" href="https://www.wealthsimple.com/invite/BZJM-A" rel="sponsored nofollow noreferrer">Visit Wealthsimple</a>
+    <button type="button" class="wealthsimple-referral-continue" data-dismiss-referral>Continue to Accessible Finance</button>
+  </div>
+</dialog>
+<script>
+  (() => {
+    const offer = document.getElementById('wealthsimple-referral');
+    const dismissalKey = 'af-wealthsimple-referral-dismissed';
+    // A direct link to a section should land on that content.
+    if (!offer.showModal || location.hash) return;
+    try {
+      if (localStorage.getItem(dismissalKey) === '1') return;
+    } catch {
+      return;
+    }
+
+    function rememberDismissal() {
+      try { localStorage.setItem(dismissalKey, '1'); } catch { /* Storage can become unavailable. */ }
+    }
+
+    offer.addEventListener('close', () => {
+      rememberDismissal();
+      document.getElementById('home-title').focus({ preventScroll: true });
+    });
+    offer.querySelectorAll('[data-dismiss-referral]').forEach(button => {
+      button.addEventListener('click', () => offer.close());
+    });
+    offer.querySelector('.wealthsimple-referral-link').addEventListener('click', () => {
+      rememberDismissal();
+      offer.close();
+    });
+    offer.addEventListener('click', event => {
+      if (event.target !== offer) return;
+      const { left, right, top, bottom } = offer.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) offer.close();
+    });
+    // Let the shared navigation finish initializing before the first-visit
+    // dialog takes focus and makes the rest of the document inert.
+    document.addEventListener('DOMContentLoaded', () => offer.showModal(), { once: true });
   })();
 </script>
 </body>

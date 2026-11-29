@@ -643,7 +643,10 @@ a.account-card:hover {
   line-height: 1.05;
 }
 
-.newsletter-band button {
+.newsletter-band :is(button, a[data-open-newsletter]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 48px;
   border: 0;
   border-radius: 4px;
@@ -1184,7 +1187,7 @@ body.newsletter-open {
     font-size: 34px;
   }
 
-  .newsletter-band button {
+  .newsletter-band :is(button, a[data-open-newsletter]) {
     width: 100%;
   }
 

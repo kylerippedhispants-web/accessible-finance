@@ -1,0 +1,424 @@
+/* Tool layouts use the same paper, type and accents as the editorial pages. */
+.af-tool .fire-input-error { display: block; color: #8a301e; font: 600 .875rem/1.45 var(--af-sans); }
+.af-tool .fire-input-error[hidden], .af-tool .fire-input-status[hidden],
+.af-tool .fire-inputs-invalid > :not(.fire-input-status) { display: none; }
+.af-tool .fire-input-status { font: 600 1rem/1.5 var(--af-sans); }
+.af-tool input[aria-invalid="true"] { border-color: #8a301e; }
+.af-tool {
+  --tool-paper: var(--af-paper, #f7f5f0);
+  --tool-surface: var(--af-white, #fffefa);
+  --tool-ink: var(--af-ink, #1a1816);
+  --tool-green: var(--af-green, #1d6b45);
+  --tool-deep: var(--af-deep, #18382b);
+  --tool-muted: var(--af-muted, #57524a);
+  --tool-line: var(--af-line, #d6d1c6);
+  --tool-wash: #e8eee5;
+  --tool-gold: #e2b97d;
+  --tool-gutter: var(--af-gutter, clamp(1rem, 4vw, 3rem));
+  --tool-width: var(--af-width, 1280px);
+  --tool-pad: clamp(1rem, 2.5vw, 2rem);
+  --tool-space: clamp(2.75rem, 6vw, 6rem);
+  --tool-radius: .5rem;
+  --body: var(--af-sans, Inter, system-ui, sans-serif);
+  --sans: var(--af-sans, Inter, system-ui, sans-serif);
+  --serif: var(--af-serif, 'Instrument Serif', Georgia, serif);
+  background: var(--tool-paper);
+  color: var(--tool-ink);
+}
+
+.af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) {
+  display: grid;
+  width: 100%;
+  max-width: var(--tool-width);
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  padding: var(--tool-space) var(--tool-gutter);
+  margin: 0 auto;
+}
+
+.af-tool :is(.cash-hero-copy, .guide-hero-copy) { width: auto; max-width: none; }
+
+.af-tool .tax-hero .btn-primary { display: inline-flex; min-height: 44px; align-items: center; }
+.af-tool :is(#chartAge, .chart-method summary, button.province-row) { min-height: 44px; }
+
+.af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) h1 {
+  max-width: 17ch;
+  margin: .65rem 0 0;
+  color: var(--tool-ink);
+  font: 400 clamp(3.375rem, 6.5vw, 6.375rem)/.98 var(--serif);
+  letter-spacing: -.028em;
+  overflow-wrap: break-word;
+}
+
+.af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) h1 em {
+  color: var(--tool-green);
+}
+
+.af-tool :is(.cash-hero-copy > p, .guide-hero-copy > p, .tax-hero .lead, .fire-lead, .wealth-lead) {
+  max-width: 54ch;
+  margin-top: 1.35rem;
+  color: var(--tool-muted);
+  font: 400 clamp(1rem, 1.4vw, 1.125rem)/1.65 var(--sans);
+}
+
+.af-tool main .eyebrow {
+  color: var(--tool-green);
+  font: 650 .8125rem/1.4 var(--sans);
+  letter-spacing: .09em;
+  margin-bottom: 0;
+}
+
+.af-tool main .eyebrow::before {
+  height: 2px;
+  background: var(--af-gold, #c8822a);
+}
+.af-tool :is(.fire-cta-section, .roadmap-section) .eyebrow { color: var(--tool-gold); }
+
+.af-tool :is(.hero-actions, .fire-actions) { gap: .75rem 1.25rem; margin-top: 1.5rem; }
+
+.af-tool :is(main, .tax-hero) :is(.button-primary, .btn-primary, .calc-button.primary) {
+  min-height: 44px;
+  padding: .7rem 1.2rem;
+  border: 1px solid var(--tool-deep);
+  border-radius: .3rem;
+  background: var(--tool-deep);
+  color: var(--tool-surface);
+  font: 650 .9375rem/1.35 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+
+.af-tool :is(main, .tax-hero) :is(.button-primary, .btn-primary, .calc-button.primary):hover {
+  border-color: var(--tool-green);
+  background: var(--tool-green);
+  color: var(--tool-surface);
+  transform: none;
+}
+
+.af-tool main :is(.button-secondary, .btn-ghost, .btn-secondary, .calc-button.secondary) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .65rem 1rem;
+  border: 1px solid var(--tool-line);
+  border-radius: .3rem;
+  background: var(--tool-surface);
+  color: var(--tool-deep);
+  font: 650 .9375rem/1.35 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+
+.af-tool :is(.cash-flow-example, .tax-year-panel, .fire-snapshot, .wealth-snapshot, .tool-estimate-note) {
+  background: var(--tool-deep);
+  color: var(--tool-paper);
+  border: 1px solid var(--tool-deep);
+  border-radius: var(--tool-radius);
+  box-shadow: none;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  min-width: 0;
+}
+
+.af-tool :is(.cash-flow-example, .tax-year-panel, .fire-snapshot, .wealth-snapshot, .tool-estimate-note) :is(p, figcaption) {
+  max-width: 55ch;
+  color: #e7eee6;
+  font: 400 1rem/1.6 var(--sans);
+}
+
+.af-tool :is(.snapshot-label, .tax-year-panel > span, .tool-estimate-note .tool-label) { color: var(--tool-gold); }
+.af-tool :is(.fire-snapshot, .wealth-snapshot, .tax-year-panel) strong { color: var(--tool-paper); }
+.af-tool .wealth-snapshot .snapshot-proof span { color: #e7eee6; font-size: .8125rem; }
+.af-tool :is(.snapshot-number, .snapshot-number span, .tax-year-panel > strong) { color: var(--tool-paper); }
+.af-tool :is(.snapshot-example, .tax-year-panel > div) { border-color: #6d8777; }
+.af-tool :is(.snapshot-example span, .tax-year-panel > div span) { color: #e7eee6; font-size: .8125rem; letter-spacing: 0; text-transform: none; }
+.af-tool .fire-snapshot .snapshot-grid { border-color: #6d8777; }
+.af-tool .fire-snapshot .snapshot-stat { background: #29493a; border-radius: .25rem; min-width: 0; padding: .75rem; }
+.af-tool .fire-snapshot .snapshot-stat span { color: #e7eee6; font-size: .8125rem; line-height: 1.45; letter-spacing: 0; text-transform: none; }
+
+.af-tool .tool-estimate-note .tool-label,
+.af-tool .cash-flow-example > figcaption {
+  font: 650 .8125rem/1.4 var(--sans);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--tool-gold);
+}
+
+.af-tool .tool-estimate-note > p + p { margin-top: .8rem; }
+.af-tool .tool-estimate-note strong { color: var(--tool-paper); }
+.cash-flow-example { margin: 0; }
+.cash-flow-example dl { margin: 1rem 0 0; }
+.cash-flow-example dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .75rem; padding: .65rem 0; }
+.cash-flow-example dl > div + div { border-top: 1px solid #678373; }
+.cash-flow-example dt { color: #e7eee6; font: 500 .9375rem/1.45 var(--sans); }
+.cash-flow-example dd {
+  margin: 0;
+  color: var(--tool-paper);
+  font: 600 clamp(1.25rem, 2.8vw, 2.5rem)/1.15 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+}
+.cash-flow-example dl > div:last-child dd { color: var(--tool-gold); }
+
+.af-tool :is(.cash-planner-section, .fire-calculator, .wealth-rank, .planner-section, .tax-calculator-section) {
+  padding-block: var(--tool-space);
+  border-block: 1px solid var(--tool-line);
+  background: var(--tool-wash);
+}
+
+.af-tool :is(.cash-planner-section, .cash-reading, .planner-section, .tax-calculator-section) > .shell,
+.af-tool :is(.fire-calculator-inner, .wealth-rank-inner) {
+  width: 100%;
+  max-width: var(--tool-width);
+  padding-inline: var(--tool-gutter);
+  margin-inline: auto;
+}
+
+.af-tool :is(.fire-calculator, .wealth-rank) { padding-inline: 0; }
+.af-tool .calculator-wrap { max-width: var(--tool-width); padding: 0 var(--tool-gutter) var(--tool-space); }
+
+.af-tool :is(.cash-planner-section .planner-heading, .fire-calculator-head, .wealth-rank-head, .planner-section .planner-heading, .tax-calculator-section .planner-heading) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: clamp(1rem, 4vw, 4rem);
+  align-items: end;
+  margin-bottom: clamp(1.5rem, 3.5vw, 3rem);
+}
+
+.af-tool main .section-title {
+  margin: .45rem 0 0;
+  max-width: 22ch;
+  color: var(--tool-ink);
+  font: 400 clamp(2.4rem, 4.4vw, 4.25rem)/1.04 var(--serif);
+  letter-spacing: -.022em;
+  overflow-wrap: break-word;
+}
+
+.af-tool main :is(.section-intro, .section-sub, .planner-heading > p, .fire-calculator-note, .wealth-rank-note) {
+  font: 400 1rem/1.65 var(--sans);
+  color: var(--tool-muted);
+  max-width: 56ch;
+}
+
+.af-tool :is(.cash-workspace, .planner-shell, .wealth-shell, .calculator-shell, .planner-layout, .tax-calculator-layout) {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: clamp(.9rem, 2vw, 1.75rem);
+  align-items: start;
+}
+
+.af-tool .calculator-shell { border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+
+.af-tool :is(.cash-controls, .cash-visual, .planner-panel, .calc-inputs, .calc-results, .planner-form, .tax-form, .planner-results, .tax-results, .projection, .projection-panel, .bracket-panel, .wealth-projection) {
+  background: var(--tool-surface);
+  border: 1px solid var(--tool-line);
+  border-radius: var(--tool-radius);
+  padding: var(--tool-pad);
+  box-shadow: none;
+  min-width: 0;
+}
+
+.af-tool :is(.planner-results, .tax-results) {
+  position: static;
+  color: var(--tool-paper);
+  background: var(--tool-deep);
+  border-color: var(--tool-deep);
+}
+
+.af-tool :is(.planner-results, .tax-results) :is(p, .label, .progress-top span, .result-stats span) { color: #e7eee6; }
+.af-tool :is(.planner-results, .tax-results) :is(h3, h3 em) { color: var(--tool-paper); }
+.af-tool :is(.planner-results, .tax-results) .result-kicker { color: var(--tool-gold); }
+.af-tool :is(.planner-results, .tax-results) :is(.result-stats span, .result-card .label, .progress-top span) { font-size: .8125rem; letter-spacing: 0; text-transform: none; }
+
+.af-tool :is(.calc-title, .visual-heading h2, .planner-panel h3) {
+  font: 400 clamp(1.85rem, 3vw, 2.65rem)/1.08 var(--serif);
+  letter-spacing: -.02em;
+}
+
+.af-tool :is(.planner-field, .field, .planner-grid > *, .form-grid > *, .result-stats > *, .result-grid > *, .metrics > *, .summary-grid > *, .flow-insights > *) { min-width: 0; }
+
+.af-tool main :is(.planner-field label, .field > label, .field > span:first-child, .field-label) {
+  color: var(--tool-ink);
+  font: 650 .9375rem/1.4 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.af-tool main :is(.planner-help, .field small, .input-help, .local-note, .projection-note, .source-note, .planner-disclaimer, .registered-note p, .cash-reading p) {
+  color: var(--tool-muted);
+  font: 400 .875rem/1.55 var(--sans);
+}
+
+.af-tool main :is(.source-note, .planner-disclaimer, .registered-note p, .cash-reading p) { font-size: 1rem; }
+.af-tool main :is(.registered-note, .methodology-note, .net-worth-help) { background: var(--tool-wash); border: 1px solid var(--tool-line); border-radius: .3rem; }
+.af-tool main .registered-note h3 { color: var(--tool-deep); font: 650 1rem/1.4 var(--sans); letter-spacing: 0; text-transform: none; }
+
+.af-tool main :is(input:not([type='radio'], [type='checkbox'], [type='range']), select) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 46px;
+  color: var(--tool-ink);
+  border: 1px solid #989589;
+  border-radius: .3rem;
+  background-color: var(--tool-surface);
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.af-tool main :is(input, select, button, a, summary, [tabindex='0']):focus-visible {
+  outline: 3px solid var(--tool-green);
+  outline-offset: 3px;
+}
+
+.af-tool main :is(.planner-results, .tax-results) :is(a, button):focus-visible { outline-color: var(--tool-gold); }
+.af-tool main :is(.add-row, .reset-plan, .mode-button, .context-button, .form-reset, .wealth-disclosure > summary, .cash-data > summary, .flow-map > summary, .net-worth-help > summary, .method-panel > summary, .chart-retry) { min-height: 44px; }
+.af-tool main :is(.context-button, .mode-button) { white-space: normal; overflow-wrap: anywhere; }
+.af-tool main :is(.context-tabs, .mode-switch) { max-width: 100%; }
+.af-tool main :is(.section-title, .planner-panel, .calc-results, .cash-visual, .planner-results, .tax-results) { overflow-wrap: anywhere; }
+
+.af-tool :is(.result-number, .total-tax, .result-total, .summary-grid strong, .metric .value, .result-card .value, .result-stats strong, .metric-item strong, .benchmark strong, .projection-total strong, .projection-metric strong, .take-home-line strong, .entry-heading strong) {
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 650;
+  letter-spacing: -.035em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.af-tool :is(.result-number, .total-tax, .result-total) { font-size: clamp(2.1rem, 4.4vw, 4.6rem); line-height: 1.12; }
+.af-tool :is(.metric .value, .result-card .value, .summary-grid strong, .result-stats strong, .metric-item strong, .benchmark strong, .take-home-line strong) { font-size: clamp(1.125rem, 2vw, 1.65rem); line-height: 1.2; }
+.af-tool :is(.metric .label, .metric-item span, .benchmark span, .flow-insights span, .visual-kicker, .projection-head span, .breakdown th, .form-section-head span) { color: var(--tool-muted); letter-spacing: 0; font-family: var(--sans); font-size: .8125rem; line-height: 1.4; text-transform: none; }
+.af-tool .calc-results > div:first-child { background: var(--tool-deep); color: var(--tool-paper); border-radius: .3rem; padding: var(--tool-pad); }
+.af-tool .calc-results > div:first-child :is(.total-tax, .result-sub) { color: var(--tool-paper); }
+.af-tool .calc-results > div:first-child .result-kicker { color: var(--tool-gold); font-weight: 650; }
+.af-tool .calc-results .result-limit { border-inline-start: 2px solid var(--af-gold, #c8822a); padding-inline-start: .8rem; font-size: .9375rem; }
+.af-tool .calc-results .legend { color: var(--tool-muted); }
+
+.af-tool .tool-result-link {
+  color: var(--tool-green);
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-top: .2rem;
+  font: 650 .875rem/1.45 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.af-tool :is(#cash-flow-results, #tax-results, #fire-results, #wealth-results, #tax-inputs, #fire-calculator, #calculator, #cash-flow-planner, #fire-planner, #tax-calculator) { scroll-margin-block-start: 6rem; }
+
+.af-tool :is(.table-scroll, .breakdown, .projection-ca) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.af-tool :is(.projection-table, .bracket-table, .breakdown > table) { font-variant-numeric: tabular-nums; min-width: 29rem; }
+.af-tool .projection-ca .projection-head { padding-inline: 0; }
+.af-tool :is(.table-scroll, .breakdown, .projection-ca):focus-visible { outline-offset: -3px; }
+.af-tool .cash-visual .summary-grid { border-radius: .3rem; background: var(--tool-wash); }
+.af-tool .cash-visual .flow-insights article { border-radius: .3rem; background: var(--tool-paper); }
+.af-tool .cash-visual .sankey-frame { background-color: var(--tool-paper); }
+.af-tool .cash-controls .remove-row { width: 44px; height: 44px; }
+.af-tool .cash-controls :is(.entry-columns, .flow-row) { grid-template-columns: minmax(0, 1fr) minmax(5rem, 6rem) 44px; }
+.af-tool .cash-controls .flow-name.flow-name-long { font-size: 1rem; }
+.af-tool .cash-controls .entry-columns { color: var(--tool-muted); }
+.af-tool .cash-controls .period-switch span { min-height: 44px; }
+.af-tool .cash-controls .flow-kind-label { color: var(--tool-muted); }
+.af-tool .privacy-note { color: var(--tool-muted); font-size: .8125rem; letter-spacing: 0; text-transform: none; }
+.af-tool .reading-grid article { border-top: 2px solid var(--tool-green); min-height: auto; }
+.af-tool .reading-grid article > span { color: var(--tool-green); }
+
+@media (max-width: 66rem) {
+  .af-tool .cash-workspace { grid-template-columns: minmax(0, 1fr); }
+  .af-tool .cash-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 56rem) {
+  .af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero, .cash-planner-section .planner-heading, .fire-calculator-head, .wealth-rank-head, .planner-section .planner-heading, .tax-calculator-section .planner-heading, .planner-shell, .wealth-shell, .calculator-shell, .planner-layout, .tax-calculator-layout) { grid-template-columns: minmax(0, 1fr); }
+  .af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) h1 { font-size: clamp(3rem, 9vw, 5.5rem); }
+}
+
+@media (max-width: 42rem) {
+  .af-tool .cash-controls { display: block; }
+  .af-tool :is(.wealth-rank, .fire-calculator) { padding-inline: 0; }
+  .af-tool .cash-controls .entry-columns { display: none; }
+  .af-tool .cash-controls .flow-row {
+    grid-template-columns: minmax(5.5rem, 1fr) minmax(0, .75fr) 44px;
+    gap: .45rem;
+    padding-block: .55rem;
+  }
+  .af-tool .cash-controls .flow-name { grid-column: 1 / 3; grid-row: 1; }
+  .af-tool .cash-controls .remove-row { grid-column: 3; grid-row: 1; }
+  .af-tool .cash-controls .amount-wrap { grid-column: 1; grid-row: 2; align-self: end; }
+  .af-tool .cash-controls .flow-kind-label { grid-column: 2 / -1; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem; line-height: 1.25; }
+  .af-tool .cash-controls .flow-kind { width: 100%; padding-inline: .35rem; }
+  .af-tool .cash-controls .flow-rows { gap: .4rem; }
+  .af-tool :is(.benchmark-list, .metric-strip) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .af-tool :is(.benchmark, .metric-item) { padding: .6rem; }
+  .af-tool :is(.benchmark, .metric-item):nth-child(odd) { padding-inline-start: 0; border-inline-start: 0; }
+}
+
+@media (max-width: 24rem) {
+  .af-tool :is(.planner-grid, .form-grid, .projection-grid) { grid-template-columns: minmax(0, 1fr); }
+  .af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) h1 { font-size: clamp(2.25rem, 11.5vw, 3rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .af-tool main * { scroll-behavior: auto; transition-duration: 0s; animation-duration: 0s; }
+}
+
+/* Calculation covers pair a question with a worked example or scope note. */
+.af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) {
+  max-width: none;
+  background: var(--tool-deep);
+  color: var(--tool-surface);
+  padding-inline: max(var(--tool-gutter), calc((100% - var(--tool-width)) / 2 + var(--tool-gutter)));
+}
+.af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) h1 {
+  --type-title: clamp(3rem, 6vw, 6.25rem);
+  --line-title: 1.02;
+  color: var(--tool-surface);
+}
+.af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) h1 em,
+.af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) .eyebrow { color: var(--af-lime, #d4e87a); }
+.af-tool :is(.cash-hero .cash-hero-copy > p, .guide-hero .guide-hero-copy > p, .tax-hero .lead, .fire-hero .fire-lead, .wealth-hero .wealth-lead, .hero-actions .privacy-note) { color: #e5ece1; }
+html.af-clarity .af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) :is(.button-primary, .btn-primary) {
+  background: var(--af-lime, #d4e87a);
+  color: var(--tool-deep);
+  border-color: var(--af-lime, #d4e87a);
+}
+html.af-clarity .af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) :is(.button-primary, .btn-primary):hover { background: var(--tool-surface); color: var(--tool-deep); }
+html.af-clarity .af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) :is(.button-secondary, .btn-ghost) { color: var(--tool-surface); background: transparent; border-color: #a9b6a8; }
+.af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) a:focus-visible { outline-color: var(--tool-surface); }
+.af-tool :is(.cash-flow-example, .tax-year-panel, .fire-snapshot, .wealth-snapshot, .tool-estimate-note) {
+  --tool-paper: var(--af-deep, #18382b);
+  --tool-gold: #775017;
+  border-radius: 0;
+  background: #f4f3df;
+  color: var(--tool-paper);
+  border: 0;
+  border-top: .375rem solid var(--af-lime, #d4e87a);
+}
+.af-tool :is(.cash-flow-example, .tax-year-panel, .fire-snapshot, .wealth-snapshot, .tool-estimate-note) :is(p, dt, .snapshot-example span, .snapshot-proof span, .snapshot-term span, .snapshot-symbol, .snapshot-stat span),
+.af-tool .tax-year-panel > div span { color: #425347; }
+.af-tool .cash-flow-example dl > div + div,
+.af-tool :is(.snapshot-grid, .snapshot-example, .snapshot-proof, .tax-year-panel > div) { border-color: #bac3ae; }
+.af-tool .fire-snapshot .snapshot-stat { background: #e6e8ce; }
+.af-tool .fire-snapshot .snapshot-stat strong { font-variant-numeric: tabular-nums; }
+.af-tool .cash-flow-example .cash-example-caption { margin-top: 1rem; font-size: .9375rem; }
+.example-share { height: 1rem; border-radius: .2rem; margin-top: 1.25rem; background: #75802a; overflow: hidden; }
+.example-share > span { display: block; width: 96%; height: 100%; background: var(--af-deep, #18382b); border-inline-end: 2px solid #f4f3df; }
+.af-tool .wealth-example-total { border-top: 1px solid #bac3ae; padding-top: .65rem; }
+.af-tool .wealth-example-total strong { display: block; font: 650 clamp(1.8rem, 3.4vw, 3.25rem)/1.1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.af-tool .cash-visual .summary-grid { border-radius: 0; border-block: 1px solid #9ea99d; }
+.af-tool .cash-visual .summary-grid > :last-child { background: #e1e9be; }
+.af-tool :is(.calc-results, .cash-visual, .planner-results, .tax-results) { border-top: .3rem solid var(--tool-green); }
+@media (max-width: 42rem) {
+  .af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) { gap: 1.5rem; }
+  .af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) h1 { --type-title: clamp(2.6rem, 10vw, 4.3rem); }
+}

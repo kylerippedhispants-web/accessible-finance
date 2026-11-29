@@ -60,12 +60,12 @@ test('guide search combines with the selected topic and recovers from an empty r
 
   await page.getByRole('button', { name: 'Money Systems', exact: true }).click();
   await expect(search).toHaveValue('  TfSa  ');
-  await expect(results).toHaveText('No guides match. Try another search or choose All Topics.');
+  await expect(results).toHaveText('No guides match. Try another search or clear the filters.');
   await expect(page.locator('#emptyState')).toBeVisible();
   await expect(visibleCards).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Load More Guides', exact: true })).toBeHidden();
 
-  await page.getByRole('button', { name: 'Clear search and topic', exact: true }).click();
+  await page.getByRole('button', { name: 'Clear search and filters', exact: true }).click();
   await expect(search).toHaveValue('');
   await expect(search).toBeFocused();
   await expect(results).toHaveText('Showing 10 of 42 guides.');
@@ -97,6 +97,10 @@ test('loading more guides preserves keyboard reading order through the final pag
   await expect(visibleCards).toHaveCount(18);
   await expect(visibleCards.nth(9)).toBeFocused();
   await expect(visibleCards.nth(9)).toBeInViewport();
+  await visibleCards.nth(9).press('Enter');
+  await expect(page).toHaveURL(/\/guides\//);
+  await page.goBack();
+  await expect(results).toHaveText('Showing 19 of 42 guides.');
   const loadMore = page.getByRole('button', { name: 'Load More Guides', exact: true });
   for (const firstNewIndex of [18, 27, 36]) {
     await loadMore.focus();
@@ -141,6 +145,31 @@ test('mobile navigation keeps focus on its first disclosure and preserves nested
   await expect(menuButton).toBeFocused();
 });
 
+test('topic, reading level and search combine and survive a return from a guide', async ({ page }) => {
+  await page.goto('/articles?cat=beginner');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const search = page.getByRole('searchbox', { name: 'Search guides' });
+  const cards = page.locator('#articlesGrid .card:visible');
+  await button('Canadian').click();
+  await expect(button('Beginner')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('Canadian')).toHaveAttribute('aria-pressed', 'true');
+  await expect(cards).toHaveCount(3);
+  await expect(page).toHaveURL(/cat=canadian&level=beginner/);
+  await search.fill('tfsa');
+  await expect(cards).toHaveCount(1);
+  await cards.first().press('Enter');
+  await expect(page).toHaveURL(/tfsa-explained(?:\.html)?$/);
+  await page.goBack();
+  await expect(search).toHaveValue('tfsa');
+  await expect(cards).toHaveCount(1);
+  await button('All levels').click();
+  await expect(button('Canadian')).toHaveAttribute('aria-pressed', 'true');
+  await expect(cards).toHaveCount(3);
+  await page.reload();
+  await expect(search).toHaveValue('tfsa');
+  await expect(cards).toHaveCount(3);
+});
+
 test('the tablet menu can scroll to its last action without scrolling the page', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 500 });
   await page.goto('/articles.html');
@@ -163,7 +192,7 @@ test('the tablet menu can scroll to its last action without scrolling the page',
 test('phone readers see the topic scroll hint and can reach the final filter', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto('/articles.html');
-  await expect(page.getByText('Scroll to explore all topics', { exact: false })).toBeVisible();
+  await expect(page.getByText('Scroll for more topics and reading levels', { exact: false })).toBeVisible();
   const filters = page.getByRole('group', { name: 'Filter guides', exact: true });
   expect(await filters.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
   await filters.getByRole('button', { name: 'Intermediate', exact: true }).click();

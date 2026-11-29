@@ -597,7 +597,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
   (function () {
     const id = new URLSearchParams(window.location.search).get('id');
     const destination = id && /^[a-z0-9-]+$/.test(id)
-      ? `guides/${id}.html`
+      ? `guides/${id}.html${window.location.hash}`
       : 'articles.html';
     window.location.replace(destination);
   }());

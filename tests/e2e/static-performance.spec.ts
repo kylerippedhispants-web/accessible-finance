@@ -31,7 +31,7 @@ for (const [type, containerId, addId] of [
 }
 
 for (const width of [320, 768, 1440]) {
-  test(`public pages and planner share three local fonts and heading roles at ${width}px`, async ({ page, context, baseURL }) => {
+  test(`public pages and planner share two local fonts and readable type at ${width}px`, async ({ page, context, baseURL }) => {
     const externalFonts: string[] = [];
     await context.route('**/*', (route) => {
       const url = new URL(route.request().url());
@@ -45,11 +45,14 @@ for (const width of [320, 768, 1440]) {
       const typography = await page.evaluate(async () => {
         await document.fonts.ready;
         const heading = getComputedStyle(document.querySelector('h1')!);
+        const body = getComputedStyle(document.body);
         return {
           loadedFamilies: [...new Set(Array.from(document.fonts)
             .filter((face) => face.status === 'loaded')
             .map((face) => face.family.replaceAll(/["']/g, '')))].sort(),
-          body: getComputedStyle(document.body).fontFamily.split(',')[0].replaceAll(/["']/g, '').trim(),
+          body: body.fontFamily.split(',')[0].replaceAll(/["']/g, '').trim(),
+          bodySize: Number.parseFloat(body.fontSize),
+          bodyLineHeight: Number.parseFloat(body.lineHeight) / Number.parseFloat(body.fontSize),
           heading: heading.fontFamily.split(',')[0].replaceAll(/["']/g, '').trim(),
           headingSize: Number.parseFloat(heading.fontSize),
           headingLineHeight: Number.parseFloat(heading.lineHeight) / Number.parseFloat(heading.fontSize),
@@ -57,13 +60,16 @@ for (const width of [320, 768, 1440]) {
         };
       });
       expect(typography, path).toMatchObject({
-        loadedFamilies: ['Instrument Serif', 'Inter', 'Literata'],
-        body: 'Literata',
-        heading: 'Instrument Serif',
-        headingSize: width <= 600 ? 40 : width <= 768 ? 48 : 64,
+        loadedFamilies: ['Instrument Serif', 'Inter'],
+        body: 'Inter',
+        heading: path === '/' ? 'Inter' : 'Instrument Serif',
         fitsViewport: true,
       });
-      expect(typography.headingLineHeight, path).toBeCloseTo(1.08, 2);
+      expect(typography.bodySize, path).toBeGreaterThanOrEqual(16);
+      expect(typography.bodyLineHeight, path).toBeGreaterThanOrEqual(1.5);
+      expect(typography.headingSize, path).toBeGreaterThanOrEqual(32);
+      expect(typography.headingLineHeight, path).toBeGreaterThanOrEqual(0.9);
+      expect(typography.headingLineHeight, path).toBeLessThanOrEqual(1.25);
     }
     expect(externalFonts).toEqual([]);
   });

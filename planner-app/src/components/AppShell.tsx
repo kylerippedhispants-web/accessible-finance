@@ -31,6 +31,15 @@ export function AppShell() {
   const modeLabel = planner.mode === 'demo' ? 'Demo Mode' : cloudOffline ? 'Offline · Local Draft' : 'Cloud Plan';
   const compactModeLabel = planner.mode === 'demo' ? 'Demo' : cloudOffline ? 'Offline' : 'Cloud';
 
+  useEffect(() => {
+    const path = location.pathname.replace(/\/+$/, '');
+    const section = navigation.find(item => item.to === (path === '/profile' ? '/settings' : path));
+    if (!section) return;
+    const previousTitle = document.title;
+    document.title = `${section.label} · Accessible Finance Planner`;
+    return () => { document.title = previousTitle; };
+  }, [location.pathname]);
+
   const closeMenu = useCallback((restoreFocus = false) => {
     setMenuOpen(false);
     if (restoreFocus) {
@@ -47,8 +56,9 @@ export function AppShell() {
       return;
     }
     previousPath.current = location.pathname;
-    document.getElementById('planner-main')?.focus();
-  }, [location.pathname, menuOpen]);
+    document.getElementById('planner-main')?.focus({ preventScroll: true });
+    if (!location.hash && window.scrollY !== 0) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [location.hash, location.pathname, menuOpen]);
 
   useEffect(() => {
     if (menuOpen && compactNavigation) firstLink.current?.focus();
@@ -180,6 +190,9 @@ export function AppShell() {
                 to={item.to}
                 ref={index === 0 ? firstLink : undefined}
                 className={({ isActive }) => isActive ? 'active' : undefined}
+                onClick={event => {
+                  if (menuOpen && event.currentTarget.getAttribute('aria-current') === 'page') closeMenu(true);
+                }}
               >
                 <span className="nav-icon" aria-hidden="true">{item.icon}</span>
                 <span>{item.label}</span>

@@ -39,7 +39,6 @@ export function FireOverview({
 
   return (
     <section className={`fire-overview fire-status-${estimate.status}`} aria-labelledby="fire-overview-title">
-      <div className="fire-glow" aria-hidden="true" />
       <header className="fire-overview-header">
         <div>
           <span className="eyebrow">Your financial independence path</span>

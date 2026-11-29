@@ -49,10 +49,12 @@ describe('planner build environment security', () => {
     expect(runValidator('https://example.supabase.co', `${header}.${payload}.signature`).status).not.toBe(0);
   });
 
-  it('blocks opaque keys and credential-bearing project URLs', () => {
-    const fictionalCredential = ['fictional', 'test', 'value'].join('-');
-    expect(runValidator('https://example.supabase.co', 'unknown-secret').status).not.toBe(0);
-    expect(runValidator(`https://test-user:${fictionalCredential}@example.supabase.co`, 'sb_publishable_example').status).not.toBe(0);
-    expect(runValidator(`https://example.supabase.co?token=${fictionalCredential}`, 'sb_publishable_example').status).not.toBe(0);
+  const fictionalCredential = ['fictional', 'test', 'value'].join('-');
+  it.each([
+    { name: 'opaque keys', url: 'https://example.supabase.co', key: 'unknown-secret' },
+    { name: 'credentials in the project URL', url: `https://test-user:${fictionalCredential}@example.supabase.co`, key: 'sb_publishable_example' },
+    { name: 'query parameters in the project URL', url: `https://example.supabase.co?token=${fictionalCredential}`, key: 'sb_publishable_example' },
+  ])('rejects $name', ({ url, key }) => {
+    expect(runValidator(url, key).status).toBe(1);
   });
 });

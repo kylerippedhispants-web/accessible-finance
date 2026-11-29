@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="site-language.css?v=20260801">
 <link rel="stylesheet" href="site-region.css?v=20260801">
 <link id="site-polish-styles" rel="stylesheet" href="site-polish.css?v=20261026">
+<link rel="stylesheet" href="/clarity-tools.css">
 
 <script src="site-language.js?v=20260801" defer></script>
 <script src="site-region.js?v=20260801" defer></script>
@@ -51,7 +52,7 @@
 }
 </script>
 </head>
-<body data-region-universal>
+<body class="af-tool af-tool-cash" data-region-universal>
 <a class="skip-link" href="#main-content">Skip to content</a>
 
 <nav class="site-nav">
@@ -123,12 +124,22 @@
     <div class="cash-hero-copy">
       <span class="eyebrow">Cash flow planner</span>
       <h1>See where your money <em>actually goes.</em></h1>
-      <p>Turn income and expenses into a living money map. Wider bands represent larger amounts, making trade-offs and gaps easier to spot.</p>
+      <p>Enter the money coming in and what you plan to spend, repay, or save. The map shows which amounts take up the most room and what is still available.</p>
       <div class="hero-actions">
-        <a class="button-primary" href="#cash-flow-planner">Map my cash flow <span aria-hidden="true">&rarr;</span></a>
+        <a class="button-primary" href="#cash-flow-planner">Map my cash flow</a>
         <span class="privacy-note"><span class="privacy-mark" aria-hidden="true">&#10003;</span> Stored on this device</span>
       </div>
     </div>
+    <figure class="cash-flow-example">
+      <figcaption>Example month</figcaption>
+      <div class="example-share" aria-hidden="true"><span></span></div>
+      <dl>
+        <div><dt>Take-home income</dt><dd>$5,000</dd></div>
+        <div><dt>Spending, debt and saving</dt><dd>$4,800</dd></div>
+        <div><dt>Amount left</dt><dd>$200</dd></div>
+      </dl>
+      <p class="cash-example-caption">In this example, 96¢ of every dollar is assigned. The remaining 4¢ stays available.</p>
+    </figure>
   </header>
 
   <section class="cash-planner-section" id="cash-flow-planner" aria-labelledby="planner-title">
@@ -149,6 +160,7 @@
               <label><input type="radio" name="period" value="monthly" checked><span>Monthly</span></label>
               <label><input type="radio" name="period" value="annual"><span>Annual</span></label>
             </fieldset>
+            <a class="tool-result-link" href="#cash-flow-results">Jump to results</a>
           </div>
 
           <section class="entry-group" aria-labelledby="income-heading">
@@ -176,7 +188,7 @@
           <p class="sr-only" id="cashFlowNotice" role="status" aria-atomic="true"></p>
         </form>
 
-        <section class="cash-visual" aria-labelledby="chart-title">
+        <section class="cash-visual" id="cash-flow-results" aria-labelledby="chart-title" tabindex="-1">
           <div class="visual-heading">
             <div>
               <span class="visual-kicker" id="chartPeriod">Monthly cash flow</span>
@@ -260,7 +272,7 @@
     <div class="shell">
       <div class="newsletter-band">
         <div><span class="label">The Dispatch</span><h2>One money idea, explained clearly.</h2></div>
-        <button type="button" data-open-newsletter>Subscribe</button>
+        <a href="https://accessiblefinance.substack.com/subscribe" data-open-newsletter>Subscribe</a>
       </div>
     </div>
   </section>

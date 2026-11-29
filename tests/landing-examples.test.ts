@@ -28,7 +28,8 @@ it('updates the landing estimate and demo action for every selected fictional ex
       const preview = document.querySelector('.projection-preview')!;
       const expected = estimateFireTarget(createDemoSnapshot(preset.id).plan);
       expect(preview.textContent).toContain(preset.name);
-      expect(preview.textContent).toContain('The curve is a schematic');
+      expect(preview.textContent).toContain('Modeled retirement timeline');
+      expect(preview.textContent).toContain(String(expected.horizonYear));
       if (expected.status === 'estimated') {
         expect(preview.textContent).toContain(formatCadMetric(expected.realOpeningModeledWithdrawableAssets).precise);
         expect(preview.textContent).toContain(`Modeled FIRE year ${expected.year} · age ${expected.age}`);

@@ -18,7 +18,9 @@ export function LandingPage({ onTryDemo, hasSuspendedCloudDraft = false, onExpor
   const [preset, setPreset] = useState<DemoPresetId>('alex');
   const openDemo = () => onTryDemo(preset);
   const selectedExample = DEMO_PRESETS.find((item) => item.id === preset)!;
-  const exampleEstimate = useMemo(() => estimateFireTarget(createDemoSnapshot(preset).plan), [preset]);
+  const examplePlan = useMemo(() => createDemoSnapshot(preset).plan, [preset]);
+  const exampleEstimate = useMemo(() => estimateFireTarget(examplePlan), [examplePlan]);
+  const modeledYears = exampleEstimate.horizonYear - examplePlan.baseYear;
   const exampleAmount = exampleEstimate.status === 'estimated'
     ? formatCadMetric(exampleEstimate.realOpeningModeledWithdrawableAssets)
     : undefined;
@@ -38,17 +40,15 @@ export function LandingPage({ onTryDemo, hasSuspendedCloudDraft = false, onExpor
         <section className="landing-hero">
           <div className="landing-copy">
             <span className="eyebrow">Free Canadian financial planner</span>
-            <h1>See the amount and year behind your <em>financial independence path.</em></h1>
+            <h1>Your <em>financial independence path.</em></h1>
             <p className="landing-lead">
-              Bring income, spending, assets, debt, and retirement assumptions into one calm Canadian planning view.
-              See a modeled FIRE target, inspect the full projection, and compare another path.
+              When could your savings support life after work? Start with a fictional Canadian household and see how the answer changes with its spending, assets, and retirement assumptions.
             </p>
             <div className="demo-preset-picker">
               <SelectField label="Choose a fictional example" value={preset}
                 options={DEMO_PRESETS.map((item) => ({ value: item.id, label: item.name }))}
                 onChange={(value) => setPreset(value as DemoPresetId)}
-                hint={DEMO_PRESETS.find((item) => item.id === preset)?.description} />
-              <p>All amounts, people, taxes, and future benefits are invented for learning. These are examples, not recommended budgets.</p>
+                hint={selectedExample.description} />
             </div>
             <div className="landing-actions">
               <button className="button button-primary" type="button" onClick={openDemo}>Try the fictional demo</button>
@@ -56,6 +56,7 @@ export function LandingPage({ onTryDemo, hasSuspendedCloudDraft = false, onExpor
                 ? <a className="button button-secondary" href="#account-access">Save across devices</a>
                 : <a className="button button-secondary" href="/articles.html">Explore the guides</a>}
             </div>
+            <p className="demo-preset-note">All amounts, people, taxes, and future benefits are invented for learning. These are examples, not recommended budgets.</p>
             <ul className="trust-list" aria-label="Planner highlights">
               <li><span aria-hidden="true">✓</span> Calculations run in your browser</li>
               <li><span aria-hidden="true">✓</span> Demo data stays in this browser session</li>
@@ -73,21 +74,20 @@ export function LandingPage({ onTryDemo, hasSuspendedCloudDraft = false, onExpor
             <span className="preview-caption">{selectedExample.name}. {exampleEstimate.status === 'estimated'
               ? `Modeled FIRE year ${exampleEstimate.year} · age ${exampleEstimate.age}`
               : `No funded retirement year found through age ${exampleEstimate.horizonAge}. Open the example to inspect its assumptions.`}</span>
-            <svg viewBox="0 0 520 230" role="img" aria-labelledby="preview-chart-title preview-chart-desc">
-              <title id="preview-chart-title">Schematic growth curve, not the selected example’s projection</title>
-              <desc id="preview-chart-desc">This decorative diagram illustrates growth only. Open the fictional example to inspect its actual year-by-year results, which can rise or fall.</desc>
-              <defs>
-                <linearGradient id="preview-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#1d6b45" stopOpacity="0.24" />
-                  <stop offset="1" stopColor="#1d6b45" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <path className="preview-area" d="M10 205 C90 190, 100 175, 160 165 S245 124, 300 118 S385 73, 430 58 S480 35, 510 18 L510 220 L10 220 Z" />
-              <path className="preview-line" d="M10 205 C90 190, 100 175, 160 165 S245 124, 300 118 S385 73, 430 58 S480 35, 510 18" />
-              <circle cx="300" cy="118" r="6" />
-              <circle cx="510" cy="18" r="7" />
-            </svg>
-            <p>The amount and timing use the selected fictional plan. The curve is a schematic, not that plan’s actual projection. Open the demo to inspect its results. The FIRE amount excludes property and is not a guarantee or safe-withdrawal recommendation.</p>
+            <figure className="preview-timeline">
+              <figcaption>Modeled retirement timeline</figcaption>
+              <div className="preview-time-track" aria-hidden="true">
+                {exampleEstimate.status === 'estimated' && modeledYears > 0 && (
+                  <span style={{ width: `${100 * exampleEstimate.yearsFromBase / modeledYears}%` }} />
+                )}
+              </div>
+              <dl className="preview-time-key">
+                <div><dt>Plan begins</dt><dd>{examplePlan.baseYear}</dd></div>
+                <div><dt>Estimated FIRE</dt><dd>{exampleEstimate.year ?? '—'}</dd></div>
+                <div><dt>Plan ends</dt><dd>{exampleEstimate.horizonYear}</dd></div>
+              </dl>
+            </figure>
+            <p>The estimate tests which retirement year this household can fund through age {exampleEstimate.horizonAge}. Property is excluded from the opening FIRE amount.</p>
           </div>
         </section>
 
@@ -97,9 +97,9 @@ export function LandingPage({ onTryDemo, hasSuspendedCloudDraft = false, onExpor
             <h2 id="principles-title">Bring the ideas from the guides into a plan.</h2>
           </div>
           <div className="principle-grid">
-            <article><span>01</span><h3>Understand the basics</h3><p>Read plain-language guides on cash flow, investing, and financial independence before exploring the numbers.</p><a className="text-button" href="/articles.html">Browse the guide library →</a></article>
-            <article><span>02</span><h3>Explore a fictional plan</h3><p>See how income, spending, savings, and debts fit together. Adjust the sample plan to learn how the projection responds.</p><button className="text-button" type="button" onClick={openDemo}>Open a sample plan →</button></article>
-            <article><span>03</span><h3>Compare possible paths</h3><p>Change assumptions and compare scenarios. Inspect a modeled FIRE year and amount alongside the limits of the estimate.</p><a className="text-button" href="/fire.html">Read FIRE basics →</a></article>
+            <article><h3>Understand the basics</h3><p>Read plain-language guides on cash flow, investing, and financial independence before exploring the numbers.</p><a className="text-button" href="/articles.html">Browse the guide library</a></article>
+            <article><h3>Explore a fictional plan</h3><p>See how income, spending, savings, and debts fit together. Adjust the sample plan to learn how the projection responds.</p><button className="text-button" type="button" onClick={openDemo}>Open a sample plan</button></article>
+            <article><h3>Compare possible paths</h3><p>Change assumptions and compare scenarios. Inspect a modeled FIRE year and amount alongside the limits of the estimate.</p><a className="text-button" href="/fire.html">Read FIRE basics</a></article>
           </div>
           <p className="landing-learning-note">Starting with spending? <a href="/guides/budgeting-without-rigidity.html">Read the budgeting guide</a>, or try the <a href="/cash-flow.html?edition=ca">cash-flow map</a>. The tools use separate inputs.</p>
         </section>
