@@ -35,6 +35,25 @@
   font-size: var(--type-lead);
   line-height: 1.5;
 }
+.reward-shortcuts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(1rem, 3vw, 2.5rem);
+  margin-block-start: .5rem;
+}
+.af-rewards .reward-shortcuts a {
+  display: grid;
+  align-content: start;
+  gap: .125rem;
+  min-height: 44px;
+  padding-block: .6rem;
+  border-block-start: 1px solid var(--af-line);
+  text-decoration: none;
+}
+.reward-shortcuts strong { text-decoration: underline; text-underline-offset: .18em; }
+.reward-shortcuts span { color: var(--af-muted); font-size: .9375rem; }
+.af-rewards .reward-shortcuts a:is(:hover, :focus-visible) { border-color: var(--af-green); }
 .af-rewards :is(.eyebrow, .reward-category) {
   color: var(--af-green);
   font: 650 var(--type-caption)/1.4 var(--af-sans);
@@ -70,6 +89,26 @@
 .reward-entry:last-of-type { border-block-end: 1px solid var(--af-line); }
 .reward-info, .reward-actions { min-width: 0; }
 .reward-info { max-width: var(--af-measure); }
+.rewards-list .reward-entry[id] { scroll-margin-block-start: .5rem; }
+.reward-benefits { margin: .875rem 0 1.25rem; }
+.reward-benefits > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: .75rem;
+  padding-block: .55rem;
+  border-block-end: 1px solid var(--af-line);
+}
+.reward-benefits dt { color: var(--af-deep); font-weight: 650; }
+.reward-benefits dd { margin: 0; }
+@media (max-width: 36rem) {
+  .reward-shortcuts { grid-template-columns: 1fr; }
+  .af-rewards .reward-shortcuts a {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.35fr);
+    gap: .75rem;
+    align-items: baseline;
+  }
+  .reward-benefits > div { grid-template-columns: 1fr; gap: .15rem; }
+}
 .af-rewards .reward-info :is(h2, h3) {
   margin-block: 0 .6rem;
   font-size: clamp(2rem, 3.6vw, 3rem);
