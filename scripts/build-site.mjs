@@ -12,6 +12,11 @@ const editorialPages = new Set([
   'about.html', 'article.html', 'articles.html', 'contact.html', 'journal.html',
   'start-here.html', 'topic.html', 'us/accounts.html',
 ]);
+const pageStyles = new Map([
+  ['index.html', '/clarity-home-editorial.css'],
+  ['earn.html', '/clarity-rewards.css'],
+  ['us/rewards.html', '/clarity-rewards.css'],
+]);
 
 // Keep the illustrated cover's first paint independent of stylesheet requests.
 // The other public pages share the cacheable stylesheets normally.
@@ -91,7 +96,7 @@ for (const entry of await readdir(output, { withFileTypes: true, recursive: true
     const article = JSON.parse(metadata[1])['@graph'].find(item => item['@type'] === 'Article');
     searchIndex.push({ title: article.headline, path: page, section: article.articleSection, keywords: article.description });
   }
-  const templateStyle = editorial ? '/clarity-editorial.css' : page === 'index.html' ? '/clarity-home-editorial.css' : '';
+  const templateStyle = editorial ? '/clarity-editorial.css' : pageStyles.get(page);
   const designed = source
     .replaceAll('href="#newsletter"', source.includes('id="newsletter"')
       ? 'href="#newsletter"' : 'href="https://accessiblefinance.substack.com/subscribe"')

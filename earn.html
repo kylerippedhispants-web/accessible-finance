@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,follow">
 <title>Rewards — Accessible Finance</title>
-<meta name="description" content="Referral offers for Wealthsimple, Rakuten Canada, and Polymarket — plus clear notes on risk, eligibility, and terms.">
+<meta name="description" content="Compare the Wealthsimple account bonus and Rakuten Canada cash back, with payout rules, referral disclosures, and a regional note on prediction markets.">
 <link rel="canonical" href="https://accessible-finance.com/earn.html">
 <meta property="og:title" content="Rewards — Accessible Finance">
-<meta property="og:description" content="Referral offers for investing, cash back, and prediction markets — with risk and eligibility notes.">
+<meta property="og:description" content="Check the requirements for Wealthsimple and Rakuten Canada and read the provider terms before using a referral link.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://accessible-finance.com/Logo.png">
 <meta name="twitter:card" content="summary">
@@ -75,114 +75,6 @@ nav.site-nav { position: sticky; top: 0; z-index: 100; background: rgba(247,245,
 .reveal.visible { opacity: 1; transform: translateY(0); }
 .reveal.d2 { transition-delay: 0.08s; } .reveal.d3 { transition-delay: 0.16s; }
 
-/* HERO */
-.earn-hero { padding: 80px 40px 40px; max-width: 1200px; margin: 0 auto; }
-.earn-hero h1 { font-family: var(--serif); font-size: clamp(56px, 7vw, 96px); font-weight: 400; line-height: 1.02; letter-spacing: -0.03em; margin-top: 28px; color: var(--ink); max-width: 900px; }
-.earn-hero h1 em { font-style: italic; color: var(--green); }
-.earn-hero .lead { font-family: var(--body); font-size: 19px; line-height: 1.7; color: var(--ink2); max-width: 580px; margin-top: 28px; }
-
-.disclosure { max-width: 1200px; margin: 32px auto 0; padding: 0 40px; }
-.disclosure-box { background: var(--gold-light); border-radius: 14px; padding: 20px 28px; font-family: var(--body); font-size: 14px; line-height: 1.65; color: var(--ink2); display: flex; gap: 16px; align-items: flex-start; }
-.disclosure-box .ic { font-family: var(--serif); font-style: italic; color: var(--gold); font-size: 22px; line-height: 1; }
-.disclosure-box strong { color: var(--ink); font-weight: 500; }
-
-/* PROMOTION RAIL */
-.promotions { padding: 76px 0 48px; overflow: hidden; }
-.promotions-head { max-width: 1200px; margin: 0 auto 28px; padding: 0 40px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
-.promotions-head h2 { font-family: var(--serif); font-size: clamp(36px, 4vw, 52px); font-weight: 400; line-height: 1.05; color: var(--ink); letter-spacing: -0.02em; }
-.promotions-head h2 em { font-style: italic; color: var(--green); }
-.promotion-count { font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink3); white-space: nowrap; }
-.promo-track { display: flex; gap: 24px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: max(32px, calc((100vw - 1200px) / 2 + 40px)); scrollbar-color: var(--gold) var(--border); padding: 0 max(32px, calc((100vw - 1200px) / 2 + 40px)) 30px; }
-.promo-track::-webkit-scrollbar { height: 10px; }
-.promo-track::-webkit-scrollbar-track { background: var(--border); border-radius: 999px; margin-inline: max(24px, calc((100vw - 1200px) / 2 + 40px)); }
-.promo-track::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 999px; }
-.promo-track > section { flex: 0 0 min(1120px, calc(100vw - 160px)); max-width: none; margin: 0; padding: 0; background: transparent; scroll-snap-align: start; scroll-margin-left: max(32px, calc((100vw - 1200px) / 2 + 40px)); }
-.promo-track .offer-card,
-.promo-track .rakuten-card,
-.promo-track .polymarket-card { height: 100%; min-height: 500px; }
-.promo-track .rakuten-inner,
-.promo-track .polymarket-inner { max-width: none; }
-.promotions .reveal { opacity: 1; transform: none; }
-
-/* HERO OFFER CARD */
-.offer { max-width: 1200px; margin: 80px auto 0; padding: 0 40px; }
-.offer-card { position: relative; background: var(--surface); border-radius: 32px; padding: 60px 64px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 64px; align-items: center; overflow: hidden; box-shadow: 0 40px 100px -30px rgba(26,24,22,0.16); border: 1px solid var(--border); }
-.offer-card::before { content: ''; position: absolute; top: -100px; right: -100px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(200,130,42,0.18) 0%, transparent 70%); pointer-events: none; }
-.offer-badge { display: inline-flex; align-items: center; gap: 10px; font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--green); background: var(--green-light); padding: 8px 14px; border-radius: 100px; }
-.offer-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 1.8s ease infinite; }
-@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.3); } }
-.offer-card h2 { font-family: var(--serif); font-size: clamp(36px, 4.5vw, 56px); font-weight: 400; line-height: 1.05; color: var(--ink); letter-spacing: -0.02em; margin-top: 22px; }
-.offer-card h2 em { font-style: italic; color: var(--green); }
-.offer-card .body { font-family: var(--body); font-size: 17px; line-height: 1.7; color: var(--ink2); margin-top: 22px; max-width: 540px; }
-.offer-steps { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 28px; }
-.offer-steps li { display: flex; gap: 14px; align-items: flex-start; font-family: var(--body); font-size: 15px; line-height: 1.65; color: var(--ink2); }
-.offer-steps li::before { counter-increment: step; content: counter(step); flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--bg); font-family: var(--sans); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
-.offer-steps { counter-reset: step; }
-.offer-cta { display: inline-flex; align-items: center; gap: 12px; margin-top: 36px; background: var(--green); color: var(--bg); font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; padding: 20px 36px; border-radius: 100px; transition: background 0.3s, transform 0.3s; }
-.offer-cta:hover { background: var(--ink); transform: translateY(-1px); }
-
-.coin-wrap { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; }
-.coin { width: 240px; height: 240px; border-radius: 50%; background: linear-gradient(140deg, #f0c068 0%, var(--gold) 60%, #a86a18 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--bg); font-family: var(--serif); box-shadow: 0 30px 60px -20px rgba(168,106,24,0.5), inset 0 4px 12px rgba(255,255,255,0.3), inset 0 -6px 14px rgba(0,0,0,0.18); animation: float 4s ease-in-out infinite; }
-.coin .big { font-size: 84px; line-height: 1; letter-spacing: -0.04em; font-style: italic; }
-.coin .label { font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 8px; opacity: 0.9; }
-@keyframes float { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-14px) rotate(3deg); } }
-
-/* HOW IT WORKS */
-.how { padding: 120px 40px; max-width: 1200px; margin: 0 auto; }
-.how-head { max-width: 700px; margin: 0 0 64px; }
-.how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-.how-card { background: var(--bg-warm); border-radius: 20px; padding: 40px 32px; transition: transform 0.35s; }
-.how-card:hover { transform: translateY(-4px); }
-.how-step { font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold); }
-.how-card h3 { font-family: var(--serif); font-size: 24px; font-weight: 400; line-height: 1.2; color: var(--ink); margin-top: 18px; letter-spacing: -0.01em; }
-.how-card p { font-family: var(--body); font-size: 15px; line-height: 1.7; color: var(--ink2); margin-top: 14px; }
-
-.features { list-style: none; margin-top: 28px; display: flex; flex-direction: column; gap: 12px; }
-.features li { display: flex; gap: 14px; align-items: flex-start; font-family: var(--body); font-size: 16px; line-height: 1.65; color: var(--ink2); }
-.features li::before { content: '\2713'; color: var(--green); font-family: var(--sans); font-weight: 700; font-size: 16px; margin-top: 2px; }
-/* RAKUTEN */
-.rakuten { padding: 120px 40px; background: var(--bg-warm); }
-.rakuten-inner { max-width: 1100px; margin: 0 auto; }
-.rakuten-card { background: var(--surface); border-radius: 28px; padding: 60px 56px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: center; border: 1px solid var(--border); }
-.partner-badge { display: inline-flex; align-items: center; gap: 12px; padding: 10px 18px; border-radius: 100px; background: var(--rakuten); color: var(--bg); font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
-.rakuten-card h2 { font-family: var(--serif); font-size: clamp(36px, 4.5vw, 52px); font-weight: 400; line-height: 1.05; color: var(--ink); letter-spacing: -0.02em; margin-top: 22px; }
-.rakuten-card h2 em { font-style: italic; color: var(--rakuten); }
-.rakuten-card .body { font-family: var(--body); font-size: 16px; line-height: 1.7; color: var(--ink2); margin-top: 22px; max-width: 480px; }
-.rakuten-card .features li::before { color: var(--rakuten); }
-.rakuten-cta { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; background: var(--rakuten); color: var(--bg); font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; padding: 18px 32px; border-radius: 100px; transition: background 0.3s, transform 0.3s; }
-.rakuten-cta:hover { background: var(--ink); transform: translateY(-1px); }
-.rakuten-fine { font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink3); margin-top: 18px; max-width: 400px; line-height: 1.6; }
-.bag { aspect-ratio: 1; background: linear-gradient(150deg, #ff6b6b 0%, var(--rakuten) 100%); border-radius: 36px; display: flex; align-items: center; justify-content: center; padding: 42px; box-shadow: 0 30px 70px -20px rgba(191,0,0,0.45); }
-.rakuten-logo { width: min(100%, 360px); min-height: 150px; border-radius: 28px; background: rgba(255,255,255,0.96); color: var(--rakuten); display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 24px 50px -28px rgba(26,24,22,0.45); }
-.rakuten-logo .word { font-family: var(--sans); font-size: clamp(34px, 4.8vw, 54px); font-weight: 800; line-height: 0.95; letter-spacing: -0.03em; }
-.rakuten-logo .word::after { content: ''; display: block; width: 66%; height: 4px; border-radius: 999px; background: currentColor; margin: 10px auto 0; transform: skewX(-20deg); }
-.rakuten-logo .label { font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink2); margin-top: 18px; }
-
-/* POLYMARKET */
-.polymarket { padding: 120px 40px; background: var(--bg); scroll-margin-top: 96px; }
-.polymarket-inner { max-width: 1100px; margin: 0 auto; }
-.polymarket-card { background: var(--ink); color: var(--bg); border-radius: 28px; padding: 60px 56px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: center; position: relative; overflow: hidden; }
-.polymarket-card::before { content: ''; position: absolute; right: -120px; top: -140px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, rgba(36,84,255,0.28) 0%, transparent 70%); pointer-events: none; }
-.polymarket .partner-badge { background: rgba(36,84,255,0.16); color: #b9c8ff; border: 1px solid rgba(185,200,255,0.24); position: relative; z-index: 1; }
-.polymarket-card h2 { font-family: var(--serif); font-size: clamp(36px, 4.5vw, 52px); font-weight: 400; line-height: 1.05; color: var(--bg); letter-spacing: -0.02em; margin-top: 22px; position: relative; z-index: 1; }
-.polymarket-card h2 em { font-style: italic; color: #9fb4ff; }
-.polymarket-card .body { font-family: var(--body); font-size: 16px; line-height: 1.7; color: rgba(247,245,240,0.7); margin-top: 22px; max-width: 500px; position: relative; z-index: 1; }
-.polymarket-card .features { position: relative; z-index: 1; }
-.polymarket-card .features li { color: rgba(247,245,240,0.76); }
-.polymarket-card .features li::before { color: #9fb4ff; }
-.polymarket-cta { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; background: var(--polymarket); color: #fff; font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; padding: 18px 32px; border-radius: 100px; transition: background 0.3s, transform 0.3s; position: relative; z-index: 1; }
-.polymarket-cta:hover { background: #fff; color: var(--ink); transform: translateY(-1px); }
-.polymarket-fine { font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: rgba(247,245,240,0.45); margin-top: 18px; max-width: 460px; line-height: 1.6; position: relative; z-index: 1; }
-.market-preview { position: relative; z-index: 1; border-radius: 28px; background: #f7f8ff; color: var(--ink); padding: 32px; box-shadow: 0 30px 70px -28px rgba(0,0,0,0.5); }
-.market-label { font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--polymarket); }
-.market-question { font-family: var(--serif); font-size: 30px; line-height: 1.08; letter-spacing: -0.02em; margin-top: 18px; max-width: 280px; }
-.market-bars { display: grid; grid-template-columns: 62fr 38fr; gap: 8px; margin-top: 28px; }
-.market-bars span { height: 12px; border-radius: 999px; }
-.market-bars .yes { background: var(--polymarket); }
-.market-bars .no { background: var(--border-strong); }
-.market-row { display: flex; justify-content: space-between; gap: 16px; margin-top: 18px; font-family: var(--body); font-size: 12px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink2); }
-.market-risk { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); font-family: var(--body); font-size: 14px; line-height: 1.55; color: var(--ink2); }
-
 /* FOOTER */
 footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40px 48px; }
 .footer-inner { max-width: 1200px; margin: 0 auto; }
@@ -213,9 +105,6 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 .nl-modal .fine { font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink3); text-align: center; margin-top: 16px; }
 
 @media (max-width: 1024px) {
-  .offer-card, .rakuten-card, .polymarket-card { grid-template-columns: 1fr; gap: 48px; }
-  .promo-track > section { flex-basis: min(860px, calc(100vw - 96px)); }
-  .how-grid { grid-template-columns: 1fr; }
   .footer-top { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 1200px) {
@@ -227,31 +116,9 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
   nav.site-nav { padding: 0 24px; height: 64px; }
   .nav-links, .nav-cta { display: none; }
   .hamburger { display: block; }
-  .earn-hero, .disclosure, .offer, .how, .rakuten, .polymarket { padding-left: 24px; padding-right: 24px; }
-  .earn-hero { padding-top: 48px; padding-bottom: 32px; }
-  .promotions { padding-top: 56px; padding-bottom: 16px; }
-  .promotions-head { padding: 0 24px; align-items: flex-start; flex-direction: column; gap: 12px; }
-  .promotion-count { white-space: normal; }
-  .promo-track { gap: 18px; scroll-padding-inline: 24px; padding: 0 24px 30px; }
-  .promo-track::-webkit-scrollbar-track { margin-inline: 24px; }
-  .promo-track > section { flex-basis: calc(100vw - 64px); scroll-margin-left: 24px; }
-  .promo-track .offer-card,
-  .promo-track .rakuten-card,
-  .promo-track .polymarket-card { min-height: auto; }
-  .how, .rakuten, .polymarket { padding-top: 72px; padding-bottom: 72px; }
-  .offer-card, .rakuten-card, .polymarket-card { padding: 44px 28px; }
-  .promo-track .coin-wrap,
-  .promo-track .bag,
-  .promo-track .market-preview { display: none; }
-  .coin { width: 200px; height: 200px; }
-  .coin .big { font-size: 70px; }
-  .bag { padding: 28px; }
-  .rakuten-logo { min-height: 130px; }
   .footer-top { grid-template-columns: 1fr; gap: 40px; padding-bottom: 48px; }
   footer.site-footer { padding: 64px 24px 36px; }
 }
-.offer-terms { margin-top: 20px; max-width: 65ch; font-size: 14px; line-height: 1.65; }
-.offer-terms a, .rakuten-fine a { text-decoration: underline; text-underline-offset: 3px; }
 </style>
 <link rel="stylesheet" href="site-language.css?v=20260801">
 <link rel="stylesheet" href="site-region.css?v=20260801">
@@ -326,140 +193,55 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
   <a href="#newsletter" class="cta" data-open-newsletter>Subscribe</a>
 </div>
 
-<main id="main-content" tabindex="-1">
-<section class="earn-hero reveal">
-  <span class="eyebrow">Referral Offers</span>
-  <h1>Referral offers,<br><em>with the details first.</em></h1>
-  <p class="lead">Compare a small collection of offers with the requirements, product context, and trade-offs explained before you decide.</p>
-</section>
+<main class="af-rewards" id="main-content" tabindex="-1">
+  <header class="rewards-intro">
+    <h1>Rewards in <em>Canada.</em></h1>
+    <p>Compare an account bonus with shopping cash back. See what qualifies, where the money goes, and what to check before signing up.</p>
+  </header>
 
-<div class="disclosure reveal">
-  <div class="disclosure-box">
-    <span class="ic">i</span>
-    <div><strong>Disclosure.</strong> The offers below are referral partnerships. If you sign up using our links, Accessible Finance may receive a referral fee — at no extra cost to you. Terms, eligibility, and availability vary. This is not financial advice.</div>
-  </div>
-</div>
+  <aside class="rewards-disclosure" aria-label="Referral disclosure">
+    <p><strong>How AF earns.</strong> Accessible Finance may receive a reward when you use a referral link and meet the provider’s requirements. We checked the linked terms on <time datetime="2026-11-28">November 28, 2026</time>.</p>
+  </aside>
 
-<section class="promotions" id="promotions">
-  <div class="promotions-head reveal">
-    <h2>Featured <em>promotions</em></h2>
-    <div class="promotion-count">3 referral offers</div>
-  </div>
-  <div class="promo-track" aria-label="Referral promotions">
-
-<section class="offer">
-  <div class="offer-card reveal">
-    <div>
-      <span class="offer-badge"><span class="dot"></span>Referral offer · Conditions apply</span>
-      <h2>A <em>$25 referral bonus</em><br>for eligible new clients</h2>
-      <p class="body">Eligible new Wealthsimple clients can receive a $25 base bonus after using a referral code and meeting the funding requirements. Check the product’s fees and features before choosing it.</p>
-      <ol class="offer-steps">
-        <li>Use the referral link and confirm the code is applied.</li>
-        <li>Fund an eligible account with at least $100 from outside Wealthsimple within 30 days of entering the code.</li>
-        <li>Have an open Wealthsimple chequing account to receive the bonus. Both participants need one; the bonus goes there, not into an investment portfolio.</li>
-      </ol>
-      <a href="https://www.wealthsimple.com/invite/BZJM-A" class="offer-cta" target="_blank" rel="sponsored nofollow noopener noreferrer">View the Wealthsimple offer
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-      </a>
-      <p class="offer-terms">Checked October 20, 2026. Eligibility, qualifying transfers, and timing apply. <a href="https://help.wealthsimple.com/hc/en-ca/articles/19646567019035-Wealthsimple-Referral-Bonus-Promotion-2026" target="_blank" rel="noopener noreferrer">Read Wealthsimple’s current referral terms (new tab)</a>. We may also receive a referral reward.</p>
-    </div>
-    <div class="coin-wrap">
-      <div class="coin">
-        <div class="big">$25</div>
-        <div class="label">Base bonus</div>
+  <section class="rewards-list" id="promotions" aria-labelledby="offers-title">
+    <h2 id="offers-title">Compare offers</h2>
+    <article class="reward-entry" id="wealthsimple">
+      <div class="reward-info">
+        <span class="reward-category">Account opening</span>
+        <h3>Wealthsimple’s $25 referral bonus</h3>
+        <p>Eligible new Canadian clients who have reached the age of majority in their province or territory can receive $25 CAD. Here’s how the standard offer works.</p>
+        <ol>
+          <li>Sign up through the referral link. Check Wealthsimple’s code-entry deadline if you already opened an account.</li>
+          <li>Within 30 days of establishing the referral, Wealthsimple must receive at least $100 CAD in qualifying net deposits from outside Wealthsimple.</li>
+          <li>Receive the bonus in a Wealthsimple chequing account where you are the primary owner. Keep the $25 in your Wealthsimple accounts for 180 days or Wealthsimple may recover it.</li>
+        </ol>
       </div>
-    </div>
-  </div>
-</section>
-
-<section class="rakuten" id="rakuten">
-  <div class="rakuten-inner">
-    <div class="rakuten-card reveal">
-      <div>
-        <span class="partner-badge">Rakuten Canada</span>
-        <h2>Get <em>cash back</em> on<br>everyday purchases.</h2>
-        <p class="body">Rakuten shares part of its retailer commission on qualifying purchases started through its service. Rates, exclusions, and tracking requirements vary by store. Only buy what you already need; a reward does not make an unnecessary purchase a saving.</p>
-        <ul class="features">
-          <li>Check each store’s current rate, eligible categories, and exclusions before shopping.</li>
-          <li>Quarterly payments require at least $5.01 in qualifying cash back. Smaller balances carry forward; sign-up and referral bonuses do not count toward the minimum.</li>
-          <li>Free to join. Payment choices include cheque, PayPal, and Interac e-Transfer, subject to the account requirements.</li>
-        </ul>
-        <a href="https://www.rakuten.ca/referrer?referrerid=JdBJgx4OV54%3D&src=Link" class="rakuten-cta" target="_blank" rel="sponsored nofollow noopener noreferrer">Join Rakuten Canada
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-        <p class="rakuten-fine">Referral link — we may receive a reward. Checked October 20, 2026. <a href="https://www.rakuten.ca/help/most-shoppers-want-to-know" target="_blank" rel="noopener noreferrer">Read Rakuten’s payment and eligibility details (new tab)</a>.</p>
+      <div class="reward-actions">
+        <a href="https://help.wealthsimple.com/hc/en-ca/articles/19646567019035-Wealthsimple-Referral-Bonus-Promotion-2026">Read Wealthsimple’s bonus terms</a>
+        <a class="reward-cta" href="https://www.wealthsimple.com/invite/BZJM-A" rel="sponsored nofollow noreferrer">Use the Wealthsimple referral</a>
       </div>
-      <div class="bag" aria-hidden="true">
-        <div class="rakuten-logo" aria-hidden="true">
-          <span class="word">Rakuten</span>
-          <span class="label">Canada</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="polymarket" id="polymarket">
-  <div class="polymarket-inner">
-    <div class="polymarket-card reveal">
-      <div>
-        <span class="partner-badge">Polymarket</span>
-        <h2>Explore <em>prediction markets</em><br>with caution.</h2>
-        <p class="body">Polymarket lets people follow and trade on event-based markets. It is speculative, different from long-term investing, and you should only use money you can afford to lose.</p>
-        <ul class="features">
-          <li>Referral link to create or open your Polymarket account</li>
-          <li>Prediction markets can lose money quickly</li>
-          <li>Eligibility, availability, and terms vary by location</li>
-        </ul>
-        <a href="https://polymarket.com/?r=Pewwww" class="polymarket-cta" target="_blank" rel="sponsored nofollow noopener noreferrer">Join Polymarket
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-        <p class="polymarket-fine">Referral link — we may earn a commission. Prediction markets are speculative and are not suitable for everyone.</p>
-      </div>
-      <div class="market-preview" aria-label="Prediction market illustration">
-        <div class="market-label">Prediction Market</div>
-        <div class="market-question">Will the market price in the event?</div>
-        <div class="market-bars" aria-hidden="true">
-          <span class="yes"></span>
-          <span class="no"></span>
-        </div>
-        <div class="market-row">
-          <span>Yes 62%</span>
-          <span>No 38%</span>
-        </div>
-        <p class="market-risk">Outcomes can be binary. Prices can move fast. Treat this as speculation, not a savings or investing plan.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-</div>
-</section>
-
-<section class="how">
-  <div class="how-head reveal">
-    <span class="eyebrow">Before you claim</span>
-    <h2 class="section-title">Use rewards deliberately, <em>not impulsively.</em></h2>
-  </div>
-  <div class="how-grid">
-    <article class="how-card reveal">
-      <div class="how-step">Check</div>
-      <h3>Read the current terms</h3>
-      <p>Referral offers can change. Confirm eligibility, deposit requirements, payout timing, and regional availability before opening an account.</p>
     </article>
-    <article class="how-card reveal d2">
-      <div class="how-step">Compare</div>
-      <h3>Know what the product is</h3>
-      <p>Wealthsimple is for investing, Rakuten is for cash back, and Polymarket is speculative. A reward should never be the main reason you use a service.</p>
-    </article>
-    <article class="how-card reveal d3">
-      <div class="how-step">Decide</div>
-      <h3>Keep risk in proportion</h3>
-      <p>Only deposit money you already planned to use. Prediction markets can lose money quickly and should not be treated like savings or long-term investing.</p>
-    </article>
-  </div>
-</section>
 
+    <article class="reward-entry" id="rakuten">
+      <div class="reward-info">
+        <span class="reward-category">Shopping cash back</span>
+        <h3>Rakuten Canada</h3>
+        <p>Start a shopping trip through Rakuten and check the store’s rate and exclusions before buying. For example, a $60 eligible purchase at 3% earns $1.80 in cash back.</p>
+        <p>Rakuten issues quarterly payments once you reach $5.01 in qualifying purchase cash back. Smaller balances carry forward. Sign-up and referral bonuses do not count toward that minimum.</p>
+      </div>
+      <div class="reward-actions">
+        <a href="https://www.rakuten.ca/help/most-shoppers-want-to-know">Read Rakuten’s payout rules</a>
+        <a href="https://www.rakuten.ca/help/referral-program">Check the referral conditions</a>
+        <a class="reward-cta" href="https://www.rakuten.ca/referrer?referrerid=JdBJgx4OV54%3D&amp;src=Link" rel="sponsored nofollow noreferrer">Use the Rakuten referral</a>
+      </div>
+    </article>
+  </section>
+
+  <section class="rewards-note" id="polymarket" aria-labelledby="market-title">
+    <h2 id="market-title">Polymarket availability</h2>
+    <p>Polymarket is a prediction market. A contract’s payout depends on an event’s outcome, and you can lose the full amount you spend. AF has no verified sign-up bonus to list here.</p>
+    <p>Polymarket.com restricts trading for people who live in or are located in Alberta, British Columbia, Ontario, or Quebec. Elsewhere, check its <a href="https://polymarket.com/tos">current eligibility and trading terms</a> before using the <a href="https://polymarket.com/?r=Pewwww" rel="sponsored nofollow noreferrer">Polymarket referral link</a>.</p>
+  </section>
 </main>
 
 <footer class="site-footer">
@@ -529,11 +311,6 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 </div>
 
 <script>
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
-  }, { threshold: 0.12 });
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
   (function(){
     const btn = document.getElementById('hamburger');
     const menu = document.getElementById('mobile-menu');

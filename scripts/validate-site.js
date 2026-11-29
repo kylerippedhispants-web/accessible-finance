@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { JSDOM } = require('jsdom');
 
 const root = path.resolve(__dirname, '..');
 const errors = [];
@@ -147,7 +148,14 @@ referralPages.forEach((file) => {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
   assert(/<meta name="robots" content="noindex,follow">/i.test(html), `${file}: missing noindex,follow`);
   assert(!/pagead2\.googlesyndication\.com/i.test(html), `${file}: AdSense loader must not appear`);
-  assert(/rel="[^"]*sponsored[^"]*nofollow/i.test(html), `${file}: referral link is missing sponsored/nofollow`);
+  const links = [...JSDOM.fragment(html).querySelectorAll('a[href]')];
+  const referrals = links.filter(link =>
+    link.relList.contains('sponsored') || /wealthsimple\.com\/invite\/|rakuten\.ca\/referrer\?|polymarket\.com\/\?r=/i.test(link.href));
+  if (file === 'earn.html') assert(referrals.length > 0, 'Canadian Rewards is missing its referral offers');
+  for (const link of referrals) {
+    assert(link.relList.contains('sponsored') && link.relList.contains('nofollow'), `${file}: referral link is missing sponsored/nofollow`);
+    assert(file !== 'us/rewards.html' || !/polymarket\.com\/\?r=/i.test(link.href), 'U.S. Rewards links to an international-only trading referral');
+  }
 });
 
 [
