@@ -175,18 +175,18 @@
 
         <aside class="planner-results" id="fire-results" aria-live="polite" aria-label="FIRE results" tabindex="-1">
           <span class="result-kicker">Your base FIRE number</span>
-          <strong class="result-total" id="fireNumber">$0</strong>
-          <p id="fireSummary">Based on annual spending and the selected withdrawal rate.</p>
+          <strong class="result-total" id="fireNumber" data-calculator-copy>$0</strong>
+          <p id="fireSummary" data-calculator-copy>Based on annual spending and the selected withdrawal rate.</p>
           <div class="result-meter" aria-hidden="true"><span id="fireProgress"></span></div>
           <div class="result-stats">
-            <div><span>Funded today</span><strong id="fundedToday">0%</strong></div>
-            <div><span>At target age</span><strong id="targetPortfolio">$0</strong></div>
-            <div><span>Gap or surplus</span><strong id="targetGap">$0</strong></div>
-            <div><span>Estimated FIRE age</span><strong id="estimatedAge">-</strong></div>
-            <div><span>Extra monthly needed</span><strong id="extraMonthly">$0</strong></div>
-            <div><span>Investing rate</span><strong id="savingsRate">0%</strong></div>
+            <div><span>Funded today</span><strong id="fundedToday" data-calculator-copy>0%</strong></div>
+            <div><span>At target age</span><strong id="targetPortfolio" data-calculator-copy>$0</strong></div>
+            <div><span>Gap or surplus</span><strong id="targetGap" data-calculator-copy>$0</strong></div>
+            <div><span>Estimated FIRE age</span><strong id="estimatedAge" data-calculator-copy>-</strong></div>
+            <div><span>Extra monthly needed</span><strong id="extraMonthly" data-calculator-copy>$0</strong></div>
+            <div><span>Investing rate</span><strong id="savingsRate" data-calculator-copy>0%</strong></div>
           </div>
-          <p class="result-note" id="benefitNote">Later Social Security is shown as context rather than funding the bridge years.</p>
+          <p class="result-note" id="benefitNote" data-calculator-copy>Later Social Security is shown as context rather than funding the bridge years.</p>
         </aside>
       </div>
 
@@ -195,7 +195,7 @@
         <div class="table-scroll" tabindex="0" aria-label="Scrollable FIRE projection table">
           <table class="projection-table">
             <thead><tr><th>Age</th><th>Projected portfolio</th><th>Target progress</th><th>Planning note</th></tr></thead>
-            <tbody id="projectionRows"></tbody>
+            <tbody id="projectionRows" data-calculator-copy></tbody>
           </table>
         </div>
       </div>

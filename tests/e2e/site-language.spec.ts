@@ -1,7 +1,13 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const languageKey = 'accessibleFinanceLanguage';
 const chinese = 'zh-CN';
+
+async function selectHeaderLanguage(page: Page, language: string) {
+  const menu = page.locator('.site-nav [data-language-custom]');
+  await menu.locator('[data-language-button]').click();
+  await menu.locator(`[data-language-option="${language}"]`).click();
+}
 
 test.beforeEach(async ({ context, baseURL }) => {
   const origin = new URL(baseURL!).origin;
@@ -103,3 +109,74 @@ for (const [edition, currency] of [['ca', 'CAD'], ['us', 'USD']]) {
     await expect(page.locator('#cashPositionNote [translate="no"]')).toHaveText(`${currency} 1,700`);
   });
 }
+
+for (const [path, caption, currency] of [
+  ['/fire', '#fireCaption', 'CAD'],
+  ['/us/fire', '#fireSummary', 'USD'],
+]) {
+  test(`${currency} FIRE explanations update in Chinese, including input errors`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(path);
+    await selectHeaderLanguage(page, chinese);
+    const spending = page.locator('#annualSpending');
+    await spending.fill('61234');
+    await page.locator('#withdrawalRate').fill('3.5');
+    const summary = page.locator(caption);
+    await expect(summary).toContainText('每年支出');
+    await expect(summary).toContainText(`${currency} 61,234`);
+    await expect(summary).toContainText('3.5%');
+
+    await page.locator('#targetAge').fill('19');
+    await expect(page.locator('#targetAge-error')).toContainText('目标年龄');
+    await expect(page.locator('#projectionRows')).toContainText('修改');
+    await page.locator('#targetAge').fill('65');
+    await expect(summary).toContainText('提取率');
+    await selectHeaderLanguage(page, 'en');
+    await expect(summary).toContainText('withdrawal rate');
+    await expect(spending).toHaveValue('61234');
+  });
+}
+
+test('Canadian tax explains edited capital gains in Chinese', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/tax-calculator');
+  await selectHeaderLanguage(page, chinese);
+  await page.locator('#capitalGainInput').fill('8000');
+  const summary = page.locator('#summaryText');
+  await expect(summary).toContainText('应税资本收益');
+  await expect(summary).toContainText('CAD 4,000');
+  await selectHeaderLanguage(page, 'en');
+  await expect(summary).toContainText('from the entered capital gain');
+  await expect(page.locator('#capitalGainInput')).toHaveValue('8000');
+});
+
+test('US tax explains state coverage in Chinese after changing state and income', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/us/tax-calculator');
+  await selectHeaderLanguage(page, chinese);
+  await page.locator('#state').selectOption('OH');
+  await page.locator('#grossIncome').fill('91000');
+  await expect(page.locator('#taxSummary')).toContainText('联邦');
+  await expect(page.locator('#stateMethodNote')).toContainText('俄亥俄');
+  await page.locator('#state').selectOption('WA');
+  await page.locator('#longTermGains').fill('10000');
+  await expect(page.locator('#taxSummary')).toContainText('未计入');
+  await expect(page.locator('#stateBracketRows')).toContainText('仍可能需要缴税');
+});
+
+test('Wealth Rank explains positive and negative net worth in Chinese and restores English', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/wealth-rank');
+  await page.locator('[data-mode="total"]').click();
+  await selectHeaderLanguage(page, chinese);
+  const input = page.locator('#wealthDirectTotal');
+  await input.fill('1080000');
+  await expect(page.locator('#wealthRankCaption')).toContainText('参考数据');
+  await input.fill('-5000');
+  await expect(page.locator('#wealthRankCaption')).toContainText('示例假设');
+  await expect(page.locator('#contextSummary')).toContainText('中位数');
+  await expect(page.locator('#contextSummary')).toContainText('-CAD 5,000');
+  await selectHeaderLanguage(page, 'en');
+  await expect(page.locator('#wealthRankCaption')).toContainText('Low-end anchors');
+  await expect(input).toHaveValue('-5000');
+});

@@ -491,7 +491,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           <div class="result-hero">
             <div class="result-label">Base FIRE number</div>
             <div class="result-number notranslate" translate="no" id="fireNumber">$0</div>
-            <p class="result-caption" id="fireCaption">Based on your annual spending and withdrawal-rate assumption.</p>
+            <p class="result-caption" id="fireCaption" data-calculator-copy>Based on your annual spending and withdrawal-rate assumption.</p>
           </div>
           <div class="result-grid">
             <div class="result-card">
@@ -504,7 +504,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             </div>
             <div class="result-card">
               <div class="label">Earliest FIRE age</div>
-              <div class="value" id="earliestAge">-</div>
+              <div class="value" id="earliestAge" data-calculator-copy>-</div>
             </div>
             <div class="result-card">
               <div class="label">Extra monthly needed</div>
@@ -528,7 +528,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
               <div class="progress-fill" id="progressFill"></div>
             </div>
           </div>
-          <p class="result-caption" id="govCaption">CPP and OAS are shown separately because early retirees usually need to bridge the years before benefits begin.</p>
+          <p class="result-caption" id="govCaption" data-calculator-copy>CPP and OAS are shown separately because early retirees usually need to bridge the years before benefits begin.</p>
         </aside>
       </div>
 
@@ -546,7 +546,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
               <th>Note</th>
             </tr>
           </thead>
-          <tbody id="projectionRows"></tbody>
+          <tbody id="projectionRows" data-calculator-copy></tbody>
         </table>
       </div>
       <p class="planner-disclaimer">This calculator uses simplified compounding and shows amounts in today’s Canadian dollars. It does not model tax drag, fees, sequence-of-returns risk, changing spending, RRSP/RRIF rules, benefit clawbacks, or account-specific withdrawal order.</p>
@@ -861,26 +861,37 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         }
       }
 
+      const chinese = document.documentElement.dataset.translationTarget === 'zh-CN';
+      const rateLabel = Number((withdrawalRate * 100).toFixed(2));
       output.fireNumber.textContent = formatMoney(fireNumber);
-      output.fireCaption.textContent = `This uses a ${percent.format(withdrawalRate * 100)}% withdrawal rate against ${formatMoney(annualSpending)} of annual spending.`;
+      output.fireCaption.textContent = chinese
+        ? `按每年支出 ${formatMoney(annualSpending)} 和 ${rateLabel}% 的提取率估算所需资产。`
+        : `This uses a ${rateLabel}% withdrawal rate against ${formatMoney(annualSpending)} of annual spending.`;
       output.targetPortfolio.textContent = formatMoney(portfolioAtTarget);
       output.fireGap.textContent = formatSignedMoney(gap);
       output.fireGap.classList.toggle('good', gap >= 0);
       output.fireGap.classList.toggle('warn', gap < 0);
-      output.earliestAge.textContent = earliestAge ? String(earliestAge) : 'After 100';
-      output.extraMonthly.textContent = Number.isFinite(extraMonthly) ? formatMoney(extraMonthly) : 'N/A';
+      output.earliestAge.textContent = earliestAge ? String(earliestAge) : (chinese ? '截至 100 岁仍未达到' : 'After 100');
+      output.extraMonthly.textContent = Number.isFinite(extraMonthly) ? formatMoney(extraMonthly) : (chinese ? '不适用' : 'N/A');
       output.govIncome.textContent = formatMoney(govAnnual);
       output.savingsRate.textContent = `${percent.format(savingsRate)}%`;
       output.progressPercent.textContent = `${percent.format(progress)}%`;
       output.progressFill.style.width = `${progress}%`;
-      output.govCaption.textContent = govAnnual > 0
-        ? `At your selected start ages, CPP/OAS could offset about ${formatMoney(govAnnual)} per year later in retirement, lowering the long-run target to roughly ${formatMoney(govAdjustedFireNumber)}. Bridge years still matter.`
-        : 'Add your own CPP and OAS estimates if you want to see how government benefits may offset later-retirement spending.';
+      if (govAnnual > 0) {
+        output.govCaption.textContent = chinese
+          ? `从您选定的领取年龄起，加拿大退休金计划（CPP）和老年保障金（OAS）预计每年可支付约 ${formatMoney(govAnnual)}，届时所需的投资资产约为 ${formatMoney(govAdjustedFireNumber)}。开始领取前的生活费仍需另作安排。`
+          : `At your selected start ages, CPP/OAS could offset about ${formatMoney(govAnnual)} per year later in retirement, lowering the long-run target to roughly ${formatMoney(govAdjustedFireNumber)}. Bridge years still matter.`;
+      } else {
+        output.govCaption.textContent = chinese
+          ? '输入预计可领取的加拿大退休金计划（CPP）和老年保障金（OAS）金额，查看它们能支付多少退休开支。'
+          : 'Add your own CPP and OAS estimates if you want to see how government benefits may offset later-retirement spending.';
+      }
 
       output.projectionRows.innerHTML = projectionAges(currentAge, targetAge).map((age) => {
         const portfolio = futureValue(currentSavings, annualSavings, rate, age - currentAge);
         const pct = fireNumber > 0 ? clamp((portfolio / fireNumber) * 100, 0, 999) : 100;
-        const note = portfolio >= fireNumber ? 'At or above FIRE target' : (age === Math.round(targetAge) ? 'Target age' : 'On the way');
+        const note = portfolio >= fireNumber ? (chinese ? '已达到财务独立目标' : 'At or above FIRE target')
+          : age === Math.round(targetAge) ? (chinese ? '目标年龄' : 'Target age') : (chinese ? '积累阶段' : 'On the way');
         return `
           <tr>
             <td><strong>${age}</strong></td>

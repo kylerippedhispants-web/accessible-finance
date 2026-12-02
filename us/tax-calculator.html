@@ -194,7 +194,7 @@
                 <option value="WI">Wisconsin</option>
                 <option value="WY">Wyoming</option>
               </select>
-              <small id="stateHelp">State rate estimates are available for Illinois, Michigan, North Carolina, Ohio and Rhode Island, plus states without a broad income tax. Other states show federal tax only.</small>
+              <small id="stateHelp" data-calculator-copy>State rate estimates are available for Illinois, Michigan, North Carolina, Ohio and Rhode Island, plus states without a broad income tax. Other states show federal tax only.</small>
             </label>
           </div>
 
@@ -206,33 +206,33 @@
             <label class="field"><span>HSA contributions</span><span class="money-input"><b>$</b><input id="hsaContributions" type="number" inputmode="decimal" min="0" step="100" value="0"></span><small>Enter only contributions eligible to reduce federal income.</small></label>
             <label class="field"><span>Other income adjustments</span><span class="money-input"><b>$</b><input id="otherAdjustments" type="number" inputmode="decimal" min="0" step="100" value="0"></span><small>Simplified total for eligible above-the-line adjustments.</small></label>
             <label class="field full-field"><span>Potential itemized deductions</span><span class="money-input"><b>$</b><input id="itemizedDeductions" type="number" inputmode="decimal" min="0" step="500" value="0"></span><small>The calculator automatically uses the larger of this amount and the 2026 standard deduction.</small></label>
-            <label class="field full-field"><span>State deductions and exemptions</span><span class="money-input"><b>$</b><input id="stateDeductions" type="number" inputmode="decimal" min="0" step="500" value="0" aria-describedby="stateDeductionHelp"></span><small id="stateDeductionHelp">Optional. Enter state-specific deductions and exemptions to subtract from adjusted gross income.</small></label>
+            <label class="field full-field"><span>State deductions and exemptions</span><span class="money-input"><b>$</b><input id="stateDeductions" type="number" inputmode="decimal" min="0" step="500" value="0" aria-describedby="stateDeductionHelp"></span><small id="stateDeductionHelp" data-calculator-copy>Optional. Enter state-specific deductions and exemptions to subtract from adjusted gross income.</small></label>
           </div>
           <label class="field full-field"><span>Known state taxable income (optional override)</span><span class="money-input"><b>$</b><input id="stateTaxableOverride" type="number" inputmode="decimal" min="0" step="any" placeholder="Leave blank to use the estimate"></span><small>Use a state worksheet to include additions, subtractions and exemptions. This replaces the adjusted-income-minus-deductions estimate. Gains and contribution savings are not compared while an override is used.</small></label>
           <button class="form-reset" type="reset">Reset estimate</button>
         </form>
 
         <aside class="tax-results" id="tax-results" aria-live="polite" aria-label="Income tax results" tabindex="-1">
-          <span class="result-kicker" id="resultStatus">Single filer federal estimate</span>
-          <strong class="result-total" id="totalTax">$0</strong>
-          <p id="taxSummary">Estimated 2026 federal and selected-state income tax.</p>
+          <span class="result-kicker" id="resultStatus" data-calculator-copy>Single filer federal estimate</span>
+          <strong class="result-total" id="totalTax" data-calculator-copy>$0</strong>
+          <p id="taxSummary" data-calculator-copy>Estimated 2026 federal and selected-state income tax.</p>
           <p class="state-method-note"><strong>Before credits, payroll and local taxes.</strong> This is a bracket estimate, not take-home pay or a tax return. State deductions and exemptions must be entered separately.</p>
           <div class="tax-share" aria-hidden="true"><span id="taxShareBar"></span></div>
           <div class="result-stats tax-result-stats">
-            <div><span>Federal income tax</span><strong id="federalTax">$0</strong></div>
-            <div><span>State income tax</span><strong id="stateTax">$0</strong></div>
-            <div><span>Tax attributable to gains</span><strong id="capitalGainsTax">$0</strong></div>
-            <div><span>Net investment income tax</span><strong id="niitTax">$0</strong></div>
-            <div><span>Adjusted gross income</span><strong id="adjustedIncome">$0</strong></div>
-            <div><span>Federal deduction used</span><strong id="deductionUsed">$0</strong></div>
-            <div><span>Federal taxable income</span><strong id="taxableIncome">$0</strong></div>
-            <div><span>State taxable income</span><strong id="stateTaxableIncome">N/A</strong></div>
-            <div><span>Federal ordinary bracket</span><strong id="marginalRate">0%</strong></div>
-            <div><span>State marginal bracket</span><strong id="stateMarginalRate">N/A</strong></div>
-            <div><span id="effectiveRateLabel">Modeled effective rate</span><strong id="effectiveRate">0%</strong></div>
-            <div><span>Estimated contribution savings</span><strong id="contributionSavings">$0</strong></div>
+            <div><span>Federal income tax</span><strong id="federalTax" data-calculator-copy>$0</strong></div>
+            <div><span>State income tax</span><strong id="stateTax" data-calculator-copy>$0</strong></div>
+            <div><span>Tax attributable to gains</span><strong id="capitalGainsTax" data-calculator-copy>$0</strong></div>
+            <div><span>Net investment income tax</span><strong id="niitTax" data-calculator-copy>$0</strong></div>
+            <div><span>Adjusted gross income</span><strong id="adjustedIncome" data-calculator-copy>$0</strong></div>
+            <div><span>Federal deduction used</span><strong id="deductionUsed" data-calculator-copy>$0</strong></div>
+            <div><span>Federal taxable income</span><strong id="taxableIncome" data-calculator-copy>$0</strong></div>
+            <div><span>State taxable income</span><strong id="stateTaxableIncome" data-calculator-copy>N/A</strong></div>
+            <div><span>Federal ordinary bracket</span><strong id="marginalRate" data-calculator-copy>0%</strong></div>
+            <div><span>State marginal bracket</span><strong id="stateMarginalRate" data-calculator-copy>N/A</strong></div>
+            <div><span id="effectiveRateLabel" data-calculator-copy>Modeled effective rate</span><strong id="effectiveRate" data-calculator-copy>0%</strong></div>
+            <div><span>Estimated contribution savings</span><strong id="contributionSavings" data-calculator-copy>$0</strong></div>
           </div>
-          <div class="take-home-line"><span id="afterIncomeTaxLabel">Income after entered contributions and modeled income tax — payroll and local taxes excluded</span><strong id="afterIncomeTax">$0</strong></div>
+          <div class="take-home-line"><span id="afterIncomeTaxLabel" data-calculator-copy>Income after entered contributions and modeled income tax — payroll and local taxes excluded</span><strong id="afterIncomeTax" data-calculator-copy>$0</strong></div>
         </aside>
       </div>
 
@@ -241,20 +241,20 @@
         <div class="table-scroll" tabindex="0" aria-label="Scrollable federal tax bracket breakdown">
           <table class="projection-table bracket-table">
             <thead><tr><th>Layer</th><th>Rate</th><th>Taxable amount</th><th>Tax from layer</th></tr></thead>
-            <tbody id="bracketRows"></tbody>
+            <tbody id="bracketRows" data-calculator-copy></tbody>
           </table>
         </div>
       </div>
       <div class="bracket-panel" id="stateBracketPanel">
-        <div class="projection-heading"><h3 id="stateBreakdownTitle">State bracket breakdown</h3><span id="stateBreakdownLabel">Select a state to calculate</span></div>
+        <div class="projection-heading"><h3 id="stateBreakdownTitle" data-calculator-copy>State bracket breakdown</h3><span id="stateBreakdownLabel" data-calculator-copy>Select a state to calculate</span></div>
         <div class="table-scroll" tabindex="0" aria-label="Scrollable state tax bracket breakdown">
           <table class="projection-table bracket-table">
             <thead><tr><th>Rate</th><th>Taxable income in layer</th><th>Tax from layer</th></tr></thead>
-            <tbody id="stateBracketRows"><tr><td><strong>N/A</strong></td><td>Select a state</td><td>$0</td></tr></tbody>
+            <tbody id="stateBracketRows" data-calculator-copy><tr><td><strong>N/A</strong></td><td>Select a state</td><td>$0</td></tr></tbody>
           </table>
         </div>
-        <p class="state-method-note" id="stateMethodNote" aria-live="polite">State estimates use verified rate schedules and the state deductions you enter above.</p>
-        <p class="state-method-note"><a id="stateSource" hidden target="_blank" rel="noopener noreferrer"></a></p>
+        <p class="state-method-note" id="stateMethodNote" data-calculator-copy aria-live="polite">State estimates use verified rate schedules and the state deductions you enter above.</p>
+        <p class="state-method-note"><a id="stateSource" data-calculator-copy hidden target="_blank" rel="noopener noreferrer"></a></p>
       </div>
       <p class="planner-disclaimer">This simplified estimate includes ordinary federal tax, eligible net long-term capital gains at the 2026 federal 0%/15%/20% thresholds, short-term gains at ordinary rates, and an approximate 3.8% net investment income tax. It excludes tax credits, qualified dividends, capital-loss carryovers, collectibles and unrecaptured section 1250 gain, qualified small-business stock rules, self-employment tax, Social Security and Medicare tax, local income tax, alternative minimum tax, and return-specific phase-outs. State taxable income starts with the federal adjusted-gross-income estimate and subtracts only the state deductions entered above; special state capital-gains rules are not modeled. Confirm filing decisions with current IRS and state guidance or a qualified tax professional.</p>
     </div>

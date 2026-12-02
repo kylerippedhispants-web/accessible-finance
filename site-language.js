@@ -299,6 +299,19 @@
     syncSelects(nextLanguage);
     if (document.documentElement.dataset.translationTarget !== nextLanguage) {
       document.documentElement.dataset.translationTarget = nextLanguage;
+      // These result containers render Simplified Chinese directly on every calculation.
+      // Other languages continue to use the page translation service.
+      document.querySelectorAll('[data-calculator-copy]').forEach(element => {
+        const chinese = nextLanguage === 'zh-CN';
+        element.classList.toggle('notranslate', chinese);
+        if (chinese) {
+          element.setAttribute('lang', nextLanguage);
+          element.setAttribute('translate', 'no');
+        } else {
+          element.removeAttribute('lang');
+          element.removeAttribute('translate');
+        }
+      });
       document.dispatchEvent(new CustomEvent('af:languagechange', { detail: { language: nextLanguage } }));
     }
 

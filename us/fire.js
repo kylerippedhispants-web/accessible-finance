@@ -9,6 +9,7 @@
     currency: 'USD',
     maximumFractionDigits: 0,
   });
+  const chineseMoney = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'USD', currencyDisplay: 'code', maximumFractionDigits: 0 });
   const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
   const inputIds = [
     'currentAge',
@@ -33,7 +34,8 @@
   }
 
   function formatMoney(valueToFormat) {
-    return money.format(Math.round(Math.max(0, valueToFormat || 0)));
+    const formatter = document.documentElement.dataset.translationTarget === 'zh-CN' ? chineseMoney : money;
+    return formatter.format(Math.round(Math.max(0, valueToFormat || 0)));
   }
 
   function futureValue(start, annualContribution, rate, years) {
@@ -96,30 +98,42 @@
       }
     }
 
+    const chinese = document.documentElement.dataset.translationTarget === 'zh-CN';
+    const rateLabel = (withdrawal * 100).toFixed(1).replace('.0', '');
     document.getElementById('fireNumber').textContent = formatMoney(target);
-    document.getElementById('fireSummary').textContent = `${formatMoney(spending)} of annual spending at a ${(withdrawal * 100).toFixed(1).replace('.0', '')}% withdrawal rate.`;
+    document.getElementById('fireSummary').textContent = chinese
+      ? `按每年支出 ${formatMoney(spending)} 和 ${rateLabel}% 的提取率估算所需资产。`
+      : `${formatMoney(spending)} of annual spending at a ${rateLabel}% withdrawal rate.`;
     document.getElementById('fundedToday').textContent = `${number.format(funded)}%`;
     document.getElementById('targetPortfolio').textContent = formatMoney(projected);
     document.getElementById('targetGap').textContent = `${gap >= 0 ? '+' : '-'}${formatMoney(Math.abs(gap))}`;
     document.getElementById('targetGap').classList.toggle('positive', gap >= 0);
-    document.getElementById('estimatedAge').textContent = fireAge ? String(fireAge) : 'After 100';
-    document.getElementById('extraMonthly').textContent = Number.isFinite(extraMonthly) ? formatMoney(extraMonthly) : 'N/A';
+    document.getElementById('estimatedAge').textContent = fireAge ? String(fireAge) : (chinese ? '截至 100 岁仍未达到' : 'After 100');
+    document.getElementById('extraMonthly').textContent = Number.isFinite(extraMonthly) ? formatMoney(extraMonthly) : (chinese ? '不适用' : 'N/A');
     document.getElementById('savingsRate').textContent = `${number.format(investingRate)}%`;
     document.getElementById('fireProgress').style.width = `${funded}%`;
-    document.getElementById('benefitNote').textContent = socialSecurity > 0
-      ? `Starting around age ${number.format(benefitAge)}, the entered ${formatMoney(socialSecurity)} annual benefit could lower a later-life portfolio target to roughly ${formatMoney(laterTarget)}. It does not fund the earlier bridge years.`
-      : 'Add your own Social Security estimate for later-life context. The base FIRE number still funds the bridge years without it.';
+    const benefitNote = document.getElementById('benefitNote');
+    if (socialSecurity > 0) {
+      benefitNote.textContent = chinese
+        ? `预计从 ${number.format(benefitAge)} 岁起，每年可领取 ${formatMoney(socialSecurity)} 的美国社会保障退休金，届时所需的投资资产约为 ${formatMoney(laterTarget)}。开始领取前的生活费仍需另作安排。`
+        : `Starting around age ${number.format(benefitAge)}, the entered ${formatMoney(socialSecurity)} annual benefit could lower a later-life portfolio target to roughly ${formatMoney(laterTarget)}. It does not fund the earlier bridge years.`;
+    } else {
+      benefitNote.textContent = chinese
+        ? '输入预计可领取的美国社会保障退休金，查看领取后所需的投资资产。基础目标按没有这项收入计算，也涵盖开始领取前的生活费。'
+        : 'Add your own Social Security estimate for later-life context. The base FIRE number still funds the bridge years without it.';
+    }
 
     document.getElementById('projectionRows').innerHTML = projectionAges(currentAge, targetAge).map((age) => {
       const balance = futureValue(current, annual, rate, age - currentAge);
       const progress = target > 0 ? (balance / target) * 100 : 100;
       const note = balance >= target
-        ? 'At or above the base target'
-        : (age === Math.round(targetAge) ? 'Selected target age' : 'Accumulation years');
+        ? (chinese ? '已达到基础目标' : 'At or above the base target')
+        : age === Math.round(targetAge) ? (chinese ? '目标年龄' : 'Selected target age') : (chinese ? '积累阶段' : 'Accumulation years');
       return `<tr><td><strong>${age}</strong></td><td>${formatMoney(balance)}</td><td>${number.format(progress)}%</td><td>${note}</td></tr>`;
     }).join('');
   }
 
+  document.addEventListener('af:languagechange', update);
   inputIds.forEach((id) => {
     const field = document.getElementById(id);
     field?.addEventListener('input', update);
