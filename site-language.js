@@ -287,6 +287,28 @@
     checkTranslation(retry);
   }
 
+  function restoreEnglish(attempts = 0) {
+    if (currentLanguage !== 'en') return;
+    const combo = document.querySelector('.goog-te-combo');
+    if (combo?.querySelector('option[value="en"]')) {
+      if (combo.value !== 'en') {
+        combo.value = 'en';
+        combo.dispatchEvent(new Event('change'));
+        setTranslateCookie('en');
+      }
+    } else if (widgetInitialized && attempts < 40) {
+      // The widget can exist before its options arrive. Keep calculator edits in place.
+      checkTimer = window.setTimeout(() => restoreEnglish(attempts + 1), 250);
+    } else if (document.documentElement.matches('.translated-ltr, .translated-rtl')) {
+      const status = ensureStatus();
+      status.lang = 'en';
+      status.textContent = 'Reload to restore the English page. A reload can clear unsaved calculator entries.';
+      return;
+    }
+    displayedLanguage = sourceLanguage;
+    document.documentElement.lang = sourceLanguage;
+  }
+
   function applyPreference(language) {
     const nextLanguage = supportedLanguages.includes(language) ? language : 'en';
     const status = nextLanguage === 'en' ? document.getElementById('af-translation-status') : ensureStatus();
@@ -316,18 +338,8 @@
     }
 
     if (nextLanguage === 'en') {
-      const combo = document.querySelector('.goog-te-combo');
-      const canRestore = combo?.querySelector('option[value="en"]');
-      if (canRestore && combo.value !== 'en') {
-        combo.value = 'en';
-        combo.dispatchEvent(new Event('change'));
-      }
-      displayedLanguage = sourceLanguage;
       setTranslateCookie('en');
-      document.documentElement.lang = sourceLanguage;
-      if (!canRestore && (widgetInitialized || document.documentElement.matches('.translated-ltr, .translated-rtl'))) {
-        window.location.reload();
-      }
+      restoreEnglish();
       return;
     }
 
