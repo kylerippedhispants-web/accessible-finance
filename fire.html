@@ -349,14 +349,14 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
     <aside class="fire-snapshot reveal d2" aria-label="FIRE snapshot">
       <div class="snapshot-label">Example withdrawal rate · 4%</div>
       <div class="snapshot-number">25<span>x</span></div>
-      <p class="snapshot-text">At a 4% starting withdrawal rate, each dollar of annual spending requires 25 dollars invested. Actual returns and withdrawals will vary.</p>
+      <p class="snapshot-text">At a 4% starting withdrawal rate, the portfolio target is 25 times annual spending. Actual returns and withdrawals will vary.</p>
       <div class="snapshot-grid">
         <div class="snapshot-stat">
-          <strong>$50,000</strong>
+          <strong><bdi class="notranslate" translate="no" data-cad-example="50,000">$50,000</bdi></strong>
           <span>Annual spending</span>
         </div>
         <div class="snapshot-stat">
-          <strong>$1.25M</strong>
+          <strong><bdi class="notranslate" translate="no" data-cad-example="1.25M">$1.25M</bdi></strong>
           <span>Illustrative portfolio</span>
         </div>
       </div>
@@ -428,7 +428,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <div class="planner-field">
               <label for="annualSpending">Annual spending (CAD)</label>
               <input class="planner-control" id="annualSpending" name="annualSpending" type="number" inputmode="decimal" min="0" step="500" value="50000" aria-describedby="annualSpendingHelp" required>
-              <span class="planner-help" id="annualSpendingHelp">Use today's dollars.</span>
+              <span class="planner-help" id="annualSpendingHelp">Use today’s prices in Canadian dollars.</span>
             </div>
             <div class="planner-field">
               <label for="currentSavings">Current investments (CAD)</label>
@@ -490,17 +490,17 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           <h3>Your FIRE <em>breakdown</em></h3>
           <div class="result-hero">
             <div class="result-label">Base FIRE number</div>
-            <div class="result-number" id="fireNumber">$0</div>
+            <div class="result-number notranslate" translate="no" id="fireNumber">$0</div>
             <p class="result-caption" id="fireCaption">Based on your annual spending and withdrawal-rate assumption.</p>
           </div>
           <div class="result-grid">
             <div class="result-card">
               <div class="label">Portfolio at target age</div>
-              <div class="value" id="targetPortfolio">$0</div>
+              <div class="value notranslate" translate="no" id="targetPortfolio">$0</div>
             </div>
             <div class="result-card">
               <div class="label">Gap / surplus</div>
-              <div class="value" id="fireGap">$0</div>
+              <div class="value notranslate" translate="no" id="fireGap">$0</div>
             </div>
             <div class="result-card">
               <div class="label">Earliest FIRE age</div>
@@ -508,11 +508,11 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             </div>
             <div class="result-card">
               <div class="label">Extra monthly needed</div>
-              <div class="value" id="extraMonthly">$0</div>
+              <div class="value notranslate" translate="no" id="extraMonthly">$0</div>
             </div>
             <div class="result-card">
               <div class="label">CPP/OAS annual estimate</div>
-              <div class="value" id="govIncome">$0</div>
+              <div class="value notranslate" translate="no" id="govIncome">$0</div>
             </div>
             <div class="result-card">
               <div class="label">Implied savings rate</div>
@@ -535,7 +535,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       <div class="projection projection-ca reveal d3" id="fire-projection" role="region" aria-label="Scrollable FIRE projection table" tabindex="0">
         <div class="projection-head">
           <h3>Projection to retirement</h3>
-          <span>Real-dollar estimate</span>
+          <span>Inflation-adjusted estimate</span>
         </div>
         <table class="projection-table">
           <thead>
@@ -549,7 +549,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           <tbody id="projectionRows"></tbody>
         </table>
       </div>
-      <p class="planner-disclaimer">This calculator uses simplified compounding and today's dollars. It does not model tax drag, fees, sequence-of-returns risk, changing spending, RRSP/RRIF rules, benefit clawbacks, or account-specific withdrawal order.</p>
+      <p class="planner-disclaimer">This calculator uses simplified compounding and shows amounts in today’s Canadian dollars. It does not model tax drag, fees, sequence-of-returns risk, changing spending, RRSP/RRIF rules, benefit clawbacks, or account-specific withdrawal order.</p>
       <aside class="methodology-note">
         <h3>Method and source notes</h3>
         <p>The 25x target is the inverse of a 4% starting withdrawal rate. That rule of thumb comes from historical-retirement research, not a guarantee. A longer retirement, different asset mix, taxes, fees, poor early returns, or less flexible spending can require a lower starting rate or a larger target.</p>
@@ -574,7 +574,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         <div class="math-rule">
           <div class="label">Starter formula</div>
           <div class="number">25x</div>
-          <p>If you spend $40,000 a year, the 25x shortcut points to a $1,000,000 portfolio. Real plans should also account for taxes, benefits, inflation, emergencies, and personal risk tolerance.</p>
+          <p>If you spend <bdi class="notranslate" translate="no" data-cad-example="40,000">$40,000</bdi> a year, the 25x shortcut points to a <bdi class="notranslate" translate="no" data-cad-example="1,000,000">$1,000,000</bdi> portfolio. Real plans should also account for taxes, benefits, inflation, emergencies, and personal risk tolerance.</p>
         </div>
         <div class="math-list">
           <div class="math-item">
@@ -734,10 +734,19 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
     const form = document.getElementById('firePlanner');
     if (!form) return;
 
-    const currency = new Intl.NumberFormat('en-CA', {
-      style: 'currency',
-      currency: 'CAD',
-      maximumFractionDigits: 0,
+    function formatForLanguage(language) {
+      return new Intl.NumberFormat(language === 'en' ? 'en-CA' : language, {
+        style: 'currency', currency: 'CAD', maximumFractionDigits: 0,
+        currencyDisplay: language === 'en' ? 'symbol' : 'code',
+      });
+    }
+    let currency = formatForLanguage('en');
+    document.addEventListener('af:languagechange', ({ detail: { language } }) => {
+      currency = formatForLanguage(language);
+      document.querySelectorAll('[data-cad-example]').forEach(example => {
+        example.textContent = (language === 'en' ? '$' : 'CAD\u00a0') + example.dataset.cadExample;
+      });
+      updatePlanner();
     });
     const percent = new Intl.NumberFormat('en-CA', {
       maximumFractionDigits: 0,
@@ -875,7 +884,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         return `
           <tr>
             <td><strong>${age}</strong></td>
-            <td>${formatMoney(portfolio)}</td>
+            <td class="notranslate" translate="no">${formatMoney(portfolio)}</td>
             <td>${percent.format(pct)}%</td>
             <td>${note}</td>
           </tr>

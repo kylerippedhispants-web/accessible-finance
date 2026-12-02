@@ -128,7 +128,8 @@ for (const width of [320, 390, 600, 1440]) {
 test('the main reading path uses one example and keeps supporting examples optional', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 950 });
   await page.goto('/guides/tfsa-explained');
-  await expect(page.locator('h2#worked-example')).toContainText('Track room separately from the account balance');
+  await expect(page.locator('h2#worked-example')).toContainText('How much more can Sam put in a TFSA?');
+  await expect(page.locator('.worked-example > p').first()).toContainText('CA$5,000');
   await expect(page.locator('.worked-example > h3, .example-kicker')).toHaveCount(0);
   expect(await page.locator('#worked-example').evaluate((heading) => {
     return heading.closest('section')?.nextElementSibling?.querySelector('h2')?.id;

@@ -331,7 +331,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           <div class="field">
             <label for="incomeInput">Annual ordinary income before RRSP deduction</label>
             <div class="money-field">
-              <span aria-hidden="true">$</span>
+              <span class="notranslate" translate="no" aria-hidden="true">$</span>
               <input id="incomeInput" name="income" type="number" inputmode="decimal" min="0" step="500" value="75000" autocomplete="off" aria-describedby="incomeHelp">
             </div>
             <p class="input-help" id="incomeHelp">Use employment, pension, interest, rental, or other ordinary income before the RRSP deduction. Do not include the capital gain entered below.</p>
@@ -339,7 +339,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           <div class="field">
             <label for="capitalGainInput">Net realized capital gain</label>
             <div class="money-field">
-              <span aria-hidden="true">$</span>
+              <span class="notranslate" translate="no" aria-hidden="true">$</span>
               <input id="capitalGainInput" name="capitalGain" type="number" inputmode="decimal" min="0" step="1000" value="0" autocomplete="off" aria-describedby="capitalGainHelp">
             </div>
             <p class="input-help" id="capitalGainHelp">Enter the gain, not the sale proceeds, after current-year capital losses. The estimate includes 50% of this amount in taxable income. Gains inside an RRSP, TFSA, or FHSA and an exempt principal residence should not be entered.</p>
@@ -347,18 +347,18 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           <div class="field">
             <label for="rrspInput">RRSP contribution deducted</label>
             <div class="money-field">
-              <span aria-hidden="true">$</span>
+              <span class="notranslate" translate="no" aria-hidden="true">$</span>
               <input id="rrspInput" name="rrsp" type="number" inputmode="decimal" min="0" step="500" value="0" autocomplete="off" aria-describedby="rrspHelp">
             </div>
-            <p class="input-help" id="rrspHelp">RRSP deductions lower taxable income. The 2026 RRSP dollar limit used to calculate new room is $33,810, but your available room may differ because of income, pension adjustments, and unused room. Amounts above income are ignored in this estimate.</p>
+            <p class="input-help" id="rrspHelp">RRSP deductions lower taxable income. The 2026 RRSP dollar limit used to calculate new room is <bdi class="notranslate" translate="no" data-cad-example="33,810">$33,810</bdi>, but your available room may differ because of income, pension adjustments, and unused room. Amounts above income are ignored in this estimate.</p>
           </div>
           <div class="field">
             <label for="tfsaInput">TFSA contribution</label>
             <div class="money-field">
-              <span aria-hidden="true">$</span>
+              <span class="notranslate" translate="no" aria-hidden="true">$</span>
               <input id="tfsaInput" name="tfsa" type="number" inputmode="decimal" min="0" step="500" value="0" autocomplete="off" aria-describedby="tfsaHelp">
             </div>
-            <p class="input-help" id="tfsaHelp">TFSA contributions do not reduce taxable income. The 2026 annual TFSA dollar limit is $7,000, plus any unused room.</p>
+            <p class="input-help" id="tfsaHelp">TFSA contributions do not reduce taxable income. The 2026 annual TFSA dollar limit is <bdi class="notranslate" translate="no" data-cad-example="7,000">$7,000</bdi>, plus any unused room.</p>
           </div>
           <div class="field">
             <label for="provinceSelect">Province or territory</label>
@@ -392,7 +392,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         <div>
           <div class="result-kicker" id="resultLocation">Ontario estimate</div>
           <p class="result-sub"><strong>Income tax before credits</strong></p>
-          <div class="total-tax" id="totalTax">$0</div>
+          <div class="total-tax notranslate" translate="no" id="totalTax">$0</div>
           <p class="result-sub" id="summaryText">Estimated bracket tax on $0 of income.</p>
         </div>
         <p class="result-sub result-limit"><strong>This is not take-home pay.</strong> Results omit tax credits (including the basic personal amount), CPP/QPP, EI, provincial surtaxes and premiums. The remaining-income figure subtracts only modeled tax and entered RRSP/TFSA contributions.</p>
@@ -407,27 +407,27 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         <div class="metrics">
           <div class="metric">
             <div class="label">Income remaining before payroll deductions</div>
-            <div class="value" id="afterTax">$0</div>
+            <div class="value notranslate" translate="no" id="afterTax">$0</div>
           </div>
           <div class="metric">
             <div class="label">Taxable income</div>
-            <div class="value" id="taxableIncomeValue">$0</div>
+            <div class="value notranslate" translate="no" id="taxableIncomeValue">$0</div>
           </div>
           <div class="metric">
             <div class="label">Taxable capital gain</div>
-            <div class="value" id="taxableCapitalGain">$0</div>
+            <div class="value notranslate" translate="no" id="taxableCapitalGain">$0</div>
           </div>
           <div class="metric">
             <div class="label">Tax from capital gain</div>
-            <div class="value" id="capitalGainsTax">$0</div>
+            <div class="value notranslate" translate="no" id="capitalGainsTax">$0</div>
           </div>
           <div class="metric">
             <div class="label">RRSP bracket-tax reduction</div>
-            <div class="value" id="rrspSavings">$0</div>
+            <div class="value notranslate" translate="no" id="rrspSavings">$0</div>
           </div>
           <div class="metric">
             <div class="label">TFSA contribution</div>
-            <div class="value" id="tfsaValue">$0</div>
+            <div class="value notranslate" translate="no" id="tfsaValue">$0</div>
           </div>
           <div class="metric">
             <div class="label">Average rate</div>
@@ -439,7 +439,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           </div>
           <div class="metric">
             <div class="label">Quebec abatement</div>
-            <div class="value" id="abatementValue">$0</div>
+            <div class="value notranslate" translate="no" id="abatementValue">$0</div>
           </div>
         </div>
         <div class="breakdown" role="region" aria-labelledby="tax-breakdown-heading" tabindex="0">
@@ -658,7 +658,20 @@ const PROVINCES = {
   ] }
 };
 
-const moneyFormatter = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
+function formatForLanguage(language) {
+  return new Intl.NumberFormat(language === 'en' ? 'en-CA' : language, {
+    style: 'currency', currency: 'CAD', maximumFractionDigits: 0,
+    currencyDisplay: language === 'en' ? 'symbol' : 'code',
+  });
+}
+let moneyFormatter = formatForLanguage('en');
+document.addEventListener('af:languagechange', ({ detail: { language } }) => {
+  moneyFormatter = formatForLanguage(language);
+  document.querySelectorAll('[data-cad-example]').forEach(example => {
+    example.textContent = (language === 'en' ? '$' : 'CAD\u00a0') + example.dataset.cadExample;
+  });
+  updateCalculator();
+});
 const numberFormatter = new Intl.NumberFormat('en-CA', { maximumFractionDigits: 0 });
 const percentFormatter = new Intl.NumberFormat('en-CA', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -746,7 +759,7 @@ function updateCalculator() {
   document.getElementById('tfsaValue').textContent = moneyFormatter.format(tfsa);
   document.getElementById('averageRate').textContent = percentFormatter.format(average);
   document.getElementById('marginalRate').textContent = percentFormatter.format(marginal);
-  document.getElementById('abatementValue').textContent = province.abatement ? `-${moneyFormatter.format(abatement)}` : '$0';
+  document.getElementById('abatementValue').textContent = province.abatement ? `-${moneyFormatter.format(abatement)}` : moneyFormatter.format(0);
   document.getElementById('federalBar').style.width = `${federalShare}%`;
   document.getElementById('provincialBar').style.width = `${provinceShare}%`;
 
@@ -766,7 +779,7 @@ function updateCalculator() {
   ].filter(Boolean);
 
   document.getElementById('breakdownRows').innerHTML = rows.map(([layer, note, value]) => (
-    `<tr><td>${layer}</td><td>${note}</td><td>${value}</td></tr>`
+    `<tr><td>${layer}</td><td>${note}</td><td class="notranslate" translate="no">${value}</td></tr>`
   )).join('');
 }
 

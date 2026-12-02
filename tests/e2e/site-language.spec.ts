@@ -15,8 +15,11 @@ test.beforeEach(async ({ context, baseURL }) => {
           window.google = { translate: { TranslateElement: function (options, id) {
             const combo = document.createElement('select');
             combo.className = 'goog-te-combo';
+            const heading = document.querySelector('h1');
+            const original = heading.textContent;
             for (const code of options.includedLanguages.split(',')) combo.add(new Option(code, code));
             combo.addEventListener('change', () => {
+              heading.textContent = combo.value === 'en' ? original : '简体中文';
               document.documentElement.classList.add('translated-ltr');
               combo.dataset.applied = combo.value;
             });
@@ -59,14 +62,44 @@ test('the mobile menu restores Chinese from the translation cookie and switches 
   await hamburger.click();
   await menu.locator('[data-language-button]').click();
   await menu.locator('[data-language-option="en"]').click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('.goog-te-combo')).toHaveCount(0);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+  await expect(page.locator('.goog-te-combo')).toHaveAttribute('data-applied', 'en');
   expect((await context.cookies()).filter(cookie => cookie.name === 'googtrans')).toEqual([]);
 
-  await hamburger.click();
   await menu.locator('[data-language-button]').click();
   await menu.locator('[data-language-option="zh-CN"]').click();
   await expect(page.locator('.goog-te-combo')).toHaveAttribute('data-applied', chinese);
   await expect(page.locator('#mobile-menu [data-language-select]')).toHaveValue(chinese);
   expect((await context.cookies()).some(cookie => cookie.name === 'googtrans' && cookie.value === '/en/zh-CN')).toBe(true);
 });
+
+test('returning to English preserves edits to the homepage cash-flow example', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#flow-example');
+  const amount = page.locator('#af-flow-budget input[type="number"]').first();
+  await amount.fill('6123');
+  const menu = page.locator('.site-nav [data-language-custom]');
+  for (const language of [chinese, 'en']) {
+    await menu.locator('[data-language-button]').click();
+    await menu.locator(`[data-language-option="${language}"]`).click();
+    await expect(page.locator('.goog-te-combo')).toHaveAttribute('data-applied', language);
+  }
+  await expect(amount).toHaveValue('6123');
+});
+
+for (const [edition, currency] of [['ca', 'CAD'], ['us', 'USD']]) {
+  test(`translated cash-flow amounts keep their ${currency} denomination after an edit`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/cash-flow?edition=${edition}`);
+    const menu = page.locator('.site-nav [data-language-custom]');
+    await menu.locator('[data-language-button]').click();
+    await menu.locator('[data-language-option="zh-CN"]').click();
+
+    await expect(page.locator('#summaryIncome')).toHaveText(`${currency} 5,000`);
+    await expect(page.locator('.cash-flow-example dd').first()).toHaveText(`${currency} 5,000`);
+    await page.locator('#income-amount-0').fill('6000');
+    await expect(page.locator('#summaryIncome')).toHaveText(`${currency} 6,500`);
+    await expect(page.locator('#cashFlowDataRows td').first()).toHaveText(`${currency} 6,000`);
+    await expect(page.locator('#cashPositionNote [translate="no"]')).toHaveText(`${currency} 1,700`);
+  });
+}

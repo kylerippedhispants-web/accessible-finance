@@ -1096,7 +1096,7 @@
     // those duplicate values a second time in the reading estimate.
     const content = buildSections(item).map((section) => section.body).join(' ')
       .replace(/<details class="visual-values">[\s\S]*?<\/details>/g, '');
-    const plainText = content.replace(/<[^>]*>/g, ' ').replace(/&[a-z0-9#]+;/gi, ' ');
+    const plainText = content.replace(/<[^>]*>/g, ' ').replace(/&[a-z0-9#]+;/gi, ' ').replace(/CA\$(?=\d)/g, '$');
     return (plainText.match(/[A-Za-z0-9]+(?:['-][A-Za-z0-9]+)*/g) || []).length;
   };
   const firstSentence = (value) => {
@@ -1175,6 +1175,13 @@
       });
     }
 
+    if (item.category === 'Canadian Money') {
+      // Bare dollar figures in these account examples are CAD. Naming the
+      // currency also keeps translation services from rendering them as USD.
+      for (const section of sections) {
+        section.body = section.body.replace(/(?<![A-Za-z])\$(?=\d)/g, 'CA$');
+      }
+    }
     return sections;
   };
 
