@@ -1,14 +1,16 @@
 (function () {
   const storageKey = 'accessibleFinanceLanguage';
   const selectSelector = '[data-language-select]';
-  const supportedLanguages = new Set(['en', 'fa', 'fr', 'de']);
   const translateCookie = 'googtrans';
   const languageLabels = {
     en: { code: 'EN', name: 'English', flag: 'language-flag-gb' },
     fa: { code: 'FA', name: 'Farsi', flag: 'language-flag-ir' },
     fr: { code: 'FR', name: 'French', flag: 'language-flag-fr' },
     de: { code: 'DE', name: 'German', flag: 'language-flag-de' },
+    'zh-CN': { code: 'ZH', name: '简体中文 (Chinese)', flag: 'language-flag-cn' },
   };
+  const supportedLanguages = Object.keys(languageLabels);
+  let currentLanguage = 'en';
   let googleScriptRequested = false;
   let menuCount = 0;
 
@@ -22,18 +24,13 @@
   function getSavedLanguage() {
     try {
       const saved = localStorage.getItem(storageKey);
-      if (supportedLanguages.has(saved)) return saved;
+      if (supportedLanguages.includes(saved)) return saved;
     } catch (_) {
       // Keep the language control usable when browser storage is unavailable.
     }
 
-    const cookie = getCookie(translateCookie);
-    if (cookie) {
-      if (cookie.includes('/fa')) return 'fa';
-      if (cookie.includes('/fr')) return 'fr';
-      if (cookie.includes('/de')) return 'de';
-    }
-    return 'en';
+    const target = getCookie(translateCookie)?.split('/').pop();
+    return supportedLanguages.includes(target) ? target : 'en';
   }
 
   function setTranslateCookie(language) {
@@ -86,6 +83,11 @@
 
   function enhanceSelect(select) {
     if (select.dataset.languageEnhanced) return;
+    for (const value of supportedLanguages) {
+      if (!select.querySelector(`option[value="${value}"]`)) {
+        select.add(new Option(languageLabels[value].name, value));
+      }
+    }
     select.dataset.languageEnhanced = 'true';
     select.classList.add('language-select-native');
     select.tabIndex = -1;
@@ -182,10 +184,10 @@
   }
 
   function applyGoogleLanguage(language, attempts = 0) {
-    if (language === 'en') return;
+    if (language === 'en' || language !== currentLanguage) return;
 
     const combo = document.querySelector('.goog-te-combo');
-    if (combo) {
+    if (combo?.querySelector(`option[value="${language}"]`)) {
       if (combo.value !== language) {
         combo.value = language;
         combo.dispatchEvent(new Event('change'));
@@ -203,19 +205,16 @@
     new window.google.translate.TranslateElement(
       {
         pageLanguage: 'en',
-        includedLanguages: 'en,fa,fr,de',
+        includedLanguages: supportedLanguages.join(','),
         autoDisplay: false,
       },
       'google_translate_element'
     );
-    applyGoogleLanguage(getSavedLanguage());
+    applyGoogleLanguage(currentLanguage);
   };
 
   function loadGoogleTranslate() {
-    if (googleScriptRequested || window.google?.translate) {
-      applyGoogleLanguage(getSavedLanguage());
-      return;
-    }
+    if (googleScriptRequested || window.google?.translate) return;
 
     googleScriptRequested = true;
     ensureTranslateElement();
@@ -227,7 +226,8 @@
   }
 
   function setLanguage(language) {
-    const nextLanguage = supportedLanguages.has(language) ? language : 'en';
+    const nextLanguage = supportedLanguages.includes(language) ? language : 'en';
+    currentLanguage = nextLanguage;
     try {
       localStorage.setItem(storageKey, nextLanguage);
     } catch (_) {
@@ -251,6 +251,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     const language = getSavedLanguage();
+    currentLanguage = language;
     document.documentElement.lang = language;
     document.querySelectorAll(selectSelector).forEach(enhanceSelect);
     syncSelects(language);
