@@ -10,8 +10,21 @@
     'zh-CN': { code: 'ZH', name: '简体中文 (Chinese)', flag: 'language-flag-cn' },
   };
   const supportedLanguages = Object.keys(languageLabels);
+  const sourceLanguage = document.documentElement.lang || 'en';
+  const failureMessages = {
+    fa: 'ترجمه بارگیری نشد. برای تلاش دوباره، زبان را دوباره انتخاب کنید.',
+    fr: 'La traduction n’a pas pu être chargée. Sélectionnez à nouveau la langue pour réessayer.',
+    de: 'Die Übersetzung konnte nicht geladen werden. Wählen Sie die Sprache erneut, um es noch einmal zu versuchen.',
+    'zh-CN': '翻译暂时无法加载。请重新选择语言以重试。',
+  };
   let currentLanguage = 'en';
-  let googleScriptRequested = false;
+  let displayedLanguage = sourceLanguage;
+  let originalText = new Map();
+  let widgetScript;
+  let widgetInitialized = false;
+  let checkTimer;
+  let deadline;
+  const lateTranslation = new MutationObserver(() => checkTranslation());
   let menuCount = 0;
 
   function getCookie(name) {
@@ -105,7 +118,7 @@
       </button>
       <div class="language-menu" id="${menuId}" role="listbox" aria-label="Choose language">
         ${Object.entries(languageLabels).map(([value, language]) => `
-          <button class="language-option" type="button" role="option" data-language-option="${value}">
+          <button class="language-option" type="button" role="option" tabindex="-1" data-language-option="${value}">
             <span class="language-flag ${language.flag}" aria-hidden="true"></span>
             <span>${language.name}</span>
           </button>
@@ -117,25 +130,23 @@
     const button = custom.querySelector('[data-language-button]');
     const options = Array.from(custom.querySelectorAll('[data-language-option]'));
 
-    function openMenu(focusOption) {
+    function openMenu() {
       closeLanguageMenus(false);
       custom.classList.add('open');
       button.setAttribute('aria-expanded', 'true');
-      if (focusOption) {
-        (options.find((option) => option.getAttribute('aria-selected') === 'true') || options[0])?.focus();
-      }
+      (options.find((option) => option.getAttribute('aria-selected') === 'true') || options[0])?.focus();
     }
 
     button.addEventListener('click', (event) => {
       event.stopPropagation();
       const isOpen = custom.classList.contains('open');
       if (isOpen) closeLanguageMenus(false);
-      else openMenu(false);
+      else openMenu();
     });
     button.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
-        openMenu(true);
+        openMenu();
       }
     });
 
@@ -154,16 +165,26 @@
         } else if (event.key === 'Home' || event.key === 'End') {
           event.preventDefault();
           options[event.key === 'Home' ? 0 : options.length - 1].focus();
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          closeLanguageMenus(true);
         }
       });
     });
 
+    custom.addEventListener('keydown', (event) => {
+      if (!custom.classList.contains('open')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        // Leave the outer mobile navigation open on the first Escape.
+        event.stopPropagation();
+        closeLanguageMenus(true);
+      } else if (event.key === 'Tab') {
+        // Let the browser tab forward or backward from the trigger.
+        closeLanguageMenus(true);
+      }
+    });
+
     custom.addEventListener('focusout', () => {
       window.setTimeout(() => {
-        if (!custom.contains(document.activeElement)) closeLanguageMenus(false);
+        if (custom.classList.contains('open') && !custom.contains(document.activeElement)) closeLanguageMenus(false);
       }, 0);
     });
 
@@ -183,81 +204,156 @@
     return element;
   }
 
-  function applyGoogleLanguage(language, attempts = 0) {
-    if (language === 'en' || language !== currentLanguage) return;
+  function translationFailed() {
+    clearTimeout(checkTimer);
+    if (currentLanguage === 'en') return;
+    document.documentElement.lang = displayedLanguage;
+    if (!document.querySelector(`.goog-te-combo option[value="${currentLanguage}"]`)) widgetInitialized = false;
+    if (!widgetInitialized) {
+      widgetScript?.remove();
+      widgetScript = null;
+    }
+    const status = document.getElementById('af-translation-status');
+    status.lang = currentLanguage;
+    status.textContent = failureMessages[currentLanguage];
+    if (widgetInitialized) {
+      for (const element of originalText.keys()) {
+        lateTranslation.observe(element, { childList: true, characterData: true, subtree: true });
+      }
+    }
+  }
 
+  function checkTranslation(retry = false) {
+    clearTimeout(checkTimer);
+    if (currentLanguage === 'en') return;
     const combo = document.querySelector('.goog-te-combo');
-    if (combo?.querySelector(`option[value="${language}"]`)) {
-      if (combo.value !== language) {
-        combo.value = language;
+    if (combo?.querySelector(`option[value="${currentLanguage}"]`)) {
+      if (retry || combo.value !== currentLanguage) {
+        combo.value = currentLanguage;
         combo.dispatchEvent(new Event('change'));
       }
-      return;
+      // The widget sets its translated class even when its text request fails.
+      // Confirm a change to the page copy before switching the reading language.
+      const hasTranslatedText = !originalText.size ||
+        Array.from(originalText).some(([element, before]) => element.textContent !== before);
+      if (document.documentElement.matches('.translated-ltr, .translated-rtl') &&
+          (displayedLanguage === currentLanguage || hasTranslatedText)) {
+        displayedLanguage = currentLanguage;
+        document.documentElement.lang = currentLanguage;
+        lateTranslation.disconnect();
+        document.getElementById('af-translation-status').textContent = '';
+        return;
+      }
     }
-
-    if (attempts < 40) {
-      window.setTimeout(() => applyGoogleLanguage(language, attempts + 1), 250);
-    }
+    if (document.documentElement.lang !== displayedLanguage) document.documentElement.lang = displayedLanguage;
+    if (Date.now() >= deadline) translationFailed();
+    else checkTimer = window.setTimeout(checkTranslation, 250);
   }
 
   window.googleTranslateElementInit = function () {
-    ensureTranslateElement();
-    new window.google.translate.TranslateElement(
-      {
+    if (currentLanguage === 'en') return;
+    if (!widgetInitialized) {
+      ensureTranslateElement().replaceChildren();
+      new window.google.translate.TranslateElement({
         pageLanguage: 'en',
         includedLanguages: supportedLanguages.join(','),
         autoDisplay: false,
-      },
-      'google_translate_element'
-    );
-    applyGoogleLanguage(currentLanguage);
+      }, 'google_translate_element');
+      widgetInitialized = true;
+    }
+    checkTranslation();
   };
 
-  function loadGoogleTranslate() {
-    if (googleScriptRequested || window.google?.translate) return;
-
-    googleScriptRequested = true;
-    ensureTranslateElement();
-
-    const script = document.createElement('script');
-    script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-    script.async = true;
-    document.head.appendChild(script);
+  function requestTranslation(retry) {
+    deadline = Date.now() + 15000;
+    if (!widgetInitialized && window.google?.translate?.TranslateElement) {
+      window.googleTranslateElementInit();
+      return;
+    }
+    if (!widgetScript) {
+      const script = document.createElement('script');
+      script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      script.async = true;
+      script.onerror = () => {
+        if (script === widgetScript) {
+          script.remove();
+          widgetScript = null;
+          translationFailed();
+        }
+      };
+      widgetScript = script;
+      document.head.appendChild(script);
+    }
+    checkTranslation(retry);
   }
 
-  function setLanguage(language) {
+  function applyPreference(language) {
     const nextLanguage = supportedLanguages.includes(language) ? language : 'en';
+    const status = nextLanguage === 'en' ? document.getElementById('af-translation-status') : ensureStatus();
+    const retry = Boolean(status?.textContent);
+    if (status) status.textContent = '';
+    clearTimeout(checkTimer);
+    lateTranslation.disconnect();
+    const changed = currentLanguage !== nextLanguage;
     currentLanguage = nextLanguage;
-    try {
-      localStorage.setItem(storageKey, nextLanguage);
-    } catch (_) {
-      // The selection still applies for this page when storage is unavailable.
-    }
     syncSelects(nextLanguage);
-    document.documentElement.lang = nextLanguage;
+    if (document.documentElement.dataset.translationTarget !== nextLanguage) {
+      document.documentElement.dataset.translationTarget = nextLanguage;
+      document.dispatchEvent(new CustomEvent('af:languagechange', { detail: { language: nextLanguage } }));
+    }
 
     if (nextLanguage === 'en') {
+      const combo = document.querySelector('.goog-te-combo');
+      const canRestore = combo?.querySelector('option[value="en"]');
+      if (canRestore && combo.value !== 'en') {
+        combo.value = 'en';
+        combo.dispatchEvent(new Event('change'));
+      }
+      displayedLanguage = sourceLanguage;
       setTranslateCookie('en');
-      if (document.documentElement.className.includes('translated') || getCookie(translateCookie)) {
+      document.documentElement.lang = sourceLanguage;
+      if (!canRestore && (widgetInitialized || document.documentElement.matches('.translated-ltr, .translated-rtl'))) {
         window.location.reload();
       }
       return;
     }
 
+    if (changed) {
+      const samples = Array.from(document.querySelectorAll('main h1, main p')).filter(element =>
+        !element.closest('[translate="no"], .notranslate, [aria-live]') && element.textContent.trim().length > 8
+      ).slice(0, 6);
+      originalText = new Map(samples.map(element => [element, element.textContent]));
+    }
     setTranslateCookie(nextLanguage);
-    loadGoogleTranslate();
-    applyGoogleLanguage(nextLanguage);
+    requestTranslation(retry);
+  }
+
+  function ensureStatus() {
+    const existing = document.getElementById('af-translation-status');
+    if (existing) return existing;
+    const feedback = document.createElement('div');
+    feedback.className = 'language-feedback notranslate';
+    feedback.setAttribute('translate', 'no');
+    feedback.innerHTML = '<p id="af-translation-status" role="status" dir="auto"></p><button type="button" lang="en" aria-label="Dismiss translation message">×</button>';
+    feedback.querySelector('button').addEventListener('click', () => {
+      feedback.querySelector('p').textContent = '';
+      const visibleTrigger = Array.from(document.querySelectorAll('[data-language-button], #hamburger'))
+        .find(button => button.getClientRects().length);
+      visibleTrigger?.focus({ preventScroll: true });
+    });
+    document.body.appendChild(feedback);
+    return feedback.querySelector('p');
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const language = getSavedLanguage();
-    currentLanguage = language;
-    document.documentElement.lang = language;
+    if (!document.querySelector(selectSelector)) return;
     document.querySelectorAll(selectSelector).forEach(enhanceSelect);
-    syncSelects(language);
 
     document.querySelectorAll(selectSelector).forEach((select) => {
-      select.addEventListener('change', (event) => setLanguage(event.target.value));
+      select.addEventListener('change', () => {
+        try { localStorage.setItem(storageKey, select.value); } catch (_) { /* Storage is optional. */ }
+        applyPreference(select.value);
+      });
     });
 
     document.addEventListener('click', () => closeLanguageMenus(false));
@@ -265,9 +361,6 @@
       if (event.key === 'Escape') closeLanguageMenus(true);
     });
 
-    if (language !== 'en') {
-      setTranslateCookie(language);
-      loadGoogleTranslate();
-    }
+    applyPreference(getSavedLanguage());
   });
 })();

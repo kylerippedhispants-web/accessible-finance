@@ -134,11 +134,11 @@
       <figcaption>Example month</figcaption>
       <div class="example-share" aria-hidden="true"><span></span></div>
       <dl>
-        <div><dt>Take-home income</dt><dd>$5,000</dd></div>
-        <div><dt>Spending, debt and saving</dt><dd>$4,800</dd></div>
-        <div><dt>Amount left</dt><dd>$200</dd></div>
+        <div><dt>Take-home income</dt><dd class="notranslate" translate="no" data-example-money="5000">$5,000</dd></div>
+        <div><dt>Spending, debt and saving</dt><dd class="notranslate" translate="no" data-example-money="4800">$4,800</dd></div>
+        <div><dt>Amount left</dt><dd class="notranslate" translate="no" data-example-money="200">$200</dd></div>
       </dl>
-      <p class="cash-example-caption">In this example, 96¢ of every dollar is assigned. The remaining 4¢ stays available.</p>
+      <p class="cash-example-caption">In this example, 96% of take-home income is assigned. The remaining 4% stays available.</p>
     </figure>
   </header>
 
@@ -149,7 +149,7 @@
           <span class="eyebrow">Build your money map</span>
           <h2 class="section-title" id="planner-title">Income in. Expenses out. <em>Clarity in between.</em></h2>
         </div>
-        <p>Use take-home income so the result reflects cash that actually reaches you. Change any label or amount to match your life.</p>
+        <p>Enter your take-home income and expenses in <bdi class="notranslate" translate="no" id="cashFlowCurrency">CAD</bdi>. Change any label or amount to match your life.</p>
       </div>
 
       <div class="cash-workspace">
@@ -166,7 +166,7 @@
           <section class="entry-group" aria-labelledby="income-heading">
             <div class="entry-heading">
               <div><span class="entry-dot income-dot"></span><h3 id="income-heading">Money in</h3></div>
-              <strong id="incomeTotal">$0</strong>
+              <strong id="incomeTotal" class="notranslate" translate="no">$0</strong>
             </div>
             <div class="entry-columns" aria-hidden="true"><span>Category</span><span>Amount</span><span></span></div>
             <div class="flow-rows" id="incomeRows"></div>
@@ -176,7 +176,7 @@
           <section class="entry-group" aria-labelledby="expense-heading">
             <div class="entry-heading">
               <div><span class="entry-dot expense-dot"></span><h3 id="expense-heading">Money out</h3></div>
-              <strong id="expenseTotal">$0</strong>
+              <strong id="expenseTotal" class="notranslate" translate="no">$0</strong>
             </div>
             <div class="entry-columns" aria-hidden="true"><span>Category</span><span>Amount</span><span></span></div>
             <div class="flow-rows" id="expenseRows"></div>
@@ -198,9 +198,9 @@
           </div>
 
           <div class="summary-grid" aria-live="polite">
-            <div><span>Total income</span><strong id="summaryIncome">$0</strong></div>
-            <div><span>Total money out</span><strong id="summaryExpenses">$0</strong></div>
-            <div><span id="balanceLabel">Surplus</span><strong id="summaryBalance">$0</strong></div>
+            <div><span>Total income</span><strong id="summaryIncome" class="notranslate" translate="no">$0</strong></div>
+            <div><span>Total money out</span><strong id="summaryExpenses" class="notranslate" translate="no">$0</strong></div>
+            <div><span id="balanceLabel">Surplus</span><strong id="summaryBalance" class="notranslate" translate="no">$0</strong></div>
           </div>
 
           <details class="cash-data" id="cashFlowValues" open>
@@ -261,9 +261,9 @@
         <p>A cash-flow map is not a judgment. It is a snapshot that helps you decide what deserves attention first.</p>
       </div>
       <div class="reading-grid">
-        <article><span>01</span><h3>Band width shows priority</h3><p>Start with the widest band before trimming many tiny categories. If housing is $1,650 a month, a 5% change frees about $83 without requiring ten smaller cuts.</p></article>
-        <article><span>02</span><h3>Saving is a planned outflow</h3><p>Give saving and investing their own category instead of hoping money remains. A planned $300 monthly transfer becomes $3,600 directed toward your future each year.</p></article>
-        <article><span>03</span><h3>A shortfall needs a funding source</h3><p>A $200 monthly gap becomes $2,400 over a year. The map makes that pressure visible so you can choose between lower costs, more income, reserves, or borrowing.</p></article>
+        <article><span>01</span><h3>Band width shows priority</h3><p>Start with the widest band. Multiply the monthly housing cost by 5% to see how much a 5% cut would save each month.</p><p class="notranslate" translate="no"><bdi data-example-money="1650">$1,650</bdi> × 5% ≈ <bdi data-example-money="83">$83</bdi></p></article>
+        <article><span>02</span><h3>Saving is a planned outflow</h3><p>Give saving its own category. Multiply a planned monthly transfer by 12 to see how much you would set aside in a year.</p><p class="notranslate" translate="no"><bdi data-example-money="300">$300</bdi> × 12 = <bdi data-example-money="3600">$3,600</bdi></p></article>
+        <article><span>03</span><h3>A shortfall needs a funding source</h3><p>Multiply a recurring monthly gap by 12 to see the annual shortfall. You could cover it with lower costs, extra income, reserves, or borrowing.</p><p class="notranslate" translate="no"><bdi data-example-money="200">$200</bdi> × 12 = <bdi data-example-money="2400">$2,400</bdi></p></article>
       </div>
     </div>
   </section>

@@ -20,6 +20,7 @@
   const unitSelector = example.querySelector('#af-flow-view');
   const monthlyView = unitSelector.querySelector('[value="month"]');
   const hundredView = unitSelector.querySelector('[value="hundred"]');
+  const hundredLabel = unitSelector.querySelector('[data-hundred-label]');
   const chartLabels = example.querySelector('.af-flow-destinations');
   const chartSvg = example.querySelector('.af-flow-figure svg');
   const decrease = example.querySelector('#af-flow-down');
@@ -49,13 +50,15 @@
   let selected;
   let lastEditedKey = 'savings';
   let currency;
+  let useCurrencyCode = false;
   let percent;
   // Keep budget arithmetic in integer cents, including the shortfall calculation.
   let budget;
 
   function money(dollars) {
     currency ??= new Intl.NumberFormat('en-CA', {
-      style: 'currency', currency: 'CAD', trailingZeroDisplay: 'stripIfInteger',
+      style: 'currency', currency: 'CAD', currencyDisplay: useCurrencyCode ? 'code' : 'symbol',
+      trailingZeroDisplay: 'stripIfInteger',
     });
     return currency.format(dollars);
   }
@@ -75,6 +78,7 @@
     const amount = amounts[key];
     detail.dataset.category = key;
     detail.style.setProperty('--flow-colour', selected.colour);
+    detailTitle.translate = selected.label.translate;
     detailTitle.textContent = selected.label.textContent;
     const editableField = editableFieldFor(selected);
     editDestination.textContent = selected.row ? 'Edit monthly amount' : editableField === range ? 'Adjust savings' : 'Edit income';
@@ -83,7 +87,7 @@
     detailAmount.textContent = budget.income > 0
       ? `${money(amount / 100)} per month · ${percent.format(amount / budget.income)} of income`
       : `${money(amount / 100)} per month`;
-    const note = !selected.nameField || selected.label.textContent === selected.nameField.defaultValue ? notes[key] : '';
+    const note = !selected.nameField || selected.name === selected.nameField.defaultValue ? notes[key] : '';
     detailNote.textContent = note || '';
     detailNote.hidden = !note;
   }
@@ -110,7 +114,7 @@
     if (hundredView.disabled) monthlyView.checked = true;
     const perHundred = hundredView.checked;
     const displayAmount = cents => money(perHundred ? cents / budget.income * 100 : cents / 100);
-    basis.textContent = perHundred ? 'For every $100 earned after tax' : 'Income after tax';
+    basis.textContent = perHundred ? `For every ${money(100)} earned after tax` : 'Income after tax';
     total.textContent = displayAmount(budget.income);
     setting.textContent = `${money(amounts.savings / 100)} per month`;
     streams.forEach(stream => {
@@ -121,12 +125,12 @@
     if (amounts.shortfall) {
       notices.push(`Monthly shortfall: ${money(amounts.shortfall / 100)}. Expenses and planned savings exceed income. Ribbon widths show how the total planned outflow is divided.`);
     }
-    if (budget.income === 0) notices.push('Enter income above $0 to see amounts per $100.');
+    if (budget.income === 0) notices.push(`Enter income above ${money(0)} to see amounts per ${money(100)}.`);
     warning.hidden = notices.length === 0;
     const notice = notices.join(' ');
     if (warning.textContent !== notice) warning.textContent = notice;
     if (announce) {
-      const period = perHundred ? 'per $100 of income' : 'per month';
+      const period = perHundred ? `per ${money(100)} of income` : 'per month';
       announcement.textContent = amounts.shortfall
         ? `${displayAmount(amounts.shortfall)} shortfall ${period}.`
         : `${displayAmount(amounts.left)} left over ${period}.`;
@@ -206,7 +210,11 @@
       if (error) valid = false;
       stream.remove.setAttribute('aria-label', title ? `Remove ${title}` : 'Remove unnamed expense');
       stream.row.setAttribute('aria-label', title || 'Expense category');
-      stream.label.textContent = title;
+      if (stream.name !== title) {
+        stream.name = title;
+        stream.label.translate = title === stream.nameField.defaultValue;
+        stream.label.textContent = title;
+      }
       const cents = readCents(stream.amountField, next.expenseTotal);
       next.expenses[stream.key] = cents;
       next.expenseTotal += cents;
@@ -393,7 +401,7 @@
     monthlyView.checked = true;
     budget = null;
     updateBudget(Number(range.defaultValue));
-    announcement.textContent = 'Sample budget restored. $200 left over per month.';
+    announcement.textContent = `Sample budget restored. ${money(200)} left over per month.`;
   });
   editor.hidden = false;
   unitSelector.hidden = false;
@@ -405,4 +413,16 @@
   const restoredInput = [...editor.querySelectorAll('input'), range].some(field => field.value !== field.defaultValue);
   if (restoredInput || !monthlyView.checked) updateBudget();
   else budget = readBudget();
+
+  function setAmountLanguage(language) {
+    // Bare dollar signs can be interpreted as USD by the translation service.
+    const explicitCAD = Boolean(language && language !== 'en');
+    if (useCurrencyCode === explicitCAD) return;
+    useCurrencyCode = explicitCAD;
+    currency = undefined;
+    hundredLabel.textContent = `Per ${money(100)} of income`;
+    if (budget && !results.hidden) render();
+  }
+  document.addEventListener('af:languagechange', event => setAmountLanguage(event.detail.language));
+  setAmountLanguage(document.documentElement.dataset.translationTarget);
 })();

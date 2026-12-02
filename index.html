@@ -1085,7 +1085,7 @@ footer.site-footer {
     <fieldset class="af-flow-view" id="af-flow-view" hidden>
       <legend>Show amounts</legend>
       <label><input name="af-flow-unit" type="radio" value="month" checked>Per month</label>
-      <label><input name="af-flow-unit" type="radio" value="hundred">Per $100 of income</label>
+      <label><input name="af-flow-unit" type="radio" value="hundred"><span data-hundred-label>Per $100 of income</span></label>
     </fieldset>
     <div class="af-flow-control" id="af-flow-control" hidden>
       <label for="af-flow-range">Change the amount set aside</label>
@@ -1096,7 +1096,7 @@ footer.site-footer {
         <button type="button" id="af-flow-up" aria-label="Increase savings by $50">+</button>
       </div>
       <div class="af-flow-control-foot">
-        <p id="af-flow-assumption">The savings slider uses monthly dollars in both views.</p>
+        <p id="af-flow-assumption">The savings slider uses monthly amounts in CAD in both views.</p>
         <button type="button" id="af-flow-reset" disabled>Reset savings</button>
       </div>
       <output id="af-flow-live" class="sr-only" for="af-flow-range"></output>

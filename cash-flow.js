@@ -108,6 +108,7 @@
   }
 
   let state = loadState();
+  let moneyLanguage = document.documentElement.dataset.translationTarget || 'en';
   let redrawTimer = null;
   let lastChartWidth = 0;
   const mapDetails = document.getElementById('cashFlowMap');
@@ -204,7 +205,7 @@
   }
 
   function locale() {
-    return state.currency === 'USD' ? 'en-US' : 'en-CA';
+    return moneyLanguage === 'en' ? (state.currency === 'USD' ? 'en-US' : 'en-CA') : moneyLanguage;
   }
 
   function formatMoney(value, options) {
@@ -213,6 +214,7 @@
     return new Intl.NumberFormat(locale(), {
       style: 'currency',
       currency: state.currency,
+      currencyDisplay: moneyLanguage === 'en' ? 'symbol' : 'code',
       maximumFractionDigits: showCents ? 2 : 0,
       minimumFractionDigits: 0,
       ...(options || {}),
@@ -223,13 +225,18 @@
     return new Intl.NumberFormat(locale(), {
       style: 'currency',
       currency: state.currency,
+      currencyDisplay: moneyLanguage === 'en' ? 'symbol' : 'code',
       notation: 'compact',
       maximumFractionDigits: 1,
     }).format(value);
   }
 
-  function amountSymbol() {
-    return '$';
+  function moneyPart(value) {
+    const amount = document.createElement('bdi');
+    amount.className = 'notranslate';
+    amount.setAttribute('translate', 'no');
+    amount.textContent = formatMoney(value);
+    return amount;
   }
 
   function rowMarkup(row, type, index) {
@@ -241,7 +248,7 @@
         <label class="sr-only" for="${type}-name-${index}">${groupName} category ${index + 1} name</label>
         <input class="flow-name${longNameClass}" id="${type}-name-${index}" type="text" maxlength="48" value="${escapeHtml(row.name)}" data-type="${type}" data-field="name" data-id="${escapeHtml(row.id)}" aria-label="${groupName} category ${index + 1} name">
         <div class="amount-wrap">
-          <span class="amount-symbol" aria-hidden="true">${amountSymbol()}</span>
+          <span class="amount-symbol notranslate" translate="no" aria-hidden="true">$</span>
           <label class="sr-only" for="${type}-amount-${index}">${escapeHtml(rowName)} amount</label>
           <input class="flow-amount" id="${type}-amount-${index}" type="number" inputmode="decimal" min="0" step="10" value="${row.amount || ''}" data-type="${type}" data-field="amount" data-id="${escapeHtml(row.id)}" aria-label="${escapeHtml(rowName)} amount">
         </div>
@@ -352,7 +359,7 @@
         <div class="breakdown-row">
           <span class="breakdown-name" title="${escapeHtml(row.name)}">${escapeHtml(row.name)}</span>
           <span class="breakdown-track"><span class="breakdown-fill" style="width:${Math.min(100, share).toFixed(2)}%;background:${expenseColors[index % expenseColors.length]}"></span></span>
-          <span class="breakdown-value">${share.toFixed(0)}% &middot; ${escapeHtml(formatMoney(row.amount))}</span>
+          <span class="breakdown-value notranslate" translate="no">${share.toFixed(0)}% &middot; ${escapeHtml(formatMoney(row.amount))}</span>
         </div>`;
     }).join('');
   }
@@ -486,7 +493,8 @@
       .text((item) => shorten(item.name, phone ? 15 : compact ? 19 : 22));
 
     labels.append('tspan')
-      .attr('class', (item) => `sankey-label-value${item.kind === 'available' ? ' is-available' : ''}`)
+      .attr('class', (item) => `sankey-label-value notranslate${item.kind === 'available' ? ' is-available' : ''}`)
+      .attr('translate', 'no')
       .attr('x', (item) => {
         if (item.kind === 'available') return (item.x0 + item.x1) / 2;
         return item.depth === 0 ? item.x0 - 8 : item.x1 + 8;
@@ -503,22 +511,26 @@
       .reduce((sum, row) => sum + row.amount, 0);
     const savingsRate = incomeTotal > 0 ? (savingsAmount / incomeTotal) * 100 : 0;
     elements.savingsRate.textContent = `${savingsRate.toFixed(savingsRate >= 10 ? 0 : 1)}%`;
-    elements.savingsNote.textContent = savingsAmount > 0
-      ? `${formatMoney(savingsAmount)} is assigned to Saving / investing. Debt payments are excluded.`
-      : 'Choose Saving / investing in a category’s Type menu to include it here.';
+    if (savingsAmount > 0) {
+      elements.savingsNote.replaceChildren(moneyPart(savingsAmount), ' is assigned to Saving / investing. Debt payments are excluded.');
+    } else {
+      elements.savingsNote.textContent = 'Choose Saving / investing in a category’s Type menu to include it here.';
+    }
 
     const largest = [...activeExpenses].sort((a, b) => b.amount - a.amount)[0];
     elements.largestExpense.textContent = largest?.name || 'None';
-    elements.largestExpenseNote.textContent = largest
-      ? `${formatMoney(largest.amount)} or ${expenseTotal > 0 ? Math.round((largest.amount / expenseTotal) * 100) : 0}% of money out.`
-      : 'Add outflows to compare categories.';
+    if (largest) {
+      elements.largestExpenseNote.replaceChildren(moneyPart(largest.amount), ` (${Math.round(largest.amount / expenseTotal * 100)}% of total expenses)`);
+    } else {
+      elements.largestExpenseNote.textContent = 'Add outflows to compare categories.';
+    }
 
     if (balance > 0.005) {
       elements.cashPosition.textContent = 'Surplus';
-      elements.cashPositionNote.textContent = `${formatMoney(balance)} is not yet assigned to an expense or savings goal.`;
+      elements.cashPositionNote.replaceChildren(moneyPart(balance), ' is not yet assigned to an expense or savings goal.');
     } else if (balance < -0.005) {
       elements.cashPosition.textContent = 'Funding shortfall';
-      elements.cashPositionNote.textContent = `${formatMoney(Math.abs(balance))} would need reserves, borrowing, more income, or lower expenses.`;
+      elements.cashPositionNote.replaceChildren(moneyPart(Math.abs(balance)), ' would need reserves, borrowing, more income, or lower expenses.');
     } else {
       elements.cashPosition.textContent = 'Balanced';
       elements.cashPositionNote.textContent = 'Entered income and expenses are equal.';
@@ -541,7 +553,7 @@
       ...activeExpenses.map((row) => ({ ...row, label: kindLabels[row.kind] || 'Spending' })),
       { name: balance >= 0 ? 'Unassigned surplus' : 'Funding shortfall', label: 'Balance', amount: Math.abs(balance) },
     ];
-    elements.dataRows.innerHTML = tableRows.map((row) => `<tr><th scope="row">${escapeHtml(row.name)}<span>${escapeHtml(row.label)}</span></th><td>${escapeHtml(formatMoney(row.amount))}</td></tr>`).join('');
+    elements.dataRows.innerHTML = tableRows.map((row) => `<tr><th scope="row">${escapeHtml(row.name)}<span>${escapeHtml(row.label)}</span></th><td class="notranslate" translate="no">${escapeHtml(formatMoney(row.amount))}</td></tr>`).join('');
 
     elements.incomeTotal.textContent = formatMoney(incomeTotal);
     elements.expenseTotal.textContent = formatMoney(expenseTotal);
@@ -639,6 +651,18 @@
     }, { rootMargin: '120px' });
     observer.observe(mapDetails);
   }
+  function refreshMoney() {
+    document.querySelectorAll('[data-example-money]').forEach(element => {
+      element.textContent = formatMoney(Number(element.dataset.exampleMoney));
+    });
+    updateOutputs();
+  }
+  document.addEventListener('af:languagechange', event => {
+    if (moneyLanguage === event.detail.language) return;
+    moneyLanguage = event.detail.language;
+    refreshMoney();
+  });
+  document.getElementById('cashFlowCurrency').textContent = state.currency;
   renderAllRows();
-  updateOutputs();
+  refreshMoney();
 })();

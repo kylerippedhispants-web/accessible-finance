@@ -99,19 +99,19 @@
       ] }
     },
     'tfsa-explained': {
-      title: 'Track room separately from the account balance',
-      introduction: 'Sam has $5,000 of verified unused TFSA room. A contribution and a later withdrawal affect that room on different schedules.',
+      title: 'How much more can Sam put in a TFSA?',
+      introduction: 'Sam’s records show that another $5,000 can go into the TFSA this year. A contribution and a withdrawal affect that limit at different times.',
       steps: [
-        { label: 'Record the contribution', body: 'Sam contributes $3,000. Remaining room is $5,000 − $3,000 = $2,000, regardless of what the investments later earn or lose.' },
-        { label: 'Record the withdrawal', body: 'Sam withdraws $1,000 later in the same year. The available room stays at $2,000: this withdrawal does not immediately create new room.' },
-        { label: 'Carry the records forward', body: 'With no other transactions, the next January starts with $2,000 unused room plus the $1,000 withdrawal, before adding any new annual room Sam is eligible for.' }
+        { label: 'Record the contribution', body: 'Sam contributes $3,000. Sam can still contribute $5,000 − $3,000 = $2,000 this year, regardless of what the investments later earn or lose.' },
+        { label: 'Record the withdrawal', body: 'Sam withdraws $1,000 later that year. The most Sam can still contribute this year is $2,000.' },
+        { label: 'Calculate next year’s contribution room', body: 'With no other transactions, Sam carries $2,000 forward. Next January, add the $1,000 withdrawal and any new annual contribution room Sam is eligible for.' }
       ],
       result: 'Sam can still contribute $2,000 this year, not $3,000. The withdrawn $1,000 is added back the following calendar year.',
       assumptions: 'Hypothetical Canadian resident eligible to contribute throughout, with no excess contributions, transfers, or special distributions. Use records from every TFSA; CRA figures may lag recent activity.',
-      visual: { type: 'flow', title: 'A withdrawal does not refill room immediately', description: 'Available room begins at $5,000, falls to $2,000 after a $3,000 contribution, and remains $2,000 after a $1,000 same-year withdrawal.', items: [
-        { label: 'Before contributing', value: '$5,000 room', detail: 'Verified unused room' },
-        { label: 'After contributing', value: '$2,000 room', detail: '$3,000 contribution used room' },
-        { label: 'After withdrawing', value: '$2,000 room', detail: '$1,000 is added back next calendar year' }
+      visual: { type: 'flow', title: 'How much more Sam can contribute this year (CAD)', description: 'Sam can contribute $5,000 initially and $2,000 after contributing $3,000. Withdrawing $1,000 in the same year leaves $2,000 available to contribute.', items: [
+        { label: 'Before contributing', value: '$5,000', detail: 'Before any contribution' },
+        { label: 'After contributing', value: '$2,000', detail: '$3,000 contributed' },
+        { label: 'After withdrawing', value: '$2,000', detail: '$1,000 is added back next calendar year' }
       ] },
       sources: [{ label: 'CRA: How TFSA withdrawals affect contribution room', url: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/withdraw.html' }]
     },

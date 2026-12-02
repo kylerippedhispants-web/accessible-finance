@@ -206,7 +206,7 @@ iframe:focus-visible,
   top: calc(100% + 8px);
   right: 0;
   z-index: 120;
-  min-width: 170px;
+  min-width: 13rem;
   padding: 8px;
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -222,6 +222,7 @@ iframe:focus-visible,
 
 .language-option {
   width: 100%;
+  min-height: 44px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -231,9 +232,9 @@ iframe:focus-visible,
   align-items: center;
   gap: 10px;
   font-family: var(--sans);
-  font-size: 12px;
+  font-size: .9375rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: normal;
   padding: 10px;
   text-align: left;
 }
@@ -278,6 +279,37 @@ iframe:focus-visible,
 
 .mobile-language {
   display: none;
+}
+
+.language-feedback {
+  position: fixed;
+  z-index: 125;
+  inset: auto max(.75rem, env(safe-area-inset-right)) max(.75rem, env(safe-area-inset-bottom)) auto;
+  max-inline-size: min(28rem, calc(100vw - 1.5rem));
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: #142f24;
+  background: #fffdf8;
+  font: 500 1rem/1.5 var(--sans, system-ui);
+}
+.language-feedback:has(p:not(:empty)) {
+  border: 1px solid #61766a;
+  border-radius: .5rem;
+  padding: .4rem .4rem .4rem 1rem;
+  box-shadow: 0 4px 20px #142f2420;
+}
+.language-feedback p { margin: 0; }
+.language-feedback p:empty + button { display: none; }
+.language-feedback button {
+  min-width: 44px;
+  min-height: 44px;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 1.375rem;
+  cursor: pointer;
 }
 
 #google_translate_element {
@@ -373,7 +405,7 @@ body.menu-open nav.site-nav {
     margin: 4px 0;
   }
 
-  .mobile-language span {
+  .mobile-language > span {
     color: var(--gold);
     font-family: var(--sans);
     font-size: 11px;
@@ -407,12 +439,14 @@ body.menu-open nav.site-nav {
 
   .mobile-language .language-current-name {
     display: inline;
+    text-transform: none;
   }
 
   .mobile-language .language-menu {
-    left: 0;
-    right: auto;
+    position: static;
+    margin-block-start: .5rem;
     width: 100%;
+    min-width: 0;
   }
 }
 

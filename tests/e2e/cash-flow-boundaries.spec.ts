@@ -8,6 +8,26 @@ test.beforeEach(async ({ context, baseURL, page }) => {
   await page.goto('/#flow-example');
 });
 
+test('the cash-flow chart identifies Canadian dollars for translation and keeps edited amounts', async ({ page }) => {
+  const total = page.locator('#af-flow-income');
+  const name = page.locator('#af-budget-other-name');
+  const amount = page.locator('#af-budget-other');
+  const other = page.locator('.af-flow-destination[data-category="other"]');
+  await expect(total).toHaveText('$5,000');
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('af:languagechange', { detail: { language: 'zh-CN' } })));
+  await expect(total).toHaveText('CAD 5,000');
+  await name.fill('交通');
+  await amount.fill('168.50');
+  await other.click();
+  await expect(page.locator('#af-flow-detail-amount')).toContainText('CAD 168.50 per month');
+  await page.getByRole('radio', { name: 'Per CAD 100 of income' }).check();
+  await expect(other).toContainText('CAD 3.37');
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('af:languagechange', { detail: { language: 'en' } })));
+  await expect(other).toContainText('$3.37');
+  await expect(name).toHaveValue('交通');
+  await expect(amount).toHaveValue('168.50');
+});
+
 test('savings buttons announce the amount available to add or remove at a boundary', async ({ page }) => {
   const range = page.getByRole('slider', { name: 'Change the amount set aside' });
   await page.getByLabel('Income after tax', { exact: true }).fill('4812.34');
