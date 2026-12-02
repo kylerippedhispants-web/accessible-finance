@@ -1038,7 +1038,7 @@ footer.site-footer {
           </div>
           <span class="af-budget-error" id="af-budget-income-error" hidden></span>
         </div>
-        <div class="af-expense-rows" id="af-expense-rows">
+        <div class="af-expense-rows" id="af-expense-rows" data-calculator-copy>
           <div class="af-expense-row" data-expense-row="essentials">
             <div class="af-budget-field af-expense-name">
               <label for="af-budget-essentials-name">Category name</label>
@@ -1078,18 +1078,18 @@ footer.site-footer {
         </div>
       </div>
       <div class="af-budget-foot">
-        <p id="af-budget-summary"><span id="af-budget-summary-label">Left after savings</span> <strong id="af-budget-balance">$200</strong></p>
+        <p id="af-budget-summary"><span id="af-budget-summary-label" data-calculator-copy>Left after savings</span> <strong id="af-budget-balance">$200</strong></p>
         <button type="button" id="af-budget-reset">Restore sample budget</button>
       </div>
     </fieldset>
     <fieldset class="af-flow-view" id="af-flow-view" hidden>
       <legend>Show amounts</legend>
       <label><input name="af-flow-unit" type="radio" value="month" checked>Per month</label>
-      <label><input name="af-flow-unit" type="radio" value="hundred"><span data-hundred-label>Per $100 of income</span></label>
+      <label><input name="af-flow-unit" type="radio" value="hundred"><span data-hundred-label data-calculator-copy>Per $100 of income</span></label>
     </fieldset>
     <div class="af-flow-control" id="af-flow-control" hidden>
       <label for="af-flow-range">Change the amount set aside</label>
-      <span class="af-flow-setting" id="af-flow-setting">$900 per month</span>
+      <span class="af-flow-setting" id="af-flow-setting" data-calculator-copy>$900 per month</span>
       <div class="af-flow-adjust">
         <button type="button" id="af-flow-down" aria-label="Decrease savings by $50">−</button>
         <input id="af-flow-range" type="range" min="0" max="1100" step="50" value="900" aria-valuetext="$900 set aside per month" aria-describedby="af-flow-assumption">
@@ -1099,12 +1099,12 @@ footer.site-footer {
         <p id="af-flow-assumption">The savings slider uses monthly amounts in CAD in both views.</p>
         <button type="button" id="af-flow-reset" disabled>Reset savings</button>
       </div>
-      <output id="af-flow-live" class="sr-only" for="af-flow-range"></output>
+      <output id="af-flow-live" data-calculator-copy class="sr-only" for="af-flow-range"></output>
     </div>
-    <p class="af-flow-warning" id="af-flow-warning" role="status" hidden></p>
+    <p class="af-flow-warning" id="af-flow-warning" data-calculator-copy role="status" hidden></p>
     <div id="af-flow-results">
       <div class="af-flow-readout">
-        <dl class="af-flow-total"><dt id="af-flow-basis">Income after tax</dt><dd id="af-flow-income">$5,000</dd></dl>
+        <dl class="af-flow-total"><dt id="af-flow-basis" data-calculator-copy>Income after tax</dt><dd id="af-flow-income" data-calculator-copy>$5,000</dd></dl>
         <p class="af-flow-instruction" id="af-flow-instruction" hidden>Select a ribbon or label for details.</p>
       </div>
       <div class="af-flow-chart" id="flow-streams">
@@ -1126,9 +1126,9 @@ footer.site-footer {
       </div>
       <div class="af-flow-detail" id="af-flow-detail" data-category="savings" hidden>
         <h3 id="af-flow-detail-title">Set aside</h3>
-        <p id="af-flow-detail-amount">$900 per month · 18% of income</p>
-        <p id="af-flow-detail-note">Money reserved for savings and investing. Each extra $50 set aside leaves $50 less unassigned.</p>
-        <button type="button" class="af-flow-jump" id="af-edit-destination" aria-controls="af-flow-range">Adjust savings</button>
+        <p id="af-flow-detail-amount" data-calculator-copy>$900 per month · 18% of income</p>
+        <p id="af-flow-detail-note" data-calculator-copy>Money reserved for savings and investing. Each extra $50 set aside leaves $50 less unassigned.</p>
+        <button type="button" class="af-flow-jump" id="af-edit-destination" data-calculator-copy aria-controls="af-flow-range">Adjust savings</button>
       </div>
     </div>
     <a class="af-flow-link" href="cash-flow.html?edition=ca">Open the full cash-flow tool</a>

@@ -37,6 +37,13 @@
     savings: 'Money reserved for savings or investing after expenses.',
     left: 'Income still available after expenses and planned savings.',
   };
+  const chineseNotes = {
+    essentials: '住房、食品、交通和水电等日常必需开支。',
+    other: '其他每月开支，包括还债和非必需消费。',
+    savings: '支付各项开支后，计划用于储蓄或投资的金额。',
+    left: '扣除开支和计划储蓄后仍可使用的收入。',
+  };
+  const chineseNames = { essentials: '基本开支', other: '其他开支', savings: '计划储蓄', left: '结余' };
   const basis = example.querySelector('#af-flow-basis');
   const total = example.querySelector('#af-flow-income');
   const setting = example.querySelector('#af-flow-setting');
@@ -51,6 +58,7 @@
   let lastEditedKey = 'savings';
   let currency;
   let useCurrencyCode = false;
+  let chinese = false;
   let percent;
   // Keep budget arithmetic in integer cents, including the shortfall calculation.
   let budget;
@@ -81,13 +89,17 @@
     detailTitle.translate = selected.label.translate;
     detailTitle.textContent = selected.label.textContent;
     const editableField = editableFieldFor(selected);
-    editDestination.textContent = selected.row ? 'Edit monthly amount' : editableField === range ? 'Adjust savings' : 'Edit income';
+    editDestination.textContent = selected.row ? (chinese ? '修改每月金额' : 'Edit monthly amount')
+      : editableField === range ? (chinese ? '调整储蓄' : 'Adjust savings') : (chinese ? '修改收入' : 'Edit income');
     editDestination.setAttribute('aria-controls', editableField.id);
     percent ??= new Intl.NumberFormat('en-CA', { style: 'percent', maximumFractionDigits: 2 });
-    detailAmount.textContent = budget.income > 0
-      ? `${money(amount / 100)} per month · ${percent.format(amount / budget.income)} of income`
-      : `${money(amount / 100)} per month`;
-    const note = !selected.nameField || selected.name === selected.nameField.defaultValue ? notes[key] : '';
+    const monthly = money(amount / 100);
+    const share = budget.income > 0 ? percent.format(amount / budget.income) : '';
+    detailAmount.textContent = chinese
+      ? `每月 ${monthly}${share ? '，占收入的 ' + share : ''}`
+      : `${monthly} per month${share ? ' · ' + share + ' of income' : ''}`;
+    const sampleName = chinese ? chineseNames[key] : selected.nameField?.defaultValue;
+    const note = !selected.nameField || selected.name === sampleName ? (chinese ? chineseNotes : notes)[key] : '';
     detailNote.textContent = note || '';
     detailNote.hidden = !note;
   }
@@ -103,37 +115,48 @@
     selected = stream;
     markSelection();
     updateDetail(monthlyAmounts());
-    announcement.textContent = `${detailTitle.textContent}. ${detailAmount.textContent}. ${detailNote.textContent}`;
+    announcement.textContent = [detailTitle.textContent, detailAmount.textContent, detailNote.textContent]
+      .filter(Boolean).join(chinese ? '。' : '. ');
   }
 
   function render(announce = false) {
     const amounts = monthlyAmounts();
-    summaryLabel.textContent = amounts.shortfall ? 'Monthly shortfall' : 'Left after savings';
+    summaryLabel.textContent = amounts.shortfall ? (chinese ? '每月缺口' : 'Monthly shortfall')
+      : (chinese ? '储蓄后结余' : 'Left after savings');
     balance.textContent = money((amounts.shortfall || amounts.left) / 100);
     hundredView.disabled = budget.income === 0;
     if (hundredView.disabled) monthlyView.checked = true;
     const perHundred = hundredView.checked;
     const displayAmount = cents => money(perHundred ? cents / budget.income * 100 : cents / 100);
-    basis.textContent = perHundred ? `For every ${money(100)} earned after tax` : 'Income after tax';
+    basis.textContent = perHundred ? (chinese ? `每 ${money(100)} 税后收入` : `For every ${money(100)} earned after tax`)
+      : (chinese ? '税后收入' : 'Income after tax');
     total.textContent = displayAmount(budget.income);
-    setting.textContent = `${money(amounts.savings / 100)} per month`;
+    const saving = money(amounts.savings / 100);
+    setting.textContent = chinese ? `每月 ${saving}` : `${saving} per month`;
     streams.forEach(stream => {
       stream.value.textContent = displayAmount(amounts[stream.key]);
     });
-    range.setAttribute('aria-valuetext', `${money(amounts.savings / 100)} set aside per month`);
+    range.setAttribute('aria-valuetext', chinese ? `每月储蓄 ${saving}` : `${saving} set aside per month`);
     const notices = [];
     if (amounts.shortfall) {
-      notices.push(`Monthly shortfall: ${money(amounts.shortfall / 100)}. Expenses and planned savings exceed income. Ribbon widths show how the total planned outflow is divided.`);
+      const gap = money(amounts.shortfall / 100);
+      notices.push(chinese ? `每月缺口为 ${gap}。开支和计划储蓄之和超过了收入。色带宽度表示各项金额占计划总支出的比例。`
+        : `Monthly shortfall: ${gap}. Expenses and planned savings exceed income. Ribbon widths show how the total planned outflow is divided.`);
     }
-    if (budget.income === 0) notices.push(`Enter income above ${money(0)} to see amounts per ${money(100)}.`);
+    if (budget.income === 0) notices.push(chinese ? `输入大于零的收入，即可查看每 ${money(100)} 收入的分配情况。`
+      : `Enter income above ${money(0)} to see amounts per ${money(100)}.`);
     warning.hidden = notices.length === 0;
     const notice = notices.join(' ');
     if (warning.textContent !== notice) warning.textContent = notice;
     if (announce) {
-      const period = perHundred ? `per ${money(100)} of income` : 'per month';
-      announcement.textContent = amounts.shortfall
-        ? `${displayAmount(amounts.shortfall)} shortfall ${period}.`
-        : `${displayAmount(amounts.left)} left over ${period}.`;
+      const amount = displayAmount(amounts.shortfall || amounts.left);
+      if (chinese) {
+        const period = perHundred ? `每 ${money(100)} 收入` : '每月';
+        announcement.textContent = `${period}${amounts.shortfall ? '缺口' : '结余'}为 ${amount}。`;
+      } else {
+        const period = perHundred ? `per ${money(100)} of income` : 'per month';
+        announcement.textContent = `${amount} ${amounts.shortfall ? 'shortfall' : 'left over'} ${period}.`;
+      }
     }
 
     const allocation = budget.income + amounts.shortfall;
@@ -164,7 +187,7 @@
       [increase, 'Increase', Math.round(maximum * 100) - amounts.savings],
     ]) {
       const step = room > 0 ? Math.min(room, 5000) / 100 : 50;
-      const label = `${verb} savings by ${money(step)}`;
+      const label = chinese ? `${button === decrease ? '减少' : '增加'}储蓄 ${money(step)}` : `${verb} savings by ${money(step)}`;
       button.setAttribute('aria-label', label);
       button.title = label;
     }
@@ -174,6 +197,7 @@
 
   function showFieldError(field, error) {
     const message = document.getElementById(field.id + '-error');
+    message.translate = !chinese;
     message.textContent = error;
     message.hidden = !error;
     if (error) field.setAttribute('aria-invalid', 'true');
@@ -189,8 +213,8 @@
     function readCents(field, subtotal = 0) {
       const cents = Math.round(field.valueAsNumber * 100);
       let error = '';
-      if (!field.validity.valid) error = 'Enter zero or a positive amount with up to two decimal places.';
-      else if (!Number.isSafeInteger(cents) || subtotal + cents > Number.MAX_SAFE_INTEGER / 4) error = 'Enter a smaller amount that can be calculated to the cent.';
+      if (!field.validity.valid) error = chinese ? '请输入零或正数，最多保留两位小数。' : 'Enter zero or a positive amount with up to two decimal places.';
+      else if (!Number.isSafeInteger(cents) || subtotal + cents > Number.MAX_SAFE_INTEGER / 4) error = chinese ? '请输入较小的金额，以便精确到分。' : 'Enter a smaller amount that can be calculated to the cent.';
       showFieldError(field, error);
       if (error) valid = false;
       return error ? 0 : cents;
@@ -198,6 +222,10 @@
     const next = { income: readCents(incomeField), expenses: {}, expenseTotal: 0 };
     const expenses = streams.filter(stream => stream.row);
     const nameCounts = new Map([['set aside', 1], ['left over', 1]]);
+    if (chinese) {
+      nameCounts.set(chineseNames.savings, 1);
+      nameCounts.set(chineseNames.left, 1);
+    }
     for (const { nameField } of expenses) {
       const name = cleanName(nameField.value).toLowerCase();
       nameCounts.set(name, (nameCounts.get(name) || 0) + 1);
@@ -205,14 +233,16 @@
     for (const stream of expenses) {
       const title = cleanName(stream.nameField.value);
       const normalized = title.toLowerCase();
-      const error = !title ? 'Enter a category name.' : nameCounts.get(normalized) > 1 ? 'Choose a different category name.' : '';
+      const error = !title ? (chinese ? '请输入类别名称。' : 'Enter a category name.')
+        : nameCounts.get(normalized) > 1 ? (chinese ? '请换一个类别名称。' : 'Choose a different category name.') : '';
       showFieldError(stream.nameField, error);
       if (error) valid = false;
-      stream.remove.setAttribute('aria-label', title ? `Remove ${title}` : 'Remove unnamed expense');
-      stream.row.setAttribute('aria-label', title || 'Expense category');
+      stream.remove.setAttribute('aria-label', title ? (chinese ? `删除${title}` : `Remove ${title}`)
+        : (chinese ? '删除未命名支出' : 'Remove unnamed expense'));
+      stream.row.setAttribute('aria-label', title || (chinese ? '支出类别' : 'Expense category'));
       if (stream.name !== title) {
         stream.name = title;
-        stream.label.translate = title === stream.nameField.defaultValue;
+        stream.label.translate = !chinese && Boolean(notes[stream.key]) && title === stream.nameField.defaultValue;
         stream.label.textContent = title;
       }
       const cents = readCents(stream.amountField, next.expenseTotal);
@@ -232,7 +262,7 @@
     unitSelector.disabled = !valid;
     if (!valid) {
       warning.hidden = false;
-      warning.textContent = 'Check the highlighted budget fields to update the chart.';
+      warning.textContent = chinese ? '请修改标出的预算项目，以更新图表。' : 'Check the highlighted budget fields to update the chart.';
       announcement.textContent = '';
       return;
     }
@@ -291,6 +321,17 @@
     stream.button.remove();
   }
 
+  function localizeExpenseRow(stream, wasChinese) {
+    const original = stream.nameField.defaultValue;
+    const sample = chineseNames[stream.key];
+    if (sample && stream.nameField.value === (wasChinese ? sample : original)) {
+      stream.nameField.value = chinese ? sample : original;
+    }
+    stream.row.querySelector('.af-expense-name label').textContent = chinese ? '类别名称' : 'Category name';
+    stream.row.querySelector('.af-expense-amount label').textContent = chinese ? '每月金额' : 'Monthly amount';
+    stream.name = undefined;
+  }
+
   function insertExpense(row, key, name, colour) {
     // Only generated keys identify nodes. Reader-entered names stay plain text.
     const oldPrefix = 'af-budget-' + row.dataset.expenseRow;
@@ -315,7 +356,9 @@
     const savings = streams[savingsIndex];
     chartLabels.insertBefore(button, savings.button);
     chartSvg.insertBefore(ribbon, savings.ribbon);
-    streams.splice(savingsIndex, 0, bindStream(button, ribbon, row));
+    const stream = bindStream(button, ribbon, row);
+    if (chinese) localizeExpenseRow(stream, false);
+    streams.splice(savingsIndex, 0, stream);
     return nameField;
   }
 
@@ -330,10 +373,11 @@
     row.querySelector('[data-expense-amount]').value = '0';
     const names = streams.filter(stream => stream.row).map(stream => cleanName(stream.nameField.value).toLowerCase());
     let number = expenseRows.children.length + 1;
-    while (names.includes('expense ' + number)) number++;
+    const prefix = chinese ? '支出 ' : 'Expense ';
+    while (names.includes(prefix.toLowerCase() + number)) number++;
     const colour = expenseColours[(2 + nextId) % expenseColours.length];
     lastEditedKey = 'custom-' + (++nextId);
-    const field = insertExpense(row, lastEditedKey, 'Expense ' + number, colour);
+    const field = insertExpense(row, lastEditedKey, prefix + number, colour);
     markSelection();
     updateBudget();
     field.focus();
@@ -401,7 +445,7 @@
     monthlyView.checked = true;
     budget = null;
     updateBudget(Number(range.defaultValue));
-    announcement.textContent = `Sample budget restored. ${money(200)} left over per month.`;
+    announcement.textContent = chinese ? `已恢复示例预算，每月结余 ${money(200)}。` : `Sample budget restored. ${money(200)} left over per month.`;
   });
   editor.hidden = false;
   unitSelector.hidden = false;
@@ -417,11 +461,21 @@
   function setAmountLanguage(language) {
     // Bare dollar signs can be interpreted as USD by the translation service.
     const explicitCAD = Boolean(language && language !== 'en');
-    if (useCurrencyCode === explicitCAD) return;
+    if (useCurrencyCode === explicitCAD && chinese === (language === 'zh-CN')) return;
+    const wasChinese = chinese;
+    chinese = language === 'zh-CN';
     useCurrencyCode = explicitCAD;
     currency = undefined;
-    hundredLabel.textContent = `Per ${money(100)} of income`;
-    if (budget && !results.hidden) render();
+    hundredLabel.textContent = chinese ? `每 ${money(100)} 收入` : `Per ${money(100)} of income`;
+    for (const stream of streams) {
+      if (stream.row) localizeExpenseRow(stream, wasChinese);
+      else {
+        stream.label.translate = !chinese;
+        stream.label.textContent = chinese ? chineseNames[stream.key] : stream.key === 'savings' ? 'Set aside' : 'Left over';
+      }
+    }
+    announcement.textContent = '';
+    updateBudget();
   }
   document.addEventListener('af:languagechange', event => setAmountLanguage(event.detail.language));
   setAmountLanguage(document.documentElement.dataset.translationTarget);

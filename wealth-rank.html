@@ -636,7 +636,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <div class="planner-field full">
               <label for="wealthAge">Age of the main income earner</label>
               <input class="planner-control" id="wealthAge" name="wealthAge" type="number" inputmode="numeric" min="18" max="90" step="1" value="38">
-              <span class="planner-help" id="ageGroupHint">Compared with households led by someone age 35 to 44.</span>
+              <span class="planner-help" id="ageGroupHint" data-calculator-copy>Compared with households led by someone age 35 to 44.</span>
             </div>
             <div class="planner-field full">
               <label for="wealthAnnualIncome">Main earner annual employment income</label>
@@ -705,10 +705,10 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
               <div class="result-label">Estimated household net worth</div>
               <div class="result-number wealth-money" translate="no" id="wealthNetWorth">CA$395,000</div>
             </div>
-            <p class="result-caption" id="wealthRankCaption">Your comparison updates when you change an input.</p>
+            <p class="result-caption" id="wealthRankCaption" data-calculator-copy>Your comparison updates when you change an input.</p>
             <div class="rank-callout">
-              <strong id="wealthPercentile">44th</strong>
-              <span id="wealthPercentileLabel">national percentile</span>
+              <strong id="wealthPercentile" data-calculator-copy>44th</strong>
+              <span id="wealthPercentileLabel" data-calculator-copy>national percentile</span>
             </div>
           </div>
 
@@ -716,19 +716,19 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           <div class="metric-strip">
             <div class="metric-item">
               <span>Illustrative national band</span>
-              <strong id="nationalPercentile">44th</strong>
+              <strong id="nationalPercentile" data-calculator-copy>44th</strong>
             </div>
             <div class="metric-item">
-              <span id="provinceMetricLabel">Canada comparison</span>
-              <strong id="provincePercentile">44th</strong>
+              <span id="provinceMetricLabel" data-calculator-copy>Canada comparison</span>
+              <strong id="provincePercentile" data-calculator-copy>44th</strong>
             </div>
             <div class="metric-item">
-              <span id="ageMetricLabel">Age 35 to 44 peers</span>
-              <strong id="agePercentile">49th</strong>
+              <span id="ageMetricLabel" data-calculator-copy>Age 35 to 44 peers</span>
+              <strong id="agePercentile" data-calculator-copy>49th</strong>
             </div>
             <div class="metric-item">
-              <span id="incomeMetricLabel">Income vs age peers</span>
-              <strong id="incomePercentile">50th</strong>
+              <span id="incomeMetricLabel" data-calculator-copy>Income vs age peers</span>
+              <strong id="incomePercentile" data-calculator-copy>50th</strong>
             </div>
           </div>
 
@@ -742,13 +742,13 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           </div>
 
           <div class="rank-visual" id="rankMeter" role="meter" aria-label="Illustrative percentile band" aria-valuemin="0" aria-valuemax="100" aria-valuenow="44">
-            <div class="rank-marker" id="wealthRankMarker"><span id="rankMarkerLabel">44th</span></div>
+            <div class="rank-marker" id="wealthRankMarker"><span id="rankMarkerLabel" data-calculator-copy>44th</span></div>
             <div class="rank-track"></div>
             <div class="rank-axis" aria-hidden="true">
               <span>0th</span><span>25th</span><span>Median</span><span>75th</span><span>Top 10%</span>
             </div>
           </div>
-          <p class="context-summary" id="contextSummary">Select a comparison to see the relevant benchmarks.</p>
+          <p class="context-summary" id="contextSummary" data-calculator-copy>Select a comparison to see the relevant benchmarks.</p>
 
           <div class="benchmark-list" aria-label="Wealth thresholds for selected comparison">
             <div class="benchmark"><strong id="benchmark25">CA$0</strong><span>25th percentile</span></div>
@@ -783,7 +783,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
               <div class="planner-field full">
                 <label for="realReturn">Expected real annual return (%)</label>
                 <div class="percent-control"><input class="planner-control" id="realReturn" type="number" inputmode="decimal" min="0" max="12" step="0.1" value="4" aria-describedby="realReturnHelp"></div>
-                <span class="planner-help" id="realReturnHelp">4% is the assumed annual return after inflation.</span>
+                <span class="planner-help" id="realReturnHelp" data-calculator-copy>4% is the assumed annual return after inflation.</span>
               </div>
             </div>
             <button class="btn-secondary projection-submit" type="submit">Update projection</button>
@@ -793,12 +793,12 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           <div class="projection-summary" aria-live="polite">
             <div class="projection-total">
               <div class="wealth-primary-amount">
-                <span id="projectionHorizon">In 27 years</span>
+                <span id="projectionHorizon" data-calculator-copy>In 27 years</span>
                 <strong id="projectedNetWorth" class="wealth-money" translate="no">CA$0</strong>
               </div>
               <div class="projection-rank">
                 <span>Illustrative target-age band</span>
-                <strong id="projectedPercentile">0th</strong>
+                <strong id="projectedPercentile" data-calculator-copy>0th</strong>
               </div>
             </div>
             <div class="projection-metrics">
@@ -830,7 +830,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <label for="chartAge">Explore one age across every chart</label>
             <span class="explorer-toolbar-copy">This changes the chart readouts only. Your calculator age remains unchanged.</span>
           </div>
-          <output class="chart-age-output" id="chartAgeOutput" for="chartAge">Age 38</output>
+          <output class="chart-age-output" id="chartAgeOutput" data-calculator-copy for="chartAge">Age 38</output>
           <input id="chartAge" type="range" min="21" max="85" step="1" value="38" aria-label="Age shown across the financial charts">
         </div>
 
@@ -840,15 +840,15 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <div class="chart-header">
               <div>
                 <h4 id="incomeAgeChartTitle">Estimated employment income by age</h4>
-                <p id="incomeAgeChartSubtitle">Individual wage percentile curves - Canada estimate</p>
+                <p id="incomeAgeChartSubtitle" data-calculator-copy>Individual wage percentile curves - Canada estimate</p>
               </div>
               <span class="chart-badge">Interactive</span>
             </div>
             <div class="chart-stage">
-              <svg class="dashboard-chart-svg" id="incomeAgeChart" role="img" aria-labelledby="incomeAgeChartTitle incomeAgeChartDescription">
+              <svg class="dashboard-chart-svg" id="incomeAgeChart" data-calculator-copy role="img" aria-labelledby="incomeAgeChartTitle incomeAgeChartDescription">
                 <desc id="incomeAgeChartDescription">Estimated annual employment-income percentile curves by age with a marker for the entered income.</desc>
               </svg>
-              <div class="chart-readout" id="incomeAgeReadout" aria-live="polite"></div>
+              <div class="chart-readout" id="incomeAgeReadout" data-calculator-copy aria-live="polite"></div>
               <div class="chart-legend" aria-label="Income chart legend">
                 <span><i class="chart-swatch s90"></i>90th percentile</span>
                 <span><i class="chart-swatch s75"></i>75th percentile</span>
@@ -869,15 +869,15 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <div class="chart-header">
               <div>
                 <h4 id="ageChartTitle">Estimated net worth by age</h4>
-                <p id="ageChartSubtitle">Household percentile curves - Canada estimate</p>
+                <p id="ageChartSubtitle" data-calculator-copy>Household percentile curves - Canada estimate</p>
               </div>
               <span class="chart-badge">Interactive</span>
             </div>
             <div class="chart-stage">
-              <svg class="age-chart-svg" id="ageWealthChart" role="img" aria-labelledby="ageChartTitle ageChartDescription">
+              <svg class="age-chart-svg" id="ageWealthChart" data-calculator-copy role="img" aria-labelledby="ageChartTitle ageChartDescription">
                 <desc id="ageChartDescription">Estimated household net worth percentile curves by age, with a marker for the calculator result.</desc>
               </svg>
-              <div class="chart-readout" id="ageChartReadout" aria-live="polite"></div>
+              <div class="chart-readout" id="ageChartReadout" data-calculator-copy aria-live="polite"></div>
               <div class="chart-legend" aria-label="Chart legend">
                 <span><i class="chart-swatch s90"></i>90th percentile</span>
                 <span><i class="chart-swatch s75"></i>75th percentile</span>
@@ -902,7 +902,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
               </div>
             </div>
             <div class="chart-stage">
-              <svg class="dashboard-chart-svg" id="incomeCompositionChart" role="img" aria-labelledby="incomeCompositionTitle incomeCompositionDescription">
+              <svg class="dashboard-chart-svg" id="incomeCompositionChart" data-calculator-copy role="img" aria-labelledby="incomeCompositionTitle incomeCompositionDescription">
                 <desc id="incomeCompositionDescription">Estimated median income components across age.</desc>
               </svg>
               <div class="chart-legend compact" aria-label="Income composition legend">
@@ -911,7 +911,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
                 <span><i class="chart-swatch pension"></i>Pensions</span>
                 <span><i class="chart-swatch transfer"></i>Transfers</span>
               </div>
-              <p class="chart-inline-readout" id="incomeCompositionReadout"></p>
+              <p class="chart-inline-readout" id="incomeCompositionReadout" data-calculator-copy></p>
             </div>
             <details class="chart-method">
               <summary>About this composition</summary>
@@ -928,7 +928,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
               </div>
             </div>
             <div class="chart-stage">
-              <svg class="dashboard-chart-svg" id="wealthCompositionAgeChart" role="img" aria-labelledby="wealthCompositionAgeTitle wealthCompositionAgeDescription">
+              <svg class="dashboard-chart-svg" id="wealthCompositionAgeChart" data-calculator-copy role="img" aria-labelledby="wealthCompositionAgeTitle wealthCompositionAgeDescription">
                 <desc id="wealthCompositionAgeDescription">Estimated median asset and debt composition across age.</desc>
               </svg>
               <div class="chart-legend compact" aria-label="Wealth composition legend">
@@ -939,7 +939,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
                 <span><i class="chart-swatch debt"></i>Debt</span>
                 <span><i class="chart-swatch median-line"></i>Net worth</span>
               </div>
-              <p class="chart-inline-readout" id="wealthCompositionAgeReadout"></p>
+              <p class="chart-inline-readout" id="wealthCompositionAgeReadout" data-calculator-copy></p>
             </div>
             <details class="chart-method">
               <summary>About this composition</summary>
@@ -952,14 +952,14 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <div class="chart-header">
               <div>
                 <h4 id="incomeDistributionTitle">Employment income distribution</h4>
-                <p id="incomeDistributionSubtitle">Age and province-adjusted estimate</p>
+                <p id="incomeDistributionSubtitle" data-calculator-copy>Age and province-adjusted estimate</p>
               </div>
             </div>
             <div class="chart-stage">
-              <svg class="dashboard-chart-svg" id="incomeDistributionChart" role="img" aria-labelledby="incomeDistributionTitle incomeDistributionDescription">
+              <svg class="dashboard-chart-svg" id="incomeDistributionChart" data-calculator-copy role="img" aria-labelledby="incomeDistributionTitle incomeDistributionDescription">
                 <desc id="incomeDistributionDescription">Estimated employment income distribution with a marker for the entered income.</desc>
               </svg>
-              <p class="chart-inline-readout" id="incomeDistributionSummary"></p>
+              <p class="chart-inline-readout" id="incomeDistributionSummary" data-calculator-copy></p>
             </div>
             <details class="chart-method">
               <summary>How the distribution is estimated</summary>
@@ -972,14 +972,14 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <div class="chart-header">
               <div>
                 <h4 id="wealthDistributionTitle">Net worth distribution</h4>
-                <p id="wealthDistributionSubtitle">Household percentile model</p>
+                <p id="wealthDistributionSubtitle" data-calculator-copy>Household percentile model</p>
               </div>
             </div>
             <div class="chart-stage">
-              <svg class="dashboard-chart-svg" id="wealthDistributionChart" role="img" aria-labelledby="wealthDistributionTitle wealthDistributionDescription">
+              <svg class="dashboard-chart-svg" id="wealthDistributionChart" data-calculator-copy role="img" aria-labelledby="wealthDistributionTitle wealthDistributionDescription">
                 <desc id="wealthDistributionDescription">Estimated household net worth distribution with a marker for the calculator result.</desc>
               </svg>
-              <p class="chart-inline-readout" id="wealthDistributionSummary"></p>
+              <p class="chart-inline-readout" id="wealthDistributionSummary" data-calculator-copy></p>
             </div>
             <details class="chart-method">
               <summary>How the distribution is estimated</summary>
@@ -996,10 +996,10 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
               </div>
             </div>
             <div class="chart-stage">
-              <svg class="dashboard-chart-svg province-range-svg" id="incomeProvinceChart" role="img" aria-labelledby="incomeProvinceTitle incomeProvinceDescription">
+              <svg class="dashboard-chart-svg province-range-svg" id="incomeProvinceChart" data-calculator-copy role="img" aria-labelledby="incomeProvinceTitle incomeProvinceDescription">
                 <desc id="incomeProvinceDescription">Median annual wages by Canadian province with estimated percentile ranges.</desc>
               </svg>
-              <p class="chart-inline-readout" id="incomeProvinceSummary"></p>
+              <p class="chart-inline-readout" id="incomeProvinceSummary" data-calculator-copy></p>
             </div>
             <details class="chart-method">
               <summary>About the province ranges</summary>
@@ -1012,14 +1012,14 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <div class="chart-header">
               <div>
                 <h4 id="futureProvinceTitle">Target-age net worth by province</h4>
-                <p id="futureProvinceSubtitle">Estimated household range at age 65</p>
+                <p id="futureProvinceSubtitle" data-calculator-copy>Estimated household range at age 65</p>
               </div>
             </div>
             <div class="chart-stage">
-              <svg class="dashboard-chart-svg province-range-svg" id="futureProvinceChart" role="img" aria-labelledby="futureProvinceTitle futureProvinceDescription">
+              <svg class="dashboard-chart-svg province-range-svg" id="futureProvinceChart" data-calculator-copy role="img" aria-labelledby="futureProvinceTitle futureProvinceDescription">
                 <desc id="futureProvinceDescription">Estimated median household net worth by province at the selected target age with percentile ranges.</desc>
               </svg>
-              <p class="chart-inline-readout" id="futureProvinceSummary"></p>
+              <p class="chart-inline-readout" id="futureProvinceSummary" data-calculator-copy></p>
             </div>
             <details class="chart-method">
               <summary>How target-age ranges are estimated</summary>
@@ -1032,11 +1032,11 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <div class="chart-header">
               <div>
                 <h4 id="genderIncomeTitle">Employment income by sex and age</h4>
-                <p id="genderIncomeSubtitle">Official median wage anchors with estimated percentile bands</p>
+                <p id="genderIncomeSubtitle" data-calculator-copy>Official median wage anchors with estimated percentile bands</p>
               </div>
             </div>
             <div class="chart-stage">
-              <svg class="dashboard-chart-svg" id="genderIncomeChart" role="img" aria-labelledby="genderIncomeTitle genderIncomeDescription">
+              <svg class="dashboard-chart-svg" id="genderIncomeChart" data-calculator-copy role="img" aria-labelledby="genderIncomeTitle genderIncomeDescription">
                 <desc id="genderIncomeDescription">Estimated employment income by age for women and men, with a marker for the entered income.</desc>
               </svg>
               <div class="chart-legend" aria-label="Gender income chart legend">
@@ -1044,7 +1044,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
                 <span><i class="chart-swatch female"></i>Women median</span>
                 <span><i class="chart-swatch user"></i>Your income</span>
               </div>
-              <p class="chart-inline-readout" id="genderIncomeReadout"></p>
+              <p class="chart-inline-readout" id="genderIncomeReadout" data-calculator-copy></p>
             </div>
             <details class="chart-method">
               <summary>What this comparison can and cannot show</summary>
@@ -1057,18 +1057,18 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <div class="chart-header">
               <div>
                 <h4 id="incomeWealthTitle">Median income versus net worth by age</h4>
-                <p id="incomeWealthSubtitle">How the two benchmarks move through a financial lifetime</p>
+                <p id="incomeWealthSubtitle" data-calculator-copy>How the two benchmarks move through a financial lifetime</p>
               </div>
             </div>
             <div class="chart-stage">
-              <svg class="dashboard-chart-svg" id="incomeWealthChart" role="img" aria-labelledby="incomeWealthTitle incomeWealthDescription">
+              <svg class="dashboard-chart-svg" id="incomeWealthChart" data-calculator-copy role="img" aria-labelledby="incomeWealthTitle incomeWealthDescription">
                 <desc id="incomeWealthDescription">A connected scatter chart comparing median employment income and median net worth by age.</desc>
               </svg>
               <div class="chart-legend" aria-label="Income and net worth chart legend">
                 <span><i class="chart-swatch median-line"></i>Age path</span>
                 <span><i class="chart-swatch user"></i>Your profile</span>
               </div>
-              <p class="chart-inline-readout" id="incomeWealthSummary"></p>
+              <p class="chart-inline-readout" id="incomeWealthSummary" data-calculator-copy></p>
             </div>
             <details class="chart-method">
               <summary>Important interpretation note</summary>
@@ -1085,8 +1085,8 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
               </div>
             </div>
             <div class="chart-stage">
-              <div class="province-bars" id="provinceBars" role="group" aria-label="Select a province by median family net worth"></div>
-              <p class="province-summary" id="provinceChartSummary">Canada median: CA$519,700.</p>
+              <div class="province-bars" id="provinceBars" data-calculator-copy role="group" aria-label="Select a province by median family net worth"></div>
+              <p class="province-summary" id="provinceChartSummary" data-calculator-copy>Canada median: CA$519,700.</p>
             </div>
             <details class="chart-method">
               <summary>About the province data</summary>
@@ -1105,7 +1105,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <div class="chart-stage">
               <div class="composition-layout">
                 <div class="asset-donut" id="assetDonut" role="img" aria-label="Asset composition chart">
-                  <div class="asset-donut-center"><span id="assetTotalLabel">Total assets</span><strong id="assetTotal">CA$0</strong></div>
+                  <div class="asset-donut-center"><span id="assetTotalLabel" data-calculator-copy>Total assets</span><strong id="assetTotal">CA$0</strong></div>
                 </div>
                 <div class="composition-legend" id="compositionLegend">
                   <div class="composition-row"><i class="composition-dot"></i><span>Cash &amp; investments</span><strong id="mixInvestments">CA$0</strong></div>
@@ -1118,7 +1118,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
                 <div class="debt-meter-head"><span>Debt as a share of assets</span><strong id="debtRatio">0%</strong></div>
                 <div class="debt-track"><i class="debt-fill" id="debtFill"></i></div>
               </div>
-              <p class="composition-message" id="compositionMessage">Your chart updates with the detailed inputs above.</p>
+              <p class="composition-message" id="compositionMessage" data-calculator-copy>Your chart updates with the detailed inputs above.</p>
             </div>
           </article>
         </div>
@@ -1251,7 +1251,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       currencyDisplay: 'code',
       maximumFractionDigits: 0,
     });
-    let explicitCurrency = false;
+    let calculatorLanguage = document.documentElement.dataset.translationTarget || 'en';
     const compactFormatter = new Intl.NumberFormat('en-CA', {
       notation: 'compact',
       compactDisplay: 'short',
@@ -1263,24 +1263,24 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
     let activeContext = 'national';
     let latestResult = null;
     const provinces = {
-      canada: { label: 'Canada overall', short: 'Canada', median: 519700, wage: 47650, maleWage: 54770, femaleWage: 41640 },
-      nl: { label: 'Newfoundland and Labrador', short: 'NL', median: 333500, wage: 40000, maleWage: 47210, femaleWage: 34310 },
-      pe: { label: 'Prince Edward Island', short: 'PEI', median: 399800, wage: 38660, maleWage: 41600, femaleWage: 35780 },
-      ns: { label: 'Nova Scotia', short: 'NS', median: 354600, wage: 42490, maleWage: 47780, femaleWage: 37810 },
-      nb: { label: 'New Brunswick', short: 'NB', median: 286200, wage: 41610, maleWage: 45920, femaleWage: 38170 },
-      qc: { label: 'Quebec', short: 'QC', median: 371000, wage: 47300, maleWage: 53070, femaleWage: 42290 },
-      on: { label: 'Ontario', short: 'ON', median: 665600, wage: 48160, maleWage: 54790, femaleWage: 42680 },
-      mb: { label: 'Manitoba', short: 'MB', median: 386300, wage: 42810, maleWage: 49160, femaleWage: 37080 },
-      sk: { label: 'Saskatchewan', short: 'SK', median: 394600, wage: 45880, maleWage: 54630, femaleWage: 38960 },
-      ab: { label: 'Alberta', short: 'AB', median: 457100, wage: 50670, maleWage: 62490, femaleWage: 41090 },
-      bc: { label: 'British Columbia', short: 'BC', median: 773500, wage: 49300, maleWage: 58130, femaleWage: 42190 },
+      canada: { label: 'Canada overall', zh: '加拿大全国', short: 'Canada', median: 519700, wage: 47650, maleWage: 54770, femaleWage: 41640 },
+      nl: { label: 'Newfoundland and Labrador', zh: '纽芬兰与拉布拉多省', short: 'NL', median: 333500, wage: 40000, maleWage: 47210, femaleWage: 34310 },
+      pe: { label: 'Prince Edward Island', zh: '爱德华王子岛省', short: 'PEI', median: 399800, wage: 38660, maleWage: 41600, femaleWage: 35780 },
+      ns: { label: 'Nova Scotia', zh: '新斯科舍省', short: 'NS', median: 354600, wage: 42490, maleWage: 47780, femaleWage: 37810 },
+      nb: { label: 'New Brunswick', zh: '新不伦瑞克省', short: 'NB', median: 286200, wage: 41610, maleWage: 45920, femaleWage: 38170 },
+      qc: { label: 'Quebec', zh: '魁北克省', short: 'QC', median: 371000, wage: 47300, maleWage: 53070, femaleWage: 42290 },
+      on: { label: 'Ontario', zh: '安大略省', short: 'ON', median: 665600, wage: 48160, maleWage: 54790, femaleWage: 42680 },
+      mb: { label: 'Manitoba', zh: '曼尼托巴省', short: 'MB', median: 386300, wage: 42810, maleWage: 49160, femaleWage: 37080 },
+      sk: { label: 'Saskatchewan', zh: '萨斯喀彻温省', short: 'SK', median: 394600, wage: 45880, maleWage: 54630, femaleWage: 38960 },
+      ab: { label: 'Alberta', zh: '阿尔伯塔省', short: 'AB', median: 457100, wage: 50670, maleWage: 62490, femaleWage: 41090 },
+      bc: { label: 'British Columbia', zh: '不列颠哥伦比亚省', short: 'BC', median: 773500, wage: 49300, maleWage: 58130, femaleWage: 42190 },
     };
     const ageMedians = {
-      under35: { label: 'under 35', median: 159100 },
-      '35to44': { label: '35 to 44', median: 409300 },
-      '45to54': { label: '45 to 54', median: 675800 },
-      '55to64': { label: '55 to 64', median: 873400 },
-      '65plus': { label: '65 and older', median: 738900 },
+      under35: { label: 'under 35', zh: '未满35岁', median: 159100 },
+      '35to44': { label: '35 to 44', zh: '35至44岁', median: 409300 },
+      '45to54': { label: '45 to 54', zh: '45至54岁', median: 675800 },
+      '55to64': { label: '55 to 64', zh: '55至64岁', median: 873400 },
+      '65plus': { label: '65 and older', zh: '65岁及以上', median: 738900 },
     };
     const ageMedianAnchors = [
       { age: 21, median: 159100 },
@@ -1499,13 +1499,23 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       return rankPoints[rankPoints.length - 1].netWorth;
     }
 
+    // Both languages use the same already-formatted values, including their CAD units.
+    function wording(english, chinese, ...values) {
+      const message = calculatorLanguage === 'zh-CN' ? chinese : english;
+      return values.length ? message.replace(/\{(\d+)\}/g, (_, index) => values[index]) : message;
+    }
+
+    function provinceName(province) {
+      return wording(province.label, province.zh);
+    }
+
     function ordinal(number) {
       const lower = Math.min(95, Math.floor(clamp(number, 0, 100) / 5) * 5);
-      return `${lower}–${lower + 5}th`;
+      return wording('{0}–{1}th', '{0}–{1}', lower, lower + 5);
     }
 
     function formatMoney(number) {
-      return (explicitCurrency ? explicitMoneyFormatter : moneyFormatter).format(Math.round(number || 0));
+      return (calculatorLanguage !== 'en' ? explicitMoneyFormatter : moneyFormatter).format(Math.round(number || 0));
     }
 
     function showMoney(element, value) {
@@ -1521,7 +1531,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
     function formatCompact(number) {
       const value = Math.round(number || 0);
       const sign = value < 0 ? '-' : '';
-      return `${sign}${explicitCurrency ? 'CAD\u00a0' : '$'}${compactFormatter.format(Math.abs(value))}`;
+      return `${sign}${calculatorLanguage !== 'en' ? 'CAD\u00a0' : '$'}${compactFormatter.format(Math.abs(value))}`;
     }
 
     function ageDetails(age) {
@@ -1752,7 +1762,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 
       svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
       svg.replaceChildren();
-      svg.appendChild(svgElement('desc', { id: 'ageChartDescription' }, 'Estimated household net worth percentile curves by age, with a marker for the calculator result.'));
+      svg.appendChild(svgElement('desc', { id: 'ageChartDescription' }, wording('Estimated household net worth percentile curves by age, with a marker for the calculator result.', '按年龄划分的家庭净资产百分位估算曲线，图中标出了计算结果。')));
 
       for (let index = 0; index <= 4; index += 1) {
         const value = maximum * (index / 4);
@@ -1790,19 +1800,24 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         r: 7,
         class: 'chart-user-dot',
       });
-      userPoint.appendChild(svgElement('title', {}, `Your estimate: ${formatMoney(latestResult.netWorth)} at age ${latestResult.ageValue}`));
+      userPoint.appendChild(svgElement('title', {}, wording('Your estimate: {0} at age {1}', '您在{1}岁时的家庭净资产估算值为{0}。', formatMoney(latestResult.netWorth), latestResult.ageValue)));
       svg.appendChild(userPoint);
 
-      output.chartAgeOutput.textContent = `Age ${selectedAge}`;
-      output.ageChartSubtitle.textContent = `Household percentile curves - ${latestResult.province.label} estimate`;
-      svg.setAttribute('aria-label', `Estimated household net worth by age for ${latestResult.province.label}. Selected age ${selectedAge}.`);
+      output.chartAgeOutput.textContent = wording('Age {0}', '{0}岁', selectedAge);
+      output.ageChartSubtitle.textContent = wording('Household percentile curves - {0} estimate', '{0}家庭净资产百分位曲线（估算）', provinceName(latestResult.province));
+      svg.setAttribute('aria-label', wording(
+        'Estimated household net worth by age for {0}. Selected age {1}.',
+        '{0}各年龄段的家庭净资产估算。所选年龄为{1}岁。',
+        provinceName(latestResult.province),
+        selectedAge
+      ));
       output.ageChartReadout.replaceChildren();
-      appendReadout('90th percentile', formatCompact(wealthAtAge(selectedAge, 90, provinceScale)));
-      appendReadout('75th percentile', formatCompact(wealthAtAge(selectedAge, 75, provinceScale)));
-      appendReadout('Median', formatCompact(wealthAtAge(selectedAge, 50, provinceScale)));
-      appendReadout('25th percentile', formatCompact(wealthAtAge(selectedAge, 25, provinceScale)));
-      appendReadout('10th percentile', formatCompact(wealthAtAge(selectedAge, 10, provinceScale)));
-      appendReadout('Your estimate', formatCompact(latestResult.netWorth));
+      appendReadout(wording('90th percentile', '第90百分位'), formatCompact(wealthAtAge(selectedAge, 90, provinceScale)));
+      appendReadout(wording('75th percentile', '第75百分位'), formatCompact(wealthAtAge(selectedAge, 75, provinceScale)));
+      appendReadout(wording('Median', '中位数'), formatCompact(wealthAtAge(selectedAge, 50, provinceScale)));
+      appendReadout(wording('25th percentile', '第25百分位'), formatCompact(wealthAtAge(selectedAge, 25, provinceScale)));
+      appendReadout(wording('10th percentile', '第10百分位'), formatCompact(wealthAtAge(selectedAge, 10, provinceScale)));
+      appendReadout(wording('Your estimate', '您的估算值'), formatCompact(latestResult.netWorth));
     }
 
     function renderIncomeAgeChart() {
@@ -1824,7 +1839,11 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         maxY: maximum,
         xTicks: [21, 35, 50, 65, 85],
         descriptionId: 'incomeAgeChartDescription',
-        description: `Estimated annual employment-income percentile curves by age for ${latestResult.province.label}.`,
+        description: wording(
+          'Estimated annual employment-income percentile curves by age for {0}.',
+          '{0}各年龄段个人年度就业收入的估算百分位曲线。',
+          provinceName(latestResult.province)
+        ),
       });
 
       series.forEach((item) => {
@@ -1847,18 +1866,23 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         r: 7,
         class: 'chart-user-dot',
       });
-      userPoint.appendChild(svgElement('title', {}, `Your income: ${formatMoney(latestResult.annualIncome)} at age ${latestResult.ageValue}`));
+      userPoint.appendChild(svgElement('title', {}, wording('Your income: {0} at age {1}', '您在{1}岁时的年度就业收入为{0}。', formatMoney(latestResult.annualIncome), latestResult.ageValue)));
       svg.appendChild(userPoint);
 
-      output.incomeAgeChartSubtitle.textContent = `Individual wage percentile curves - ${latestResult.province.label} estimate`;
-      svg.setAttribute('aria-label', `Estimated employment income by age for ${latestResult.province.label}. Selected age ${selectedAge}.`);
+      output.incomeAgeChartSubtitle.textContent = wording('Individual wage percentile curves - {0} estimate', '{0}个人工资百分位曲线（估算）', provinceName(latestResult.province));
+      svg.setAttribute('aria-label', wording(
+        'Estimated employment income by age for {0}. Selected age {1}.',
+        '{0}各年龄段的就业收入估算。所选年龄为{1}岁。',
+        provinceName(latestResult.province),
+        selectedAge
+      ));
       output.incomeAgeReadout.replaceChildren();
-      appendReadout('90th percentile', formatCompact(incomeAtAge(selectedAge, 90, latestResult.incomeProvinceScale)), output.incomeAgeReadout);
-      appendReadout('75th percentile', formatCompact(incomeAtAge(selectedAge, 75, latestResult.incomeProvinceScale)), output.incomeAgeReadout);
-      appendReadout('Median', formatCompact(incomeAtAge(selectedAge, 50, latestResult.incomeProvinceScale)), output.incomeAgeReadout);
-      appendReadout('25th percentile', formatCompact(incomeAtAge(selectedAge, 25, latestResult.incomeProvinceScale)), output.incomeAgeReadout);
-      appendReadout('10th percentile', formatCompact(incomeAtAge(selectedAge, 10, latestResult.incomeProvinceScale)), output.incomeAgeReadout);
-      appendReadout('Your income', formatCompact(latestResult.annualIncome), output.incomeAgeReadout);
+      appendReadout(wording('90th percentile', '第90百分位'), formatCompact(incomeAtAge(selectedAge, 90, latestResult.incomeProvinceScale)), output.incomeAgeReadout);
+      appendReadout(wording('75th percentile', '第75百分位'), formatCompact(incomeAtAge(selectedAge, 75, latestResult.incomeProvinceScale)), output.incomeAgeReadout);
+      appendReadout(wording('Median', '中位数'), formatCompact(incomeAtAge(selectedAge, 50, latestResult.incomeProvinceScale)), output.incomeAgeReadout);
+      appendReadout(wording('25th percentile', '第25百分位'), formatCompact(incomeAtAge(selectedAge, 25, latestResult.incomeProvinceScale)), output.incomeAgeReadout);
+      appendReadout(wording('10th percentile', '第10百分位'), formatCompact(incomeAtAge(selectedAge, 10, latestResult.incomeProvinceScale)), output.incomeAgeReadout);
+      appendReadout(wording('Your income', '您的收入'), formatCompact(latestResult.annualIncome), output.incomeAgeReadout);
     }
 
     function renderIncomeCompositionChart() {
@@ -1874,7 +1898,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         maxY: maximum,
         xTicks: [21, 35, 50, 65, 85],
         descriptionId: 'incomeCompositionDescription',
-        description: `Estimated median income composition by age for ${latestResult.province.label}.`,
+        description: wording('Estimated median income composition by age for {0}.', '{0}各年龄段的收入中位数构成估算。', provinceName(latestResult.province)),
       });
       const layers = [
         { key: 'employment', className: 'chart-area area-employment' },
@@ -1890,8 +1914,22 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       });
       addFocusLine(svg, frame, selectedAge);
       const selected = incomeComponentsAtAge(selectedAge, latestResult.incomeProvinceScale);
-      output.incomeCompositionReadout.textContent = `Age ${selectedAge}: ${formatMoney(selected.employment)} employment, ${formatMoney(selected.investment)} investment income, ${formatMoney(selected.pension)} pensions, and ${formatMoney(selected.transfer)} transfers.`;
-      svg.setAttribute('aria-label', `Estimated median income composition by age for ${latestResult.province.label}. At age ${selectedAge}, total income is ${formatMoney(selected.total)}.`);
+      output.incomeCompositionReadout.textContent = wording(
+        'Age {0}: {1} employment, {2} investment income, {3} pensions, and {4} transfers.',
+        '{0}岁时，估算的就业收入为{1}，投资收入为{2}，养老金为{3}，转移支付收入为{4}。',
+        selectedAge,
+        formatMoney(selected.employment),
+        formatMoney(selected.investment),
+        formatMoney(selected.pension),
+        formatMoney(selected.transfer)
+      );
+      svg.setAttribute('aria-label', wording(
+        'Estimated median income composition by age for {0}. At age {1}, total income is {2}.',
+        '{0}各年龄段的收入中位数构成估算。{1}岁时的估算总收入为{2}。',
+        provinceName(latestResult.province),
+        selectedAge,
+        formatMoney(selected.total)
+      ));
     }
 
     function renderWealthCompositionAgeChart() {
@@ -1907,7 +1945,11 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         maxY: maximum,
         xTicks: [21, 35, 50, 65, 85],
         descriptionId: 'wealthCompositionAgeDescription',
-        description: `Estimated median wealth composition by age for ${latestResult.province.label}.`,
+        description: wording(
+          'Estimated median wealth composition by age for {0}.',
+          '{0}各年龄段家庭财富中位数的构成估算。',
+          provinceName(latestResult.province)
+        ),
       });
       const layers = [
         { key: 'realEstate', className: 'chart-area area-real-estate' },
@@ -1931,8 +1973,21 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       }));
       addFocusLine(svg, frame, selectedAge);
       const selected = wealthComponentsAtAge(selectedAge, latestResult.provinceScale);
-      output.wealthCompositionAgeReadout.textContent = `Age ${selectedAge}: ${formatMoney(selected.totalAssets)} in estimated assets, ${formatMoney(selected.debt)} in debt, and ${formatMoney(selected.netWorth)} in median net worth.`;
-      svg.setAttribute('aria-label', `Estimated median wealth composition by age for ${latestResult.province.label}. At age ${selectedAge}, estimated net worth is ${formatMoney(selected.netWorth)}.`);
+      output.wealthCompositionAgeReadout.textContent = wording(
+        'Age {0}: {1} in estimated assets, {2} in debt, and {3} in median net worth.',
+        '{0}岁时，估算总资产为{1}，负债为{2}，家庭净资产中位数为{3}。',
+        selectedAge,
+        formatMoney(selected.totalAssets),
+        formatMoney(selected.debt),
+        formatMoney(selected.netWorth)
+      );
+      svg.setAttribute('aria-label', wording(
+        'Estimated median wealth composition by age for {0}. At age {1}, estimated net worth is {2}.',
+        '{0}各年龄段家庭财富中位数的构成估算。{1}岁时的估算净资产为{2}。',
+        provinceName(latestResult.province),
+        selectedAge,
+        formatMoney(selected.netWorth)
+      ));
     }
 
     function renderHistogram(svg, options) {
@@ -1960,7 +2015,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           rx: 2,
           class: 'histogram-bar',
         });
-        rect.appendChild(svgElement('title', {}, `${formatMoney(bin.start)} to ${formatMoney(bin.end)}: about ${bin.share.toFixed(1)}%`));
+        rect.appendChild(svgElement('title', {}, wording('{0} to {1}: about {2}%', '{0}至{1}：约占{2}%。', formatMoney(bin.start), formatMoney(bin.end), bin.share.toFixed(1))));
         svg.appendChild(rect);
       });
       const markerValue = clamp(options.marker, options.minX, options.maxX);
@@ -2006,12 +2061,28 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         xTicks: [0, maximum * 0.33, maximum * 0.66, maximum],
         marker: latestResult.annualIncome,
         descriptionId: 'incomeDistributionDescription',
-        description: `Estimated employment-income distribution at age ${age} for ${latestResult.province.label}, with the entered income marked.`,
+        description: wording(
+          'Estimated employment-income distribution at age {0} for {1}, with the entered income marked.',
+          '{1}在{0}岁时的就业收入分布估算，图中标出了您输入的收入。',
+          age,
+          provinceName(latestResult.province)
+        ),
       });
       const percentile = estimateIncomePercentile(latestResult.annualIncome, median);
-      output.incomeDistributionSubtitle.textContent = `Age ${age} - ${latestResult.province.label}`;
-      output.incomeDistributionSummary.textContent = `${formatMoney(latestResult.annualIncome)} is estimated around the ${ordinal(percentile)} percentile against a median of ${formatMoney(median)}.`;
-      output.incomeDistributionChart.setAttribute('aria-label', `Estimated employment income distribution at age ${age}. Entered income is around the ${ordinal(percentile)} percentile.`);
+      output.incomeDistributionSubtitle.textContent = wording('Age {0} - {1}', '{1} · {0}岁', age, provinceName(latestResult.province));
+      output.incomeDistributionSummary.textContent = wording(
+        '{0} is estimated around the {1} percentile against a median of {2}.',
+        '输入的就业收入为{0}，估计在第{1}百分位区间。参照中位数为{2}。',
+        formatMoney(latestResult.annualIncome),
+        ordinal(percentile),
+        formatMoney(median)
+      );
+      output.incomeDistributionChart.setAttribute('aria-label', wording(
+        'Estimated employment income distribution at age {0}. Entered income is around the {1} percentile.',
+        '{0}岁时的就业收入分布估算。输入的收入估计在第{1}百分位区间。',
+        age,
+        ordinal(percentile)
+      ));
     }
 
     function renderWealthDistributionChart() {
@@ -2042,12 +2113,27 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         xTicks: [minimum, 0, maximum * 0.5, maximum],
         marker: latestResult.netWorth,
         descriptionId: 'wealthDistributionDescription',
-        description: `Estimated household net worth distribution at age ${age} for ${latestResult.province.label}, with the entered net worth marked.`,
+        description: wording(
+          'Estimated household net worth distribution at age {0} for {1}, with the entered net worth marked.',
+          '{1}在{0}岁时的家庭净资产分布估算，图中标出了您输入的净资产。',
+          age,
+          provinceName(latestResult.province)
+        ),
       });
       const percentile = estimatePercentile(latestResult.netWorth / contextScale);
-      output.wealthDistributionSubtitle.textContent = `Age ${age} - ${latestResult.province.label}`;
-      output.wealthDistributionSummary.textContent = `${formatMoney(latestResult.netWorth)} is estimated around the ${ordinal(percentile)} percentile for the selected age and province context.`;
-      output.wealthDistributionChart.setAttribute('aria-label', `Estimated household net worth distribution at age ${age}. Entered net worth is around the ${ordinal(percentile)} percentile.`);
+      output.wealthDistributionSubtitle.textContent = wording('Age {0} - {1}', '{1} · {0}岁', age, provinceName(latestResult.province));
+      output.wealthDistributionSummary.textContent = wording(
+        '{0} is estimated around the {1} percentile for the selected age and province context.',
+        '在所选年龄和地区，家庭净资产{0}估计在第{1}百分位区间。',
+        formatMoney(latestResult.netWorth),
+        ordinal(percentile)
+      );
+      output.wealthDistributionChart.setAttribute('aria-label', wording(
+        'Estimated household net worth distribution at age {0}. Entered net worth is around the {1} percentile.',
+        '{0}岁时的家庭净资产分布估算。输入的净资产估计在第{1}百分位区间。',
+        age,
+        ordinal(percentile)
+      ));
     }
 
     function renderWhiskerChart(svg, entries, options) {
@@ -2071,7 +2157,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         svg.appendChild(svgElement('line', { x1: x(entry.low), y1: rowY - 5, x2: x(entry.low), y2: rowY + 5, class: 'whisker-cap' }));
         svg.appendChild(svgElement('line', { x1: x(entry.high), y1: rowY - 5, x2: x(entry.high), y2: rowY + 5, class: 'whisker-cap' }));
         const dot = svgElement('circle', { cx: x(entry.median), cy: rowY, r: 5, class: 'whisker-median' });
-        dot.appendChild(svgElement('title', {}, `${entry.label}: median ${formatMoney(entry.median)}, estimated range ${formatMoney(entry.low)} to ${formatMoney(entry.high)}`));
+        dot.appendChild(svgElement('title', {}, wording('{0}: median {1}, estimated range {2} to {3}', '{0}：中位数为{1}，估算区间为{2}至{3}。', entry.label, formatMoney(entry.median), formatMoney(entry.low), formatMoney(entry.high))));
         svg.appendChild(dot);
         svg.appendChild(svgElement('text', { x: width - 4, y: rowY + 4, 'text-anchor': 'end' }, formatCompact(entry.median)));
       });
@@ -2089,7 +2175,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         .map(([key, province]) => ({
           key,
           code: key === 'canada' ? 'CA' : province.short,
-          label: province.label,
+          label: provinceName(province),
           low: province.wage * incomeFactorAt(10),
           median: province.wage,
           high: province.wage * incomeFactorAt(90),
@@ -2100,10 +2186,21 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         maximum,
         selectedKey: latestResult.provinceKey,
         descriptionId: 'incomeProvinceDescription',
-        description: 'Official 2023 median annual wages by province with estimated 10th to 90th percentile ranges.',
-        ariaLabel: `Median employment income by province. ${latestResult.province.label} is selected.`,
+        description: wording('Official 2023 median annual wages by province with estimated 10th to 90th percentile ranges.', '各省2023年官方年工资中位数，以及第10至第90百分位的估算区间。'),
+        ariaLabel: wording(
+          'Median employment income by province. {0} is selected.',
+          '各省就业收入中位数。当前选中{0}。',
+          provinceName(latestResult.province)
+        ),
       });
-      output.incomeProvinceSummary.textContent = `${latestResult.province.label}: official median wage ${formatMoney(latestResult.province.wage)}; estimated 10th-90th range ${formatMoney(latestResult.province.wage * incomeFactorAt(10))} to ${formatMoney(latestResult.province.wage * incomeFactorAt(90))}.`;
+      output.incomeProvinceSummary.textContent = wording(
+        '{0}: official median wage {1}; estimated 10th-90th range {2} to {3}.',
+        '{0}公布的工资中位数为{1}；第10至第90百分位的估算范围为{2}至{3}。',
+        provinceName(latestResult.province),
+        formatMoney(latestResult.province.wage),
+        formatMoney(latestResult.province.wage * incomeFactorAt(10)),
+        formatMoney(latestResult.province.wage * incomeFactorAt(90))
+      );
     }
 
     function renderFutureProvinceChart() {
@@ -2115,7 +2212,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           return {
             key,
             code: key === 'canada' ? 'CA' : province.short,
-            label: province.label,
+            label: provinceName(province),
             low: wealthAtAge(targetAge, 10, scale),
             median: wealthAtAge(targetAge, 50, scale),
             high: wealthAtAge(targetAge, 90, scale),
@@ -2127,12 +2224,29 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         maximum,
         selectedKey: latestResult.provinceKey,
         descriptionId: 'futureProvinceDescription',
-        description: `Estimated household net worth by province at age ${targetAge} with 10th to 90th percentile ranges.`,
-        ariaLabel: `Estimated target-age household net worth by province at age ${targetAge}. ${latestResult.province.label} is selected.`,
+        description: wording(
+          'Estimated household net worth by province at age {0} with 10th to 90th percentile ranges.',
+          '各省在{0}岁时的家庭净资产估算，显示第10至第90百分位的范围。',
+          targetAge
+        ),
+        ariaLabel: wording(
+          'Estimated target-age household net worth by province at age {0}. {1} is selected.',
+          '各省在目标年龄{0}岁时的家庭净资产估算。当前选中{1}。',
+          targetAge,
+          provinceName(latestResult.province)
+        ),
       });
       const selectedScale = latestResult.province.median / nationalMedian;
-      output.futureProvinceSubtitle.textContent = `Estimated household range at age ${targetAge}`;
-      output.futureProvinceSummary.textContent = `${latestResult.province.label} at age ${targetAge}: estimated median ${formatMoney(wealthAtAge(targetAge, 50, selectedScale))}, with a broad 10th-90th range of ${formatMoney(wealthAtAge(targetAge, 10, selectedScale))} to ${formatMoney(wealthAtAge(targetAge, 90, selectedScale))}.`;
+      output.futureProvinceSubtitle.textContent = wording('Estimated household range at age {0}', '{0}岁时家庭净资产的估算区间', targetAge);
+      output.futureProvinceSummary.textContent = wording(
+        '{0} at age {1}: estimated median {2}, with a broad 10th-90th range of {3} to {4}.',
+        '{0}在{1}岁时的家庭净资产中位数估计为{2}。第10至第90百分位的估算范围约为{3}至{4}。',
+        provinceName(latestResult.province),
+        targetAge,
+        formatMoney(wealthAtAge(targetAge, 50, selectedScale)),
+        formatMoney(wealthAtAge(targetAge, 10, selectedScale)),
+        formatMoney(wealthAtAge(targetAge, 90, selectedScale))
+      );
     }
 
     function renderGenderIncomeChart() {
@@ -2155,7 +2269,11 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         maxY: maximum,
         xTicks: [21, 35, 50, 65, 85],
         descriptionId: 'genderIncomeDescription',
-        description: `Estimated employment-income medians and percentile bands by sex and age for ${latestResult.province.label}.`,
+        description: wording(
+          'Estimated employment-income medians and percentile bands by sex and age for {0}.',
+          '{0}按性别和年龄划分的就业收入中位数及百分位区间估算。',
+          provinceName(latestResult.province)
+        ),
       });
       svg.appendChild(svgElement('path', { d: areaPath(maleHigh, maleLow, frame), class: 'chart-area area-gender-male' }));
       svg.appendChild(svgElement('path', { d: areaPath(femaleHigh, femaleLow, frame), class: 'chart-area area-gender-female' }));
@@ -2172,12 +2290,26 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         r: 7,
         class: 'chart-user-dot',
       });
-      userPoint.appendChild(svgElement('title', {}, `Your entered income: ${formatMoney(latestResult.annualIncome)}`));
+      userPoint.appendChild(svgElement('title', {}, wording('Your entered income: {0}', '您输入的就业收入为{0}。', formatMoney(latestResult.annualIncome))));
       svg.appendChild(userPoint);
       const gap = selectedMale - selectedFemale;
-      output.genderIncomeSubtitle.textContent = `Official median anchors - ${latestResult.province.label} estimate`;
-      output.genderIncomeReadout.textContent = `Age ${selectedAge}: estimated men's median ${formatMoney(selectedMale)} and women's median ${formatMoney(selectedFemale)}, a difference of ${formatMoney(Math.abs(gap))}.`;
-      svg.setAttribute('aria-label', `Employment income by sex and age for ${latestResult.province.label}. At age ${selectedAge}, estimated men's median is ${formatMoney(selectedMale)} and women's median is ${formatMoney(selectedFemale)}.`);
+      output.genderIncomeSubtitle.textContent = wording('Official median anchors - {0} estimate', '依据官方中位数估算 · {0}', provinceName(latestResult.province));
+      output.genderIncomeReadout.textContent = wording(
+        'Age {0}: estimated men\'s median {1} and women\'s median {2}, a difference of {3}.',
+        '{0}岁时，男性就业收入中位数估计为{1}，女性为{2}，相差{3}。',
+        selectedAge,
+        formatMoney(selectedMale),
+        formatMoney(selectedFemale),
+        formatMoney(Math.abs(gap))
+      );
+      svg.setAttribute('aria-label', wording(
+        'Employment income by sex and age for {0}. At age {1}, estimated men\'s median is {2} and women\'s median is {3}.',
+        '{0}按性别和年龄划分的就业收入。{1}岁时，男性中位数估计为{2}，女性为{3}。',
+        provinceName(latestResult.province),
+        selectedAge,
+        formatMoney(selectedMale),
+        formatMoney(selectedFemale)
+      ));
     }
 
     function renderIncomeWealthChart() {
@@ -2199,7 +2331,11 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         xTicks: [0, maximumIncome * 0.33, maximumIncome * 0.66, maximumIncome],
         xFormat: formatCompact,
         descriptionId: 'incomeWealthDescription',
-        description: `Connected age path comparing median employment income and household net worth for ${latestResult.province.label}.`,
+        description: wording(
+          'Connected age path comparing median employment income and household net worth for {0}.',
+          '按年龄连接的数据点，对比{0}的个人就业收入中位数与家庭净资产中位数。',
+          provinceName(latestResult.province)
+        ),
       });
       svg.appendChild(svgElement('path', { d: linePath(points, frame), class: 'scatter-path' }));
       const labelAges = frame.width < 520
@@ -2208,14 +2344,14 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       points.forEach((point) => {
         if (!labelAges.has(point.age) || Math.abs(point.age - selectedAge) < 4) return;
         const dot = svgElement('circle', { cx: frame.x(point.x), cy: frame.y(point.y), r: 5, class: 'scatter-dot' });
-        dot.appendChild(svgElement('title', {}, `Age ${point.age}: income ${formatMoney(point.x)}, net worth ${formatMoney(point.y)}`));
+        dot.appendChild(svgElement('title', {}, wording('Age {0}: income {1}, net worth {2}', '{0}岁：收入{1}，净资产{2}。', point.age, formatMoney(point.x), formatMoney(point.y))));
         svg.appendChild(dot);
         svg.appendChild(svgElement('text', { x: frame.x(point.x) + 7, y: frame.y(point.y) - 7 }, String(point.age)));
       });
       const selectedIncome = incomeAtAge(selectedAge, 50, latestResult.incomeProvinceScale);
       const selectedWealth = wealthAtAge(selectedAge, 50, latestResult.provinceScale);
       const selectedDot = svgElement('circle', { cx: frame.x(selectedIncome), cy: frame.y(selectedWealth), r: 7, class: 'whisker-median' });
-      selectedDot.appendChild(svgElement('title', {}, `Selected age ${selectedAge}: income ${formatMoney(selectedIncome)}, net worth ${formatMoney(selectedWealth)}`));
+      selectedDot.appendChild(svgElement('title', {}, wording('Selected age {0}: income {1}, net worth {2}', '所选年龄为{0}岁：收入{1}，净资产{2}。', selectedAge, formatMoney(selectedIncome), formatMoney(selectedWealth))));
       svg.appendChild(selectedDot);
       svg.appendChild(svgElement('text', { x: frame.x(selectedIncome) + 8, y: frame.y(selectedWealth) - 8 }, String(selectedAge)));
       const userPoint = svgElement('circle', {
@@ -2224,13 +2360,23 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         r: 8,
         class: 'chart-user-dot',
       });
-      userPoint.appendChild(svgElement('title', {}, `Your profile: income ${formatMoney(latestResult.annualIncome)}, net worth ${formatMoney(latestResult.netWorth)}`));
+      userPoint.appendChild(svgElement('title', {}, wording('Your profile: income {0}, net worth {1}', '您输入的收入为{0}，净资产为{1}。', formatMoney(latestResult.annualIncome), formatMoney(latestResult.netWorth))));
       svg.appendChild(userPoint);
-      svg.appendChild(svgElement('text', { x: frame.width - frame.margin.right, y: frame.height - 4, 'text-anchor': 'end', class: 'chart-axis-title' }, 'Annual employment income'));
-      svg.appendChild(svgElement('text', { x: frame.margin.left, y: frame.margin.top - 7, class: 'chart-axis-title' }, 'Household net worth'));
-      output.incomeWealthSubtitle.textContent = `Connected age path - ${latestResult.province.label}`;
-      output.incomeWealthSummary.textContent = `At age ${selectedAge}, the paired medians are ${formatMoney(selectedIncome)} in employment income and ${formatMoney(selectedWealth)} in household net worth. Your entered profile is marked separately.`;
-      svg.setAttribute('aria-label', `Median employment income versus household net worth by age for ${latestResult.province.label}, with the entered profile marked.`);
+      svg.appendChild(svgElement('text', { x: frame.width - frame.margin.right, y: frame.height - 4, 'text-anchor': 'end', class: 'chart-axis-title' }, wording('Annual employment income', '年度就业收入')));
+      svg.appendChild(svgElement('text', { x: frame.margin.left, y: frame.margin.top - 7, class: 'chart-axis-title' }, wording('Household net worth', '家庭净资产')));
+      output.incomeWealthSubtitle.textContent = wording('Connected age path - {0}', '{0}各年龄的收入与净资产', provinceName(latestResult.province));
+      output.incomeWealthSummary.textContent = wording(
+        'At age {0}, the paired medians are {1} in employment income and {2} in household net worth. Your entered profile is marked separately.',
+        '{0}岁时，个人就业收入中位数为{1}，家庭净资产中位数为{2}。图上另行标出了您输入的数据。',
+        selectedAge,
+        formatMoney(selectedIncome),
+        formatMoney(selectedWealth)
+      );
+      svg.setAttribute('aria-label', wording(
+        'Median employment income versus household net worth by age for {0}, with the entered profile marked.',
+        '{0}各年龄段个人就业收入与家庭净资产的中位数对照，另有标记显示您输入的数据。',
+        provinceName(latestResult.province)
+      ));
     }
 
     function renderProvinceChart() {
@@ -2245,7 +2391,12 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           button.type = 'button';
           button.className = 'province-row';
           button.dataset.provinceKey = province.key;
-          button.setAttribute('aria-label', `${province.label}: median family net worth ${formatMoney(province.median)}. Select for comparison.`);
+          button.setAttribute('aria-label', wording(
+            '{0}: median family net worth {1}. Select for comparison.',
+            '{0}的家庭净资产中位数为{1}。选择此地区进行比较。',
+            provinceName(province),
+            formatMoney(province.median)
+          ));
 
           const code = document.createElement('span');
           code.className = 'province-code';
@@ -2275,22 +2426,26 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 
       const difference = latestResult.province.median - nationalMedian;
       if (latestResult.provinceKey === 'canada') {
-        output.provinceChartSummary.textContent = `Canada median family net worth: ${formatMoney(nationalMedian)}.`;
+        output.provinceChartSummary.textContent = wording('Canada median family net worth: {0}.', '加拿大家庭净资产中位数为{0}。', formatMoney(nationalMedian));
       } else {
-        output.provinceChartSummary.textContent = `${latestResult.province.label}: ${formatMoney(latestResult.province.median)}, or ${formatMoney(Math.abs(difference))} ${difference >= 0 ? 'above' : 'below'} the Canada median.`;
+        output.provinceChartSummary.textContent = wording('{0}: {1}, or {2} {3} the Canada median.', '{0}的家庭净资产中位数为{1}，比全国中位数{3}{2}。', provinceName(latestResult.province), formatMoney(latestResult.province.median), formatMoney(Math.abs(difference)), difference >= 0 ? wording('above', '高') : wording('below', '低'));
       }
     }
 
     function renderCompositionChart() {
       if (!latestResult || !output.assetDonut) return;
       if (inputMode === 'total') {
-        output.assetTotalLabel.textContent = 'Net worth';
+        output.assetTotalLabel.textContent = wording('Net worth', '净资产');
         output.assetTotal.textContent = formatCompact(latestResult.netWorth);
         output.assetDonut.style.background = latestResult.netWorth < 0 ? '#b74832' : 'var(--green)';
-        output.assetDonut.setAttribute('aria-label', `Direct net worth entered: ${formatMoney(latestResult.netWorth)}. Asset composition is unavailable.`);
+        output.assetDonut.setAttribute('aria-label', wording(
+          'Direct net worth entered: {0}. Asset composition is unavailable.',
+          '直接输入的净资产为{0}，无法据此判断资产构成。',
+          formatMoney(latestResult.netWorth)
+        ));
         output.compositionLegend.hidden = true;
         output.debtMeter.hidden = true;
-        output.compositionMessage.textContent = 'Switch to Build from details to see how assets and debts make up this total.';
+        output.compositionMessage.textContent = wording('Switch to Build from details to see how assets and debts make up this total.', '选择按明细计算，即可查看资产和负债如何组成这笔家庭净资产。');
         return;
       }
 
@@ -2304,12 +2459,20 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       const homeEnd = investmentShare + homeShare;
       const debtShare = totalAssets > 0 ? (debts / totalAssets) * 100 : 0;
 
-      output.assetTotalLabel.textContent = 'Total assets';
+      output.assetTotalLabel.textContent = wording('Total assets', '总资产');
       output.assetTotal.textContent = formatCompact(totalAssets);
       output.assetDonut.style.background = totalAssets > 0
         ? `conic-gradient(var(--green) 0 ${investmentShare}%, var(--gold-soft) ${investmentShare}% ${homeEnd}%, var(--sage) ${homeEnd}% 100%)`
         : 'var(--bg-warm)';
-      output.assetDonut.setAttribute('aria-label', `Assets total ${formatMoney(totalAssets)}: ${formatMoney(investments)} cash and investments, ${formatMoney(home)} home equity, and ${formatMoney(other)} other assets. Debts of ${formatMoney(debts)} are subtracted.`);
+      output.assetDonut.setAttribute('aria-label', wording(
+        'Assets total {0}: {1} cash and investments, {2} home equity, and {3} other assets. Debts of {4} are subtracted.',
+        '总资产为{0}，其中现金和投资为{1}，房产净值为{2}，其他资产为{3}。计算净资产时扣除负债{4}。',
+        formatMoney(totalAssets),
+        formatMoney(investments),
+        formatMoney(home),
+        formatMoney(other),
+        formatMoney(debts)
+      ));
       output.compositionLegend.hidden = false;
       output.debtMeter.hidden = false;
       output.mixInvestments.textContent = formatCompact(investments);
@@ -2318,7 +2481,12 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       output.mixDebts.textContent = formatCompact(debts);
       output.debtRatio.textContent = `${Math.round(debtShare)}%`;
       output.debtFill.style.width = `${clamp(debtShare, 0, 100)}%`;
-      output.compositionMessage.textContent = `After subtracting ${formatMoney(debts)} in debt, estimated household net worth is ${formatMoney(latestResult.netWorth)}.`;
+      output.compositionMessage.textContent = wording(
+        'After subtracting {0} in debt, estimated household net worth is {1}.',
+        '扣除{0}的负债后，家庭净资产估计为{1}。',
+        formatMoney(debts),
+        formatMoney(latestResult.netWorth)
+      );
     }
 
     function renderAgeDrivenCharts() {
@@ -2367,8 +2535,8 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
     function contextDetails(context, result) {
       if (context === 'province') {
         return {
-          label: result.province.short,
-          longLabel: result.province.label,
+          label: wording(result.province.short, result.province.zh),
+          longLabel: provinceName(result.province),
           scale: result.provinceScale,
           percentile: result.provincePercentile,
           median: result.province.median,
@@ -2376,16 +2544,16 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       }
       if (context === 'age') {
         return {
-          label: `Age ${result.age.label}`,
-          longLabel: `households led by someone age ${result.age.label}`,
+          label: wording('Age {0}', '{0}年龄组', wording(result.age.label, result.age.zh)),
+          longLabel: wording('households led by someone age {0}', '主要收入者{0}的家庭', wording(result.age.label, result.age.zh)),
           scale: result.ageScale,
           percentile: result.agePercentile,
           median: result.age.median,
         };
       }
       return {
-        label: 'Canada',
-        longLabel: 'Canada overall',
+        label: wording('Canada', '全国'),
+        longLabel: wording('Canada overall', '加拿大全国家庭'),
         scale: 1,
         percentile: result.nationalPercentile,
         median: nationalMedian,
@@ -2406,16 +2574,25 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       const context = contextDetails(activeContext, latestResult);
       const percentile = context.percentile;
       const difference = latestResult.netWorth - context.median;
-      const comparison = difference >= 0 ? 'above' : 'below';
+      const comparison = difference >= 0 ? wording('above', '高') : wording('below', '低');
       const markerPosition = clamp(percentile, 2, 98);
 
       output.percentile.textContent = ordinal(percentile);
-      output.percentileLabel.textContent = `${context.label} illustrative band`;
+      output.percentileLabel.textContent = wording('{0} illustrative band', '{0}百分位区间（估算）', context.label);
       output.rankMarker.style.left = `${markerPosition}%`;
       output.rankMarkerLabel.textContent = ordinal(percentile);
       output.rankMeter.setAttribute('aria-valuenow', percentile.toFixed(1));
-      output.rankMeter.setAttribute('aria-valuetext', `${ordinal(percentile)} percentile compared with ${context.longLabel}`);
-      output.contextSummary.textContent = `${formatMoney(latestResult.netWorth)} is ${formatMoney(Math.abs(difference))} ${comparison} the ${context.label} median of ${formatMoney(context.median)}. The AF model places it in the ${ordinal(percentile)} percentile band; this is not a measured rank.`;
+      output.rankMeter.setAttribute('aria-valuetext', wording('{0} percentile compared with {1}', '与{1}比较，估计在第{0}百分位区间。', ordinal(percentile), context.longLabel));
+      output.contextSummary.textContent = wording(
+        '{0} is {1} {2} the {3} median of {4}. The AF model places it in the {5} percentile band; this is not a measured rank.',
+        '家庭净资产为{0}，比{3}中位数（{4}）{2}{1}。AF 模型估计为第{5}百分位区间，实际排名可能有所不同。',
+        formatMoney(latestResult.netWorth),
+        formatMoney(Math.abs(difference)),
+        comparison,
+        context.label,
+        formatMoney(context.median),
+        ordinal(percentile)
+      );
       output.benchmark25.textContent = formatCompact(estimateThreshold(25) * context.scale);
       output.benchmarkMedian.textContent = formatCompact(estimateThreshold(50) * context.scale);
       output.benchmarkTop20.textContent = formatCompact(estimateThreshold(80) * context.scale);
@@ -2460,13 +2637,21 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       output.provincePercentile.textContent = ordinal(provincePercentile);
       output.agePercentile.textContent = ordinal(agePercentile);
       output.incomePercentile.textContent = ordinal(incomePercentile);
-      output.provinceMetricLabel.textContent = selectedProvince.short === 'Canada' ? 'Canada comparison' : `${selectedProvince.short} estimate`;
-      output.ageMetricLabel.textContent = `Age ${age.label} peers`;
-      output.incomeMetricLabel.textContent = `Illustrative age ${ageValue} income band`;
-      output.ageGroupHint.textContent = `Compared with households led by someone age ${age.label}.`;
+      output.provinceMetricLabel.textContent = selectedProvince.short === 'Canada' ? wording('Canada comparison', '全国比较') : wording('{0} estimate', '{0}估算', wording(selectedProvince.short, selectedProvince.zh));
+      output.ageMetricLabel.textContent = wording('Age {0} peers', '{0}同龄家庭', wording(age.label, age.zh));
+      output.incomeMetricLabel.textContent = wording('Illustrative age {0} income band', '{0}岁就业收入估算区间', ageValue);
+      output.ageGroupHint.textContent = wording('Compared with households led by someone age {0}.', '参照组为主要收入者{0}的家庭。', wording(age.label, age.zh));
       output.caption.textContent = nationalPercentile >= 50
-        ? `The AF model places this example in the ${ordinal(nationalPercentile)} national percentile band. Sources are from 2023 and Q4 2024.`
-        : `The AF model places this example in the ${ordinal(nationalPercentile)} national percentile band. Low-end anchors are illustrative, not observed data.`;
+        ? wording(
+          'The AF model places this example in the {0} national percentile band. Sources are from 2023 and Q4 2024.',
+          'AF 模型估计，此例的家庭净资产在全国第{0}百分位区间。参考数据来自2023年和2024年第四季度。',
+          ordinal(nationalPercentile)
+        )
+        : wording(
+          'The AF model places this example in the {0} national percentile band. Low-end anchors are illustrative, not observed data.',
+          'AF 模型估计，此例的家庭净资产在全国第{0}百分位区间。模型低端的参考值为示例假设，并非实测数据。',
+          ordinal(nationalPercentile)
+        );
 
       if (inputMode === 'details') {
         document.getElementById('wealthDirectTotal').value = Math.round(netWorth);
@@ -2506,8 +2691,8 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       const maximum = Math.max(Math.abs(latestResult.netWorth), Math.max(0, projected), targetPeer.median, 1);
 
       const formattedReturn = Number.isInteger(realReturnPercent) ? realReturnPercent.toFixed(0) : realReturnPercent.toFixed(1);
-      output.realReturnHelp.textContent = `${formattedReturn}% is the assumed annual return after inflation.`;
-      output.projectionHorizon.textContent = `At age ${targetAge} - ${years} ${years === 1 ? 'year' : 'years'}`;
+      output.realReturnHelp.textContent = wording('{0}% is the assumed annual return after inflation.', '假设扣除通胀后的年回报率为{0}%。', formattedReturn);
+      output.projectionHorizon.textContent = wording('At age {0} - {1} {2}', '目标年龄为{0}岁，距今{1}年。', targetAge, years, years === 1 ? 'year' : 'years');
       showMoney(output.projectedNetWorth, projected);
       output.projectedPercentile.textContent = ordinal(projectedPercentile);
       showMoney(output.projectedContributions, contributions);
@@ -2571,18 +2756,21 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       renderAgeDrivenCharts();
     }
     output.ageChart.addEventListener('click', setChartAgeFromPointer);
-    document.addEventListener('af:languagechange', event => {
-      const next = event.detail.language !== 'en';
-      if (next === explicitCurrency) return;
-      explicitCurrency = next;
+    function updateLanguage(language) {
+      calculatorLanguage = language;
+      // Province buttons keep focus during normal edits; rebuild their labels when the language changes.
+      output.provinceBars.replaceChildren();
       updateDashboard();
+    }
+    document.addEventListener('af:languagechange', event => {
+      if (event.detail.language !== calculatorLanguage) updateLanguage(event.detail.language);
     });
     let chartResizeTimer;
     window.addEventListener('resize', () => {
       window.clearTimeout(chartResizeTimer);
       chartResizeTimer = window.setTimeout(updateCharts, 100);
     });
-    updateDashboard();
+    updateLanguage(calculatorLanguage);
   })();
 
   (function(){

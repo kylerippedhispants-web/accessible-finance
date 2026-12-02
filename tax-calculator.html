@@ -390,10 +390,10 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       </div>
       <section class="calc-results" id="tax-results" aria-label="Income tax results" aria-live="polite" tabindex="-1">
         <div>
-          <div class="result-kicker" id="resultLocation">Ontario estimate</div>
+          <div class="result-kicker" id="resultLocation" data-calculator-copy>Ontario estimate</div>
           <p class="result-sub"><strong>Income tax before credits</strong></p>
           <div class="total-tax notranslate" translate="no" id="totalTax">$0</div>
-          <p class="result-sub" id="summaryText">Estimated bracket tax on $0 of income.</p>
+          <p class="result-sub" id="summaryText" data-calculator-copy>Estimated bracket tax on $0 of income.</p>
         </div>
         <p class="result-sub result-limit"><strong>This is not take-home pay.</strong> Results omit tax credits (including the basic personal amount), CPP/QPP, EI, provincial surtaxes and premiums. The remaining-income figure subtracts only modeled tax and entered RRSP/TFSA contributions.</p>
         <div class="tax-stack" aria-hidden="true">
@@ -452,7 +452,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
                 <th>Estimate</th>
               </tr>
             </thead>
-            <tbody id="breakdownRows"></tbody>
+            <tbody id="breakdownRows" data-calculator-copy></tbody>
           </table>
         </div>
         <p class="source-note">Sources: <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html" target="_blank" rel="noopener noreferrer">CRA 2026 federal and provincial/territorial brackets</a>, <a href="https://budget.canada.ca/2025/report-rapport/anx1-en.html" target="_blank" rel="noopener noreferrer">Budget 2025 cancellation of the proposed capital-gains inclusion-rate increase</a>, <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses.html" target="_blank" rel="noopener noreferrer">CRA capital-gain calculation guidance</a>, <a href="https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/" target="_blank" rel="noopener noreferrer">Revenu Quebec 2026 rates</a>, <a href="https://www.canada.ca/en/department-finance/programs/federal-transfers/quebec-abatement.html" target="_blank" rel="noopener noreferrer">Quebec abatement</a>, and <a href="https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html" target="_blank" rel="noopener noreferrer">CRA RRSP and TFSA dollar limits</a>.</p>
@@ -691,12 +691,19 @@ function marginalRate(income, brackets) {
   return brackets.find((bracket) => income <= bracket.upTo).rate;
 }
 
-function rateRange(income, brackets) {
+function rateRange(income, brackets, chinese) {
   let lower = 0;
   const bracket = brackets.find((item) => income <= item.upTo) || brackets[brackets.length - 1];
   for (const item of brackets) {
     if (item === bracket) break;
     lower = item.upTo;
+  }
+  if (chinese) {
+    const rate = percentFormatter.format(bracket.rate);
+    const from = moneyFormatter.format(lower);
+    return Number.isFinite(bracket.upTo)
+      ? `超过 ${from} 且不超过 ${moneyFormatter.format(bracket.upTo)} 的部分按 ${rate} 计税`
+      : `超过 ${from} 的部分按 ${rate} 计税`;
   }
   const upper = Number.isFinite(bracket.upTo) ? moneyFormatter.format(bracket.upTo) : 'unlimited';
   return `${percentFormatter.format(bracket.rate)} on income over ${moneyFormatter.format(lower)} up to ${upper}`;
@@ -721,7 +728,15 @@ function calculateTax(income, province) {
   return { baseFederal, abatement, federal, provincial, total };
 }
 
+const chineseProvinceNames = {
+  AB: '艾伯塔省', BC: '不列颠哥伦比亚省', MB: '曼尼托巴省', NB: '新不伦瑞克省',
+  NL: '纽芬兰与拉布拉多省', NS: '新斯科舍省', NT: '西北地区', NU: '努纳武特地区',
+  ON: '安大略省', PE: '爱德华王子岛省', QC: '魁北克省', SK: '萨斯喀彻温省', YT: '育空地区',
+};
+
 function updateCalculator() {
+  const chinese = document.documentElement.dataset.translationTarget === 'zh-CN';
+  const copy = (en, zh) => chinese ? zh : en;
   const income = getIncome();
   const capitalGain = getMoneyInput('capitalGainInput');
   const taxableCapitalGain = capitalGain * CAPITAL_GAINS_INCLUSION_RATE;
@@ -746,11 +761,18 @@ function updateCalculator() {
   const federalShare = total > 0 ? (federal / total) * 100 : 0;
   const provinceShare = total > 0 ? (provincial / total) * 100 : 0;
 
-  document.getElementById('resultLocation').textContent = `${province.name} estimate`;
+  const provinceName = chinese ? chineseProvinceNames[provinceCode] : province.name;
+  document.getElementById('resultLocation').textContent = copy(`${provinceName} estimate`, `${provinceName}税额估算`);
   document.getElementById('totalTax').textContent = moneyFormatter.format(total);
   document.getElementById('summaryText').textContent = capitalGain > 0
-    ? `Estimated bracket tax on ${moneyFormatter.format(taxableIncome)} of taxable income, including ${moneyFormatter.format(taxableCapitalGain)} from the entered capital gain.`
-    : `Estimated bracket tax on ${moneyFormatter.format(taxableIncome)} of taxable income after ${moneyFormatter.format(rrsp)} in RRSP deductions.`;
+    ? copy(
+      `Estimated bracket tax on ${moneyFormatter.format(taxableIncome)} of taxable income, including ${moneyFormatter.format(taxableCapitalGain)} from the entered capital gain.`,
+      `税额按 ${moneyFormatter.format(taxableIncome)} 的应税收入分档估算，其中包括 ${moneyFormatter.format(taxableCapitalGain)} 的应税资本收益。`,
+    )
+    : copy(
+      `Estimated bracket tax on ${moneyFormatter.format(taxableIncome)} of taxable income after ${moneyFormatter.format(rrsp)} in RRSP deductions.`,
+      `扣除 ${moneyFormatter.format(rrsp)} 的 RRSP 抵扣额后，按 ${moneyFormatter.format(taxableIncome)} 的应税收入分档估算税额。`,
+    );
   document.getElementById('afterTax').textContent = moneyFormatter.format(afterTax);
   document.getElementById('taxableIncomeValue').textContent = moneyFormatter.format(taxableIncome);
   document.getElementById('taxableCapitalGain').textContent = moneyFormatter.format(taxableCapitalGain);
@@ -764,18 +786,18 @@ function updateCalculator() {
   document.getElementById('provincialBar').style.width = `${provinceShare}%`;
 
   const rows = [
-    ['Ordinary income entered', 'Before any RRSP deduction in this calculator', moneyFormatter.format(income)],
-    ['Net realized capital gain', 'Gain entered after current-year capital losses', moneyFormatter.format(capitalGain)],
-    ['Taxable capital gain', `${percentFormatter.format(CAPITAL_GAINS_INCLUSION_RATE)} inclusion rate`, moneyFormatter.format(taxableCapitalGain)],
-    ['RRSP deduction applied', 'Reduces taxable income for this estimate', `-${moneyFormatter.format(rrsp)}`],
-    ['Taxable income', 'Ordinary income plus taxable capital gain, minus RRSP deduction', moneyFormatter.format(taxableIncome)],
-    ['Federal bracket tax', rateRange(taxableIncome, FEDERAL_BRACKETS), moneyFormatter.format(baseFederal)],
-    province.abatement ? ['Quebec federal abatement', '16.5% reduction to federal bracket tax', `-${moneyFormatter.format(abatement)}`] : null,
-    [`${province.name} bracket tax`, rateRange(taxableIncome, province.brackets), moneyFormatter.format(provincial)],
-    ['Tax attributable to capital gain', 'Difference from the same estimate without the entered gain', moneyFormatter.format(capitalGainsTax)],
-    ['RRSP bracket-tax reduction', 'Difference between tax before and after the RRSP deduction', moneyFormatter.format(rrspSavings)],
-    ['TFSA contribution', 'Tracked only; no current-year income-tax deduction', moneyFormatter.format(tfsa)],
-    ['Total estimate', 'Federal plus provincial or territorial bracket tax', moneyFormatter.format(total)]
+    [copy('Ordinary income entered', '填报的普通收入'), copy('Before any RRSP deduction in this calculator', '扣除 RRSP 抵扣额前的金额'), moneyFormatter.format(income)],
+    [copy('Net realized capital gain', '已实现资本净收益'), copy('Gain entered after current-year capital losses', '填报的资本收益已扣除本年度资本损失'), moneyFormatter.format(capitalGain)],
+    [copy('Taxable capital gain', '应税资本收益'), copy(`${percentFormatter.format(CAPITAL_GAINS_INCLUSION_RATE)} inclusion rate`, `计入应税收入的比例为 ${percentFormatter.format(CAPITAL_GAINS_INCLUSION_RATE)}`), moneyFormatter.format(taxableCapitalGain)],
+    [copy('RRSP deduction applied', '已采用的 RRSP 抵扣额'), copy('Reduces taxable income for this estimate', '在本次估算中从应税收入中扣除'), `-${moneyFormatter.format(rrsp)}`],
+    [copy('Taxable income', '应税收入'), copy('Ordinary income plus taxable capital gain, minus RRSP deduction', '普通收入加上应税资本收益，再减去 RRSP 抵扣额'), moneyFormatter.format(taxableIncome)],
+    [copy('Federal bracket tax', '联邦分档税额'), rateRange(taxableIncome, FEDERAL_BRACKETS, chinese), moneyFormatter.format(baseFederal)],
+    province.abatement ? [copy('Quebec federal abatement', '魁北克联邦税减免'), copy('16.5% reduction to federal bracket tax', '按联邦分档税额的 16.5% 减免'), `-${moneyFormatter.format(abatement)}`] : null,
+    [copy(`${provinceName} bracket tax`, `${provinceName}分档税额`), rateRange(taxableIncome, province.brackets, chinese), moneyFormatter.format(provincial)],
+    [copy('Tax attributable to capital gain', '资本收益增加的税额'), copy('Difference from the same estimate without the entered gain', '与未计入这笔资本收益时的估算税额之差'), moneyFormatter.format(capitalGainsTax)],
+    [copy('RRSP bracket-tax reduction', 'RRSP 抵扣节省的税额'), copy('Difference between tax before and after the RRSP deduction', '采用 RRSP 抵扣额前后的税额之差'), moneyFormatter.format(rrspSavings)],
+    [copy('TFSA contribution', 'TFSA 供款'), copy('Tracked only; no current-year income-tax deduction', '仅记录供款金额，不抵扣本年度所得税'), moneyFormatter.format(tfsa)],
+    [copy('Total estimate', '预计税额合计'), copy('Federal plus provincial or territorial bracket tax', '联邦与省或地区分档所得税之和'), moneyFormatter.format(total)]
   ].filter(Boolean);
 
   document.getElementById('breakdownRows').innerHTML = rows.map(([layer, note, value]) => (

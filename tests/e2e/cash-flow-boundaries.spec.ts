@@ -19,8 +19,8 @@ test('the cash-flow chart identifies Canadian dollars for translation and keeps 
   await name.fill('交通');
   await amount.fill('168.50');
   await other.click();
-  await expect(page.locator('#af-flow-detail-amount')).toContainText('CAD 168.50 per month');
-  await page.getByRole('radio', { name: 'Per CAD 100 of income' }).check();
+  await expect(page.locator('#af-flow-detail-amount')).toContainText('每月 CAD 168.50');
+  await page.getByRole('radio', { name: '每 CAD 100 收入' }).check();
   await expect(other).toContainText('CAD 3.37');
   await page.evaluate(() => document.dispatchEvent(new CustomEvent('af:languagechange', { detail: { language: 'en' } })));
   await expect(other).toContainText('$3.37');

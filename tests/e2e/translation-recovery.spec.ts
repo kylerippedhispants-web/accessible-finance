@@ -96,3 +96,32 @@ test('a late text response clears the failure notice when the actual page is tra
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
   await expect(page.locator('#af-translation-status')).toBeEmpty();
 });
+
+test('returning to English while the widget is building its menu keeps the edited amount', async ({ page }) => {
+  await page.route(widgetUrl, route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      window.google = { translate: { TranslateElement: function (_options, id) {
+        document.documentElement.dataset.testWidgetInitialized = 'true';
+        document.addEventListener('test-options-ready', () => {
+          const combo = document.createElement('select');
+          combo.className = 'goog-te-combo';
+          combo.add(new Option('Chinese', 'zh-CN'));
+          combo.add(new Option('English', 'en'));
+          document.getElementById(id).append(combo);
+        }, { once: true });
+      } } };
+      window.googleTranslateElementInit();
+    `,
+  }));
+  await page.goto('/#flow-example');
+  const income = page.locator('#af-budget-income');
+  await income.fill('4321');
+  await selectLanguage(page, 'zh-CN');
+  await expect(page.locator('html')).toHaveAttribute('data-test-widget-initialized', 'true');
+  await selectLanguage(page, 'en');
+  await expect(income).toHaveValue('4321');
+  await page.evaluate(() => document.dispatchEvent(new Event('test-options-ready')));
+  await expect(page.locator('.goog-te-combo')).toHaveValue('en');
+  await expect(income).toHaveValue('4321');
+});

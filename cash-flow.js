@@ -60,6 +60,14 @@
 
   if (!elements.form || !elements.chart) return;
 
+  const mapMessages = [
+    [elements.chartEmpty, '输入收入或支出金额后，即可查看资金流向图。'],
+    [elements.chartLoading, '正在加载资金流向图。上方已显示计算结果。'],
+    [elements.chartError.querySelector('p'), '资金流向图加载失败。你仍可查看总额和现金流明细表。'],
+    [elements.chartRetry, '重新加载资金流向图'],
+    [document.getElementById('sankeyTitle'), '收入与支出流向图'],
+  ].map(([node, chinese]) => ({ node, chinese, english: node.textContent }));
+
   function cloneDefaults() {
     return JSON.parse(JSON.stringify(defaultPlan));
   }
@@ -109,6 +117,12 @@
 
   let state = loadState();
   let moneyLanguage = document.documentElement.dataset.translationTarget || 'en';
+  const sampleNames = {
+    'income-salary': '税后工资', 'income-side': '副业收入', 'income-other': '其他收入',
+    'expense-housing': '住房', 'expense-groceries': '日常食品', 'expense-transport': '交通',
+    'expense-utilities': '水电等公用事业费', 'expense-debt': '还债', 'expense-lifestyle': '休闲生活',
+    'expense-savings': '储蓄和投资', 'expense-other': '其他支出',
+  };
   let redrawTimer = null;
   let lastChartWidth = 0;
   const mapDetails = document.getElementById('cashFlowMap');
@@ -208,6 +222,16 @@
     return moneyLanguage === 'en' ? (state.currency === 'USD' ? 'en-US' : 'en-CA') : moneyLanguage;
   }
 
+  function text(english, chinese) {
+    return moneyLanguage === 'zh-CN' ? chinese : english;
+  }
+
+  function displayName(row, type) {
+    const sample = defaultPlan[type].find(item => item.id === row.id);
+    if (sample && row.name === sample.name) return text(sample.name, sampleNames[row.id]);
+    return row.name;
+  }
+
   function formatMoney(value, options) {
     const absolute = Math.abs(value);
     const showCents = absolute > 0 && absolute < 100;
@@ -240,35 +264,70 @@
   }
 
   function rowMarkup(row, type, index) {
-    const groupName = type === 'income' ? 'Income' : 'Expense';
-    const rowName = row.name.trim() || `${groupName} category ${index + 1}`;
-    const longNameClass = row.name.trim().length > 16 ? ' flow-name-long' : '';
     return `
       <div class="flow-row" data-row-id="${escapeHtml(row.id)}">
-        <label class="sr-only" for="${type}-name-${index}">${groupName} category ${index + 1} name</label>
-        <input class="flow-name${longNameClass}" id="${type}-name-${index}" type="text" maxlength="48" value="${escapeHtml(row.name)}" data-type="${type}" data-field="name" data-id="${escapeHtml(row.id)}" aria-label="${groupName} category ${index + 1} name">
+        <label class="sr-only" for="${type}-name-${index}"></label>
+        <input class="flow-name" id="${type}-name-${index}" type="text" maxlength="48" data-type="${type}" data-field="name" data-id="${escapeHtml(row.id)}">
         <div class="amount-wrap">
           <span class="amount-symbol notranslate" translate="no" aria-hidden="true">$</span>
-          <label class="sr-only" for="${type}-amount-${index}">${escapeHtml(rowName)} amount</label>
-          <input class="flow-amount" id="${type}-amount-${index}" type="number" inputmode="decimal" min="0" step="10" value="${row.amount || ''}" data-type="${type}" data-field="amount" data-id="${escapeHtml(row.id)}" aria-label="${escapeHtml(rowName)} amount">
+          <label class="sr-only" for="${type}-amount-${index}"></label>
+          <input class="flow-amount" id="${type}-amount-${index}" type="number" inputmode="decimal" min="0" step="10" value="${row.amount || ''}" data-type="${type}" data-field="amount" data-id="${escapeHtml(row.id)}">
         </div>
-        <button class="remove-row" type="button" data-remove="${type}" data-id="${escapeHtml(row.id)}" aria-label="Remove ${escapeHtml(rowName)}" title="Remove category">&times;</button>
-        ${type === 'expenses' ? `<label class="flow-kind-label" for="${type}-kind-${index}">Type
-          <select id="${type}-kind-${index}" class="flow-kind" data-type="${type}" data-field="kind" data-id="${escapeHtml(row.id)}" aria-label="${escapeHtml(rowName)} type">
-            <option value="spending"${row.kind === 'spending' ? ' selected' : ''}>Spending</option>
-            <option value="saving"${row.kind === 'saving' ? ' selected' : ''}>Saving / investing</option>
-            <option value="debt"${row.kind === 'debt' ? ' selected' : ''}>Debt payment</option>
+        <button class="remove-row" type="button" data-remove="${type}" data-id="${escapeHtml(row.id)}">&times;</button>
+        ${type === 'expenses' ? `<label class="flow-kind-label" for="${type}-kind-${index}"><span></span>
+          <select id="${type}-kind-${index}" class="flow-kind" data-type="${type}" data-field="kind" data-id="${escapeHtml(row.id)}">
+            <option value="spending"${row.kind === 'spending' ? ' selected' : ''}></option>
+            <option value="saving"${row.kind === 'saving' ? ' selected' : ''}></option>
+            <option value="debt"${row.kind === 'debt' ? ' selected' : ''}></option>
           </select></label>` : ''}
       </div>`;
+  }
+
+  function rowLabels(type) {
+    const container = type === 'income' ? elements.incomeRows : elements.expenseRows;
+    const group = type === 'income' ? text('Income', '收入') : text('Expense', '支出');
+    state[type].forEach((row, index) => {
+      const element = container.children[index];
+      const input = element.querySelector('.flow-name');
+      const name = displayName(row, type);
+      if (input.value !== name) input.value = name;
+      const label = text(`${group} category ${index + 1} name`, `第 ${index + 1} 个${group}类别的名称`);
+      element.querySelector('label').textContent = label;
+      input.setAttribute('aria-label', label);
+      const kind = element.querySelector('.flow-kind-label');
+      if (kind) {
+        kind.querySelector('span').textContent = text('Type', '类型');
+        for (const option of kind.querySelectorAll('option')) option.textContent = kindLabel(option.value);
+      }
+      element.querySelector('.remove-row').title = text('Remove category', '删除类别');
+      updateNamedControls(input, name.trim() || text(`${group} category ${index + 1}`, `${group}类别 ${index + 1}`));
+    });
+  }
+
+  function kindLabel(kind) {
+    if (kind === 'saving') return text('Saving / investing', '储蓄和投资');
+    if (kind === 'debt') return text('Debt payment', '偿还债务');
+    return text('Spending', '日常开支');
+  }
+
+  function updateNamedControls(input, name) {
+    const row = input.closest('.flow-row');
+    input.classList.toggle('flow-name-long', input.value.trim().length > 16);
+    const amountLabel = text(`${name} amount`, `${name}金额`);
+    row.querySelector('.amount-wrap label').textContent = amountLabel;
+    row.querySelector('.flow-amount').setAttribute('aria-label', amountLabel);
+    row.querySelector('.flow-kind')?.setAttribute('aria-label', text(`${name} type`, `${name}类型`));
+    row.querySelector('.remove-row').setAttribute('aria-label', text(`Remove ${name}`, `删除${name}`));
   }
 
   function renderRows(type, focusId) {
     const rows = type === 'income' ? state.income : state.expenses;
     const container = type === 'income' ? elements.incomeRows : elements.expenseRows;
     container.innerHTML = rows.map((row, index) => rowMarkup(row, type, index)).join('');
+    rowLabels(type);
     const addButton = type === 'income' ? elements.addIncome : elements.addExpense;
     addButton.disabled = rows.length >= maximumRows;
-    addButton.title = rows.length >= maximumRows ? `Maximum ${maximumRows} categories` : '';
+    addButton.title = rows.length >= maximumRows ? text(`Maximum ${maximumRows} categories`, `最多可添加 ${maximumRows} 个类别`) : '';
 
     if (focusId) {
       window.requestAnimationFrame(() => {
@@ -299,13 +358,9 @@
     const input = event.target.closest('[data-field][data-type][data-id]');
     if (!input) return;
     if (input.dataset.field === 'name') {
-      const row = input.closest('.flow-row');
-      const groupName = input.dataset.type === 'income' ? 'Income' : 'Expense';
-      const name = input.value.trim() || `${groupName} category`;
-      input.classList.toggle('flow-name-long', input.value.trim().length > 16);
-      row?.querySelector('.flow-amount')?.setAttribute('aria-label', `${name} amount`);
-      row?.querySelector('.flow-kind')?.setAttribute('aria-label', `${name} type`);
-      row?.querySelector('.remove-row')?.setAttribute('aria-label', `Remove ${name}`);
+      const fallback = input.dataset.type === 'income' ? text('Income category', '收入类别') : text('Expense category', '支出类别');
+      const name = input.value.trim() || fallback;
+      updateNamedControls(input, name);
     }
     updateRow(input.dataset.type, input.dataset.id, input.dataset.field, input.value);
   }
@@ -317,12 +372,12 @@
     const key = type === 'income' ? 'income' : 'expenses';
     const removedIndex = state[key].findIndex((row) => row.id === button.dataset.id);
     if (removedIndex < 0) return;
-    const removedName = state[key][removedIndex].name.trim() || (key === 'income' ? 'Income category' : 'Expense category');
+    const removedName = displayName(state[key][removedIndex], key).trim() || (key === 'income' ? text('Income category', '收入类别') : text('Expense category', '支出类别'));
     state[key] = state[key].filter((row) => row.id !== button.dataset.id);
     const nextRow = state[key][Math.min(removedIndex, state[key].length - 1)];
     renderRows(type, nextRow?.id);
     if (!nextRow) (key === 'income' ? elements.addIncome : elements.addExpense).focus();
-    if (elements.notice) elements.notice.textContent = `${removedName} removed.`;
+    if (elements.notice) elements.notice.textContent = text(`${removedName} removed.`, `已删除“${removedName}”。`);
     updateOutputs();
   }
 
@@ -330,7 +385,7 @@
     const key = type === 'income' ? 'income' : 'expenses';
     if (state[key].length >= maximumRows) return;
     const id = `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    state[key].push({ id, name: type === 'income' ? 'New income' : 'New expense', amount: 0, ...(type === 'income' ? {} : { kind: 'spending' }) });
+    state[key].push({ id, name: type === 'income' ? text('New income', '新收入') : text('New expense', '新支出'), amount: 0, ...(type === 'income' ? {} : { kind: 'spending' }) });
     renderRows(type, id);
     updateOutputs();
   }
@@ -348,7 +403,7 @@
 
   function updateBreakdown(activeExpenses, expenseTotal) {
     if (!activeExpenses.length || expenseTotal <= 0) {
-      elements.breakdown.innerHTML = '<p class="breakdown-empty">Add an expense amount to see the category breakdown.</p>';
+      elements.breakdown.innerHTML = `<p class="breakdown-empty">${text('Add an expense amount to see the category breakdown.', '输入支出金额后，即可查看各类别的占比。')}</p>`;
       return;
     }
 
@@ -408,11 +463,11 @@
     });
 
     if (shortfall > 0) {
-      nodes.push({ id: 'funding-shortfall', name: 'Funding shortfall', amount: shortfall, kind: 'shortfall', order: activeIncome.length + 1 });
+      nodes.push({ id: 'funding-shortfall', name: text('Funding shortfall', '资金缺口'), amount: shortfall, kind: 'shortfall', order: activeIncome.length + 1 });
       links.push({ source: 'funding-shortfall', target: 'available-money', value: shortfall });
     }
 
-    nodes.push({ id: 'available-money', name: 'Available money', amount: Math.max(incomeTotal, expenseTotal), kind: 'available', order: 0 });
+    nodes.push({ id: 'available-money', name: text('Available money', '可分配资金'), amount: Math.max(incomeTotal, expenseTotal), kind: 'available', order: 0 });
 
     activeExpenses.forEach((row, index) => {
       const id = `expense-${row.id}`;
@@ -421,7 +476,7 @@
     });
 
     if (remaining > 0) {
-      nodes.push({ id: 'money-remaining', name: 'Surplus', amount: remaining, kind: 'remaining', order: activeExpenses.length + 1 });
+      nodes.push({ id: 'money-remaining', name: text('Surplus', '结余'), amount: remaining, kind: 'remaining', order: activeExpenses.length + 1 });
       links.push({ source: 'available-money', target: 'money-remaining', value: remaining });
     }
 
@@ -462,7 +517,7 @@
       .attr('stroke', (link) => nodeColor(link.target))
       .attr('stroke-width', (link) => Math.max(1, link.width))
       .append('title')
-      .text((link) => `${link.source.name} to ${link.target.name}: ${formatMoney(link.value)}`);
+      .text((link) => text(`${link.source.name} to ${link.target.name}: ${formatMoney(link.value)}`, `${link.source.name} → ${link.target.name}：${formatMoney(link.value)}`));
 
     const nodeLayer = chart.append('g').attr('class', 'sankey-nodes');
     const node = nodeLayer.selectAll('g')
@@ -512,46 +567,46 @@
     const savingsRate = incomeTotal > 0 ? (savingsAmount / incomeTotal) * 100 : 0;
     elements.savingsRate.textContent = `${savingsRate.toFixed(savingsRate >= 10 ? 0 : 1)}%`;
     if (savingsAmount > 0) {
-      elements.savingsNote.replaceChildren(moneyPart(savingsAmount), ' is assigned to Saving / investing. Debt payments are excluded.');
+      elements.savingsNote.replaceChildren(moneyPart(savingsAmount), text(' is assigned to Saving / investing. Debt payments are excluded.', ' 已计入储蓄和投资，还债金额另计。'));
     } else {
-      elements.savingsNote.textContent = 'Choose Saving / investing in a category’s Type menu to include it here.';
+      elements.savingsNote.textContent = text('Choose Saving / investing in a category’s Type menu to include it here.', '在支出类别的“类型”菜单中选择“储蓄和投资”，该金额就会计入这里。');
     }
 
     const largest = [...activeExpenses].sort((a, b) => b.amount - a.amount)[0];
-    elements.largestExpense.textContent = largest?.name || 'None';
+    elements.largestExpense.textContent = largest?.name || text('None', '无');
     if (largest) {
-      elements.largestExpenseNote.replaceChildren(moneyPart(largest.amount), ` (${Math.round(largest.amount / expenseTotal * 100)}% of total expenses)`);
+      const share = Math.round(largest.amount / expenseTotal * 100);
+      elements.largestExpenseNote.replaceChildren(moneyPart(largest.amount), text(` (${share}% of total expenses)`, `，占总支出的 ${share}%`));
     } else {
-      elements.largestExpenseNote.textContent = 'Add outflows to compare categories.';
+      elements.largestExpenseNote.textContent = text('Add outflows to compare categories.', '输入支出后，即可比较各类别的金额。');
     }
 
     if (balance > 0.005) {
-      elements.cashPosition.textContent = 'Surplus';
-      elements.cashPositionNote.replaceChildren(moneyPart(balance), ' is not yet assigned to an expense or savings goal.');
+      elements.cashPosition.textContent = text('Surplus', '结余');
+      elements.cashPositionNote.replaceChildren(moneyPart(balance), text(' is not yet assigned to an expense or savings goal.', ' 尚未分配给支出项目或储蓄目标。'));
     } else if (balance < -0.005) {
-      elements.cashPosition.textContent = 'Funding shortfall';
-      elements.cashPositionNote.replaceChildren(moneyPart(Math.abs(balance)), ' would need reserves, borrowing, more income, or lower expenses.');
+      elements.cashPosition.textContent = text('Funding shortfall', '资金缺口');
+      elements.cashPositionNote.replaceChildren(moneyPart(Math.abs(balance)), text(' would need reserves, borrowing, more income, or lower expenses.', ' 的缺口可通过动用储备金、借款、增加收入或减少支出来弥补。'));
     } else {
-      elements.cashPosition.textContent = 'Balanced';
-      elements.cashPositionNote.textContent = 'Entered income and expenses are equal.';
+      elements.cashPosition.textContent = text('Balanced', '收支平衡');
+      elements.cashPositionNote.textContent = text('Entered income and expenses are equal.', '输入的收入与支出相等。');
     }
   }
 
   function updateOutputs() {
     const activeIncome = state.income
-      .map((row) => ({ ...row, amount: numeric(row.amount), name: row.name.trim() || 'Income' }))
+      .map((row) => ({ ...row, amount: numeric(row.amount), name: displayName(row, 'income').trim() || text('Income', '收入') }))
       .filter((row) => row.amount > 0);
     const activeExpenses = state.expenses
-      .map((row) => ({ ...row, amount: numeric(row.amount), name: row.name.trim() || 'Expense' }))
+      .map((row) => ({ ...row, amount: numeric(row.amount), name: displayName(row, 'expenses').trim() || text('Expense', '支出') }))
       .filter((row) => row.amount > 0);
     const incomeTotal = total(activeIncome);
     const expenseTotal = total(activeExpenses);
     const balance = incomeTotal - expenseTotal;
-    const kindLabels = { spending: 'Spending', saving: 'Saving / investing', debt: 'Debt payment' };
     const tableRows = [
-      ...activeIncome.map((row) => ({ ...row, label: 'Income' })),
-      ...activeExpenses.map((row) => ({ ...row, label: kindLabels[row.kind] || 'Spending' })),
-      { name: balance >= 0 ? 'Unassigned surplus' : 'Funding shortfall', label: 'Balance', amount: Math.abs(balance) },
+      ...activeIncome.map((row) => ({ ...row, label: text('Income', '收入') })),
+      ...activeExpenses.map((row) => ({ ...row, label: kindLabel(row.kind) })),
+      { name: balance >= 0 ? text('Unassigned surplus', '未分配结余') : text('Funding shortfall', '资金缺口'), label: text('Balance', '收支差额'), amount: Math.abs(balance) },
     ];
     elements.dataRows.innerHTML = tableRows.map((row) => `<tr><th scope="row">${escapeHtml(row.name)}<span>${escapeHtml(row.label)}</span></th><td class="notranslate" translate="no">${escapeHtml(formatMoney(row.amount))}</td></tr>`).join('');
 
@@ -562,28 +617,36 @@
     elements.summaryBalance.textContent = formatMoney(Math.abs(balance));
     elements.summaryBalance.classList.toggle('positive', balance > 0.005);
     elements.summaryBalance.classList.toggle('negative', balance < -0.005);
-    elements.chartPeriod.textContent = `${state.period === 'annual' ? 'Annual' : 'Monthly'} cash flow`;
-    elements.breakdownBasis.textContent = `Share of ${state.period === 'annual' ? 'annual' : 'monthly'} money out`;
+    const annual = state.period === 'annual';
+    elements.chartPeriod.textContent = annual ? text('Annual cash flow', '年度现金流') : text('Monthly cash flow', '月度现金流');
+    elements.breakdownBasis.textContent = annual ? text('Share of annual money out', '占全年总支出的比例') : text('Share of monthly money out', '占每月总支出的比例');
 
     if (balance > 0.005) {
-      elements.balanceLabel.textContent = 'Surplus';
-      elements.flowStatus.textContent = 'Surplus';
+      elements.balanceLabel.textContent = text('Surplus', '结余');
+      elements.flowStatus.textContent = text('Surplus', '结余');
       elements.flowStatus.classList.remove('shortfall');
     } else if (balance < -0.005) {
-      elements.balanceLabel.textContent = 'Shortfall';
-      elements.flowStatus.textContent = 'Shortfall';
+      elements.balanceLabel.textContent = text('Shortfall', '缺口');
+      elements.flowStatus.textContent = text('Shortfall', '缺口');
       elements.flowStatus.classList.add('shortfall');
     } else {
-      elements.balanceLabel.textContent = 'Surplus';
-      elements.flowStatus.textContent = 'Balanced';
+      elements.balanceLabel.textContent = text('Surplus', '结余');
+      elements.flowStatus.textContent = text('Balanced', '收支平衡');
       elements.flowStatus.classList.remove('shortfall');
     }
 
     updateBreakdown(activeExpenses, expenseTotal);
     updateInsights(activeExpenses, incomeTotal, expenseTotal, balance);
-    const incomingNames = activeIncome.map((row) => row.name).join(', ') || 'no entered income';
-    const outgoingNames = activeExpenses.map((row) => row.name).join(', ') || 'no entered expenses';
-    elements.chartDescription.textContent = `${formatMoney(incomeTotal)} enters from ${incomingNames}. ${formatMoney(expenseTotal)} flows to ${outgoingNames}. ${balance >= 0 ? formatMoney(balance) + ' is shown as surplus.' : formatMoney(Math.abs(balance)) + ' is shown as a funding shortfall.'} Full values are in the cash-flow table.`;
+    const incomingNames = activeIncome.map((row) => row.name).join(text(', ', '、'));
+    const outgoingNames = activeExpenses.map((row) => row.name).join(text(', ', '、'));
+    if (moneyLanguage === 'zh-CN') {
+      const income = incomingNames ? `收入来自${incomingNames}，共 ${formatMoney(incomeTotal)}。` : '尚未输入收入。';
+      const expenses = outgoingNames ? `资金流向${outgoingNames}，共 ${formatMoney(expenseTotal)}。` : '尚未输入支出。';
+      const result = balance >= 0 ? '结余' : '资金缺口';
+      elements.chartDescription.textContent = `${income}${expenses}${result}为 ${formatMoney(Math.abs(balance))}。完整金额见现金流明细表。`;
+    } else {
+      elements.chartDescription.textContent = `${formatMoney(incomeTotal)} enters from ${incomingNames || 'no entered income'}. ${formatMoney(expenseTotal)} flows to ${outgoingNames || 'no entered expenses'}. ${balance >= 0 ? formatMoney(balance) + ' is shown as surplus.' : formatMoney(Math.abs(balance)) + ' is shown as a funding shortfall.'} Full values are in the cash-flow table.`;
+    }
     latestChartData = [activeIncome, activeExpenses, incomeTotal, expenseTotal];
     renderChartIfVisible();
     saveState();
@@ -659,10 +722,21 @@
   }
   document.addEventListener('af:languagechange', event => {
     if (moneyLanguage === event.detail.language) return;
+    const wasChinese = moneyLanguage === 'zh-CN';
     moneyLanguage = event.detail.language;
+    if (wasChinese || moneyLanguage === 'zh-CN') {
+      renderLanguage();
+      rowLabels('income');
+      rowLabels('expenses');
+    }
     refreshMoney();
   });
+  function renderLanguage() {
+    for (const { node, english, chinese } of mapMessages) node.textContent = text(english, chinese);
+    elements.notice.textContent = '';
+  }
   document.getElementById('cashFlowCurrency').textContent = state.currency;
+  renderLanguage();
   renderAllRows();
   refreshMoney();
 })();
