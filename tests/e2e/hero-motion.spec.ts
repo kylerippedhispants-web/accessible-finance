@@ -71,13 +71,13 @@ test('the moving reflection follows the photograph crop on both sides of the lay
       const frame = photo.getBoundingClientRect();
       const trace = element.querySelector('.af-ribbon-light svg')!.getBoundingClientRect();
       const scale = Math.max(frame.width / photo.naturalWidth, frame.height / photo.naturalHeight);
-      const width = photo.naturalWidth * scale;
-      const height = photo.naturalHeight * scale;
+      const cropWidth = photo.naturalWidth * scale;
+      const cropHeight = photo.naturalHeight * scale;
       const [x, y] = getComputedStyle(photo).objectPosition.split(' ').map(value => parseFloat(value) / 100);
       return Math.max(
-        Math.abs(trace.x - (frame.x + (frame.width - width) * x)),
-        Math.abs(trace.y - (frame.y + (frame.height - height) * y)),
-        Math.abs(trace.width - width), Math.abs(trace.height - height),
+        Math.abs(trace.x - (frame.x + (frame.width - cropWidth) * x)),
+        Math.abs(trace.y - (frame.y + (frame.height - cropHeight) * y)),
+        Math.abs(trace.width - cropWidth), Math.abs(trace.height - cropHeight),
       );
     });
     expect(cropError, `ribbon reflection at ${width}px`).toBeLessThan(1.5);
