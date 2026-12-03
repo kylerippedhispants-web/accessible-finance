@@ -50,6 +50,7 @@ test('reduced motion keeps keyboard navigation available with a stationary hero'
   const restingPosition = await image.evaluate((node) => getComputedStyle(node).translate);
   await art.locator('.af-ribbon-marker').last().hover();
   await expect(art).not.toHaveClass(/\baf-art-following\b/);
+  await expect(art).not.toHaveClass(/\baf-art-enter\b/);
   await expect(image).toHaveCSS('translate', restingPosition);
   await expect(hero).not.toHaveAttribute('data-observed-entrance', 'true');
   await hero.getByRole('link', { name: 'Browse the guides' }).focus();
@@ -59,8 +60,73 @@ test('reduced motion keeps keyboard navigation available with a stationary hero'
   await expect(page.locator('#af-flow-title')).toBeInViewport();
 });
 
+test('the moving reflection follows the photograph crop on both sides of the layout change', async ({ page }) => {
+  await page.goto('/');
+  const art = page.locator('.af-hero-art');
+  await expect(art).toHaveClass(/af-art-enter/);
+  for (const width of [390, 833, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const cropError = await art.evaluate(element => {
+      const photo = element.querySelector('img')!;
+      const frame = photo.getBoundingClientRect();
+      const trace = element.querySelector('.af-ribbon-light svg')!.getBoundingClientRect();
+      const scale = Math.max(frame.width / photo.naturalWidth, frame.height / photo.naturalHeight);
+      const cropWidth = photo.naturalWidth * scale;
+      const cropHeight = photo.naturalHeight * scale;
+      const [x, y] = getComputedStyle(photo).objectPosition.split(' ').map(value => parseFloat(value) / 100);
+      return Math.max(
+        Math.abs(trace.x - (frame.x + (frame.width - cropWidth) * x)),
+        Math.abs(trace.y - (frame.y + (frame.height - cropHeight) * y)),
+        Math.abs(trace.width - cropWidth), Math.abs(trace.height - cropHeight),
+      );
+    });
+    expect(cropError, `ribbon reflection at ${width}px`).toBeLessThan(1.5);
+  }
+});
+
+test('text and links are ready while the photograph is loading', async ({ page }) => {
+  let releaseImage!: () => void;
+  const gate = new Promise<void>(resolve => { releaseImage = resolve; });
+  await page.route('**/editorial-hero*.webp', async route => {
+    await gate;
+    await route.continue();
+  });
+  const art = page.locator('.af-hero-art');
+  try {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.af-home-hero')).toHaveAttribute('data-observed-entrance', 'true');
+    await expect(art).not.toHaveClass(/\baf-art-enter\b/);
+    const link = art.getByRole('link', { name: /Spending/ });
+    await link.focus();
+    await expect(link).toBeFocused();
+  } finally {
+    releaseImage();
+  }
+  await expect(art).toHaveClass(/\baf-art-enter\b/);
+});
+
+test('following a section link skips the intro even when scrolling back to the cover', async ({ page }) => {
+  await page.goto('/#flow-example');
+  await expect(page.locator('#af-flow-title')).toBeInViewport();
+  const art = page.locator('.af-hero-art');
+  await art.scrollIntoViewIfNeeded();
+  await expect(art).toBeInViewport();
+  await expect(page.locator('.af-home-hero')).not.toHaveClass(/\baf-hero-enter\b/);
+  await expect(art).not.toHaveClass(/\baf-art-enter\b/);
+});
+
 test.describe('touchscreen', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('a short viewport plays the artwork when it scrolls into view', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 360 });
+    await page.goto('/');
+    const art = page.locator('.af-hero-art');
+    await expect(art).not.toBeInViewport();
+    await expect(art).not.toHaveClass(/\baf-art-enter\b/);
+    await art.scrollIntoViewIfNeeded();
+    await expect(art).toHaveClass(/\baf-art-enter\b/);
+  });
 
   test('the first tap opens a ribbon topic without activating the lens', async ({ page }) => {
     await page.goto('/');
@@ -85,10 +151,12 @@ test.describe('first visit', () => {
     const offer = page.getByRole('dialog', { name: 'New to Wealthsimple?' });
     await expect(offer).toBeVisible();
     await expect(hero).not.toHaveClass(/\baf-hero-enter\b/);
+    await expect(hero.locator('.af-hero-art')).not.toHaveClass(/\baf-art-enter\b/);
     await expect(hero).not.toHaveAttribute('data-observed-entrance', 'true');
     await offer.getByRole('button', { name: 'Continue to Accessible Finance' }).click();
     await expect(offer).toBeHidden();
     await expect(hero).toHaveAttribute('data-observed-entrance', 'true');
+    await expect(hero.locator('.af-hero-art')).toHaveClass(/\baf-art-enter\b/);
     await expect(hero.getByRole('heading', { level: 1 })).toBeFocused();
   });
 });

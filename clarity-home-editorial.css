@@ -45,6 +45,10 @@ html.af-clarity .af-home .af-home-hero .hero-sub {
 html.af-clarity .af-home .af-home-hero .eyebrow { color: var(--home-forest); }
 html.af-clarity .af-home .af-home-hero .eyebrow::before { background: var(--home-forest); }
 html.af-clarity .af-home .af-hero-art {
+  --image-x: 58%;
+  --image-y: 50%;
+  --light-travel: 1450ms;
+  --opening-scale: 1.055;
   position: absolute;
   isolation: isolate;
   z-index: 0;
@@ -54,7 +58,8 @@ html.af-clarity .af-home .af-hero-art {
   aspect-ratio: auto;
   background: var(--home-cover);
 }
-.af-home .af-hero-art img { object-position: 58% center; }
+.af-home .af-hero-art img { object-position: var(--image-x) var(--image-y); }
+.af-hero-art > img { position: absolute; inset: 0; }
 /* Keep the cover edge fixed as the material and its reflection move. */
 .af-hero-art::after {
   content: "";
@@ -64,56 +69,95 @@ html.af-clarity .af-home .af-hero-art {
   pointer-events: none;
   background: linear-gradient(to right, var(--home-cover), transparent 24%);
 }
-.af-ribbon-loupe { display: none; }
+.af-ribbon-loupe, .af-ribbon-light { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .af-hero-enter .eyebrow::before {
+    transform-origin: left;
+    animation: af-cover-rule 420ms var(--af-ease) backwards;
+  }
   .af-hero-enter h1 > span {
-    transform-origin: left bottom;
-    animation: af-cover-line 780ms cubic-bezier(.18,.8,.2,1) backwards;
+    animation: af-cover-line 640ms cubic-bezier(.22,.8,.25,1) backwards;
   }
-  .af-hero-enter h1 > span + span { animation-delay: 100ms; }
-  .af-hero-enter .af-hero-art > img {
-    animation: af-cover-unwind 1200ms cubic-bezier(.16,.73,.18,1) backwards;
+  .af-hero-enter h1 > span + span { animation-delay: 85ms; }
+  .af-art-enter > img, .af-art-enter .af-ribbon-light {
+    animation: af-cover-settle var(--light-travel) cubic-bezier(.18,.68,.23,1) backwards;
   }
-  .af-hero-enter .af-hero-art::before {
-    content: "";
+  .af-art-enter .af-ribbon-light {
+    display: block;
     position: absolute;
-    z-index: 1;
     inset: 0;
     pointer-events: none;
-    opacity: 0;
-    background: linear-gradient(108deg, transparent 35%, rgb(255 250 186 / 46%) 48%, rgb(255 255 240 / 54%) 50%, transparent 63%);
-    animation: af-cover-glint 1150ms ease-out both;
+    container-type: size;
   }
-  .af-hero-enter .af-ribbon-marker::after {
-    animation: af-cover-pin 500ms ease-out 210ms backwards;
+  /* Match object-fit: cover on the 3:2 photograph, including its crop origin. */
+  .af-ribbon-light svg {
+    position: absolute;
+    width: max(100cqw, 150cqh);
+    height: auto;
+    max-width: none;
+    left: var(--image-x);
+    top: var(--image-y);
+    translate: calc(0% - var(--image-x)) calc(0% - var(--image-y));
+    stroke-linecap: round;
   }
-  .af-hero-enter .af-ribbon-link:nth-child(2) .af-ribbon-marker::after { animation-delay: 320ms; }
-  .af-hero-enter .af-ribbon-link:nth-child(3) .af-ribbon-marker::after { animation-delay: 430ms; }
+  .af-ribbon-light use {
+    stroke-dasharray: var(--glint-length) 1.25;
+    stroke-dashoffset: var(--glint-length);
+    animation: af-cover-trace var(--light-travel) cubic-bezier(.33,.05,.35,.96) both;
+  }
+  .af-fold-glow { --glint-length: .16; stroke: #ffe8a3; stroke-width: 10; opacity: .42; }
+  .af-fold-glint { --glint-length: .075; stroke: #fffce6; stroke-width: 4; }
+  .af-fold-reflection {
+    transform-box: fill-box;
+    offset-path: url("#af-ribbon-fold");
+    offset-anchor: center;
+    animation: af-cover-reflection var(--light-travel) cubic-bezier(.33,.05,.35,.96) both;
+  }
+  .af-art-enter .af-ribbon-marker {
+    animation: af-cover-marker 400ms var(--af-ease) var(--pin-arrival);
+  }
+  .af-art-enter .af-ribbon-marker::before {
+    transform-origin: bottom;
+    animation: af-cover-rule-y 300ms var(--af-ease) var(--pin-arrival) backwards;
+  }
+  .af-art-enter .af-ribbon-marker::after {
+    animation: af-cover-pin 400ms var(--af-ease) var(--pin-arrival);
+  }
   .af-ribbon-arrow { transition: translate var(--af-fast) var(--af-ease); }
   .af-ribbon-link:is(:hover, :focus-visible) .af-ribbon-arrow { translate: 2px -2px; }
 }
+@keyframes af-cover-rule { from { transform: scaleX(.12); } to { transform: none; } }
 @keyframes af-cover-line {
-  from { transform: translateY(.22em) rotate(2deg); opacity: .72; }
-  to { transform: none; opacity: 1; }
+  from { transform: translateY(.18em); clip-path: inset(-.35em -.25em 32% -.25em); }
+  to { transform: none; clip-path: inset(-.35em -.25em -.45em -.25em); }
 }
-@keyframes af-cover-unwind {
-  from { transform: scale(1.18) rotate(-4deg); }
+@keyframes af-cover-settle {
+  from { transform: scale(var(--opening-scale)); }
   to { transform: none; }
 }
-@keyframes af-cover-glint {
-  0% { transform: translateX(-85%); opacity: 0; }
-  20%, 65% { opacity: .88; }
-  100% { transform: translateX(85%); opacity: 0; }
+@keyframes af-cover-trace {
+  from { stroke-dashoffset: var(--glint-length); }
+  to { stroke-dashoffset: -1.02; }
+}
+@keyframes af-cover-reflection {
+  from { offset-distance: 0%; opacity: 0; }
+  12%, 88% { opacity: 1; }
+  to { offset-distance: 100%; opacity: 0; }
+}
+@keyframes af-cover-rule-y { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes af-cover-marker {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(-.2rem); }
 }
 @keyframes af-cover-pin {
-  from { box-shadow: 0 0 0 0 var(--home-cream); }
-  to { box-shadow: 0 0 0 .65rem transparent; }
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.65); }
 }
 
 @media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .af-hero-art > img { transition: translate 220ms var(--af-ease), scale 260ms var(--af-ease); }
-  .af-art-following > img { translate: var(--drift-x) var(--drift-y); scale: 1.045; }
+  .af-hero-art > :is(img, .af-ribbon-light) { transition: translate 220ms var(--af-ease), scale 260ms var(--af-ease); }
+  .af-art-following > :is(img, .af-ribbon-light) { translate: var(--drift-x) var(--drift-y); scale: 1.045; }
   .af-ribbon-loupe {
     --lens-radius: clamp(3.75rem, 6vw, 6.25rem);
     position: absolute;
@@ -152,6 +196,7 @@ html.af-clarity .af-home .af-hero-art {
 }
 .af-ribbon-link {
   --pin-top: 58%;
+  --pin-arrival: calc(var(--light-travel) * .16);
   position: relative;
   display: grid;
   grid-template-rows: var(--pin-top) 1fr;
@@ -161,8 +206,8 @@ html.af-clarity .af-home .af-hero-art {
   color: var(--home-forest);
   text-decoration: none;
 }
-.af-ribbon-link:nth-child(2) { --pin-top: 37%; }
-.af-ribbon-link:nth-child(3) { --pin-top: 16%; }
+.af-ribbon-link:nth-child(2) { --pin-top: 37%; --pin-arrival: calc(var(--light-travel) * .34); }
+.af-ribbon-link:nth-child(3) { --pin-top: 16%; --pin-arrival: calc(var(--light-travel) * .53); }
 .af-ribbon-marker {
   position: relative;
   grid-row: 2;
@@ -539,12 +584,15 @@ button.af-flow-destination:hover:not(:disabled), .af-flow-destination.is-highlig
   }
   html.af-clarity .af-home .af-home-hero h1 { --type-title: clamp(3rem, 12vw, 6rem); }
   html.af-clarity .af-home .af-hero-art {
+    --image-x: 50%;
+    --image-y: 52%;
+    --light-travel: 1200ms;
+    --opening-scale: 1.025;
     position: relative;
     inset: auto;
     width: 100%;
     aspect-ratio: 2.35;
   }
-  .af-home .af-hero-art img { object-position: 50% 52%; }
   .af-hero-art::after { background: linear-gradient(to bottom, var(--home-cover), transparent 27%); }
   .af-ribbon-topics { inset-inline-start: 0; }
 }
