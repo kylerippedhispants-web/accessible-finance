@@ -980,6 +980,21 @@ footer.site-footer {
   </div>
   <nav class="af-hero-art" aria-label="Explore spending, saving, and investing">
     <img src="/assets/editorial-hero.webp" srcset="/assets/editorial-hero-768.webp 768w, /assets/editorial-hero.webp 1536w" sizes="(max-width: 720px) 100vw, 68vw" width="1536" height="1024" fetchpriority="high" alt="">
+    <span class="af-ribbon-light" aria-hidden="true">
+      <svg viewBox="0 0 1536 1024" width="1536" height="1024" fill="none" focusable="false">
+        <defs>
+          <path id="af-ribbon-fold" pathLength="1" d="M608 828 C480 824 381 780 342 690 C306 604 333 518 405 469 C486 410 564 432 649 480 C727 525 793 594 840 611 C892 630 907 572 903 492 C899 391 882 258 965 175 C1115 190 1273 298 1342 446 C1396 559 1403 696 1356 763"/>
+          <radialGradient id="af-ribbon-reflection">
+            <stop stop-color="#fff8d1" stop-opacity=".8"/>
+            <stop offset=".36" stop-color="#ffefbc" stop-opacity=".38"/>
+            <stop offset="1" stop-color="#fff6d2" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <use href="#af-ribbon-fold" class="af-fold-glow"/>
+        <use href="#af-ribbon-fold" class="af-fold-glint"/>
+        <ellipse class="af-fold-reflection" rx="45" ry="18" fill="url(#af-ribbon-reflection)"/>
+      </svg>
+    </span>
     <div class="af-ribbon-topics">
       <a class="af-ribbon-link" href="#flow-example">
         <span class="af-ribbon-marker"><strong>Spending</strong><span class="af-ribbon-action">Try the chart</span><span class="af-ribbon-arrow" aria-hidden="true">↗</span></span>

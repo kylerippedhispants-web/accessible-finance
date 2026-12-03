@@ -1,7 +1,7 @@
 (() => {
   const hero = document.querySelector('.af-home-hero');
   const art = hero.querySelector('.af-hero-art');
-  const image = art.querySelector('img');
+  const image = art.querySelector(':scope > img');
   const offer = document.getElementById('wealthsimple-referral');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const hover = matchMedia('(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)');
@@ -9,10 +9,43 @@
   let lens;
   let pointerX = 0;
   let pointerY = 0;
+  const introEvents = new AbortController();
+  let artVisibility;
 
-  function playIntro() {
-    if (!motion.matches || document.hidden) return;
+  function finishIntro() {
+    artVisibility?.disconnect();
+    introEvents.abort();
+  }
+
+  async function playIntro() {
+    const { signal } = introEvents;
+    if (!motion.matches || location.hash || signal.aborted) return;
+    if (document.hidden) {
+      document.addEventListener('visibilitychange', playIntro, { once: true, signal });
+      return;
+    }
     hero.classList.add('af-hero-enter');
+
+    // The reflection belongs to the photograph. Let text and links paint first.
+    try {
+      await image.decode();
+    } catch {
+      finishIntro();
+      return;
+    }
+    if (signal.aborted) return;
+    let inView = false;
+    function revealArtwork() {
+      if (!inView || document.hidden || signal.aborted) return;
+      art.classList.add('af-art-enter');
+      finishIntro();
+    }
+    artVisibility = new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= .25;
+      revealArtwork();
+    }, { threshold: .25 });
+    artVisibility.observe(art);
+    document.addEventListener('visibilitychange', revealArtwork, { signal });
   }
 
   function resetPointer() {
@@ -55,7 +88,11 @@
   }
 
   function updateMotion() {
-    if (!motion.matches) hero.classList.remove('af-hero-enter');
+    if (!motion.matches) {
+      finishIntro();
+      hero.classList.remove('af-hero-enter');
+      art.classList.remove('af-art-enter');
+    }
     resetPointer();
   }
 
@@ -73,8 +110,11 @@
   // The first-visit dialog resolves on DOMContentLoaded. Give the cover its
   // entrance when the visitor can see it, and respect deep links into the page.
   document.addEventListener('DOMContentLoaded', () => {
-    if (location.hash) return;
-    if (offer.open) offer.addEventListener('close', playIntro, { once: true });
+    if (location.hash || !motion.matches) return;
+    const once = { once: true, signal: introEvents.signal };
+    window.addEventListener('hashchange', finishIntro, once);
+    window.addEventListener('pagehide', finishIntro, once);
+    if (offer.open) offer.addEventListener('close', playIntro, once);
     else playIntro();
   }, { once: true });
 })();
