@@ -51,6 +51,7 @@ html.af-clarity .af-home .af-hero-art {
   --opening-scale: 1.055;
   --ribbon-position: .2;
   position: absolute;
+  overflow: clip;
   isolation: isolate;
   z-index: 0;
   inset: 0 0 0 auto;
@@ -60,7 +61,7 @@ html.af-clarity .af-home .af-hero-art {
   background: var(--home-cover);
 }
 .af-home .af-hero-art img { object-position: var(--image-x) var(--image-y); }
-.af-hero-art > img { position: absolute; inset: 0; }
+.af-hero-art > img { position: absolute; inset: 0; pointer-events: none; }
 /* Keep the cover edge fixed as the material and its reflection move. */
 .af-hero-art::after {
   content: "";

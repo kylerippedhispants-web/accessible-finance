@@ -11,8 +11,7 @@
   const folds = { spending: [.02, .43], saving: [.43, .69], investing: [.69, .98] };
   let frame = 0;
   let lens;
-  let pointerLink;
-  let overMarker = false;
+  let pointerInside = false;
   let activeLink;
   let sweepAnimation;
   let foldLength = 0;
@@ -88,8 +87,7 @@
   function clearPointer(nextLink) {
     cancelAnimationFrame(frame);
     frame = 0;
-    pointerLink = null;
-    overMarker = false;
+    pointerInside = false;
     art.classList.remove('af-art-following');
     showTopic(nextLink);
   }
@@ -107,10 +105,13 @@
     const rect = art.getBoundingClientRect();
     const x = pointerX - rect.left;
     const y = pointerY - rect.top;
-    if (x < 0 || x > rect.width || y < 0 || y > rect.height) {
-      resetPointer();
+    const target = document.elementFromPoint(pointerX, pointerY);
+    if (!art.contains(target) || !rect.width || !rect.height) {
+      releasePointer();
       return;
     }
+    const pointerLink = target.closest('[data-ribbon-topic]');
+    const overMarker = Boolean(target.closest('.af-ribbon-marker'));
     let position;
     if (pointerLink) {
       const bounds = pointerLink.getBoundingClientRect();
@@ -164,11 +165,15 @@
 
   function trackPointer(event) {
     if (!hover.matches || event.pointerType !== 'mouse') return;
+    pointerInside = true;
     pointerX = event.clientX;
     pointerY = event.clientY;
-    pointerLink = event.target.closest('[data-ribbon-topic]');
-    overMarker = Boolean(event.target.closest('.af-ribbon-marker'));
     if (!frame) frame = requestAnimationFrame(paintPointer);
+  }
+
+  function refreshPointer() {
+    // Scrolling can move a different link under a stationary mouse.
+    if (pointerInside && !frame) frame = requestAnimationFrame(paintPointer);
   }
 
   function updateMotion() {
@@ -183,6 +188,7 @@
   motion.addEventListener('change', updateMotion);
   hover.addEventListener('change', resetPointer);
   art.addEventListener('pointermove', trackPointer, { passive: true });
+  art.addEventListener('pointerenter', trackPointer, { passive: true });
   art.addEventListener('pointerleave', releasePointer);
   art.addEventListener('pointercancel', resetPointer);
   art.addEventListener('pointerdown', event => {
@@ -199,8 +205,8 @@
     if (art.classList.contains('af-art-following')) resetPointer();
   });
   window.addEventListener('blur', resetPointer);
-  window.addEventListener('scroll', releasePointer, { passive: true });
-  window.addEventListener('resize', releasePointer);
+  window.addEventListener('scroll', refreshPointer, { passive: true });
+  window.addEventListener('resize', refreshPointer);
   document.addEventListener('visibilitychange', resetPointer);
 
   // The first-visit dialog resolves on DOMContentLoaded. Give the cover its
