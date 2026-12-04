@@ -38,7 +38,60 @@ test('the returning visitor sees the entrance and the ribbon follows and release
   await expect(art).toHaveClass(/\baf-art-following\b/);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(art).not.toHaveClass(/\baf-art-following\b/);
+  await expect(art).not.toHaveAttribute('data-ribbon-active', /.+/);
   await expect.poll(() => image.evaluate((node) => node.getAnimations().length)).toBe(0);
+});
+
+test('moving across the ribbon reveals each destination and steers the highlight within a topic', async ({ page }) => {
+  await page.goto('/');
+  const art = page.locator('.af-hero-art');
+  const light = art.locator('.af-ribbon-hover-light');
+  const spending = art.locator('[data-ribbon-topic="spending"]');
+  const box = await spending.boundingBox();
+  if (!box) throw new Error('Missing spending link bounds');
+  const y = box.y + box.height * .65;
+  const progress = () => art.evaluate(element =>
+    Number.parseFloat(getComputedStyle(element).getPropertyValue('--ribbon-position')));
+  await page.mouse.move(box.x + box.width * .2, y);
+  await expect(art).toHaveAttribute('data-ribbon-active', 'spending');
+  await expect.poll(() => light.evaluate(element => Number(getComputedStyle(element).opacity))).toBeGreaterThan(0);
+  const start = await progress();
+  await page.mouse.move(box.x + box.width * .8, y);
+  await expect.poll(async () => Math.abs(await progress() - start)).toBeGreaterThan(.002);
+  await expect(art).toHaveAttribute('data-ribbon-active', 'spending');
+
+  for (const topic of ['spending', 'saving', 'investing']) {
+    const link = art.locator(`[data-ribbon-topic="${topic}"]`);
+    await link.locator('strong').hover();
+    await expect(art).toHaveAttribute('data-ribbon-active', topic);
+    await expect(link.locator('.af-ribbon-preview')).toBeVisible();
+    await expect(link.locator('.af-ribbon-preview')).toHaveText(/\S/);
+  }
+  await page.mouse.move(2, 2);
+  await expect(art).not.toHaveAttribute('data-ribbon-active', /.+/);
+  await expect.poll(() => light.evaluate(element => Number(getComputedStyle(element).opacity))).toBe(0);
+
+  await spending.hover();
+  await expect(art).toHaveAttribute('data-ribbon-active', 'spending');
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expect(art).not.toHaveAttribute('data-ribbon-active', /.+/);
+});
+
+test('tabbing previews each ribbon topic and Enter follows the focused link', async ({ page }) => {
+  await page.goto('/');
+  const art = page.locator('.af-hero-art');
+  await page.getByRole('link', { name: 'Browse the guides', exact: true }).first().focus();
+  for (const topic of ['spending', 'saving', 'investing']) {
+    const link = art.locator(`[data-ribbon-topic="${topic}"]`);
+    await page.keyboard.press('Tab');
+    await expect(link).toBeFocused();
+    await expect(art).toHaveAttribute('data-ribbon-active', topic);
+    await expect(link.locator('.af-ribbon-preview')).toBeVisible();
+    await expect(link).toHaveAccessibleDescription(await link.locator('.af-ribbon-preview').innerText());
+  }
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/start-here(?:\.html)?#investing$/);
+  await expect(page.locator('#investing-title')).toBeInViewport();
 });
 
 test('reduced motion keeps keyboard navigation available with a stationary hero', async ({ page }) => {
@@ -134,6 +187,7 @@ test.describe('touchscreen', () => {
     await art.getByRole('link', { name: /Spending/ }).locator('strong').tap();
     await expect(page.locator('#af-flow-title')).toBeInViewport();
     await expect(art).not.toHaveClass(/\baf-art-following\b/);
+    await expect(art).not.toHaveAttribute('data-ribbon-active', /.+/);
     const activeLenses = await art.locator('.af-ribbon-loupe').evaluateAll((lenses) => lenses.filter((lens) => {
       const style = getComputedStyle(lens);
       return style.display !== 'none' && style.visibility === 'visible' && Number(style.opacity) > 0;

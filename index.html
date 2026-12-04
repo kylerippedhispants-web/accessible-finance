@@ -990,20 +990,28 @@ footer.site-footer {
             <stop offset="1" stop-color="#fff6d2" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <use href="#af-ribbon-fold" class="af-fold-glow"/>
-        <use href="#af-ribbon-fold" class="af-fold-glint"/>
-        <ellipse class="af-fold-reflection" rx="45" ry="18" fill="url(#af-ribbon-reflection)"/>
+        <g class="af-ribbon-intro-light">
+          <use href="#af-ribbon-fold" class="af-fold-glow"/>
+          <use href="#af-ribbon-fold" class="af-fold-glint"/>
+          <ellipse class="af-fold-reflection" rx="45" ry="18" fill="url(#af-ribbon-reflection)"/>
+        </g>
+        <g class="af-ribbon-hover-light">
+          <use href="#af-ribbon-fold" class="af-fold-trail"/>
+          <use href="#af-ribbon-fold" class="af-fold-edge"/>
+          <ellipse class="af-fold-hotspot" rx="82" ry="35" fill="url(#af-ribbon-reflection)"/>
+          <use href="#af-ribbon-fold" class="af-fold-sweep"/>
+        </g>
       </svg>
     </span>
     <div class="af-ribbon-topics">
-      <a class="af-ribbon-link" href="#flow-example">
-        <span class="af-ribbon-marker"><strong>Spending</strong><span class="af-ribbon-action">Try the chart</span><span class="af-ribbon-arrow" aria-hidden="true">↗</span></span>
+      <a class="af-ribbon-link" data-ribbon-topic="spending" href="#flow-example" aria-describedby="af-spending-preview">
+        <span class="af-ribbon-marker"><strong>Spending</strong><span class="af-ribbon-action">Try the chart</span><span class="af-ribbon-arrow" aria-hidden="true">↗</span><span class="af-ribbon-preview" id="af-spending-preview" aria-hidden="true"><span>Where does my pay go?</span></span></span>
       </a>
-      <a class="af-ribbon-link" href="start-here.html#unexpected-costs">
-        <span class="af-ribbon-marker"><strong>Saving</strong><span class="af-ribbon-action">Build a buffer</span><span class="af-ribbon-arrow" aria-hidden="true">↗</span></span>
+      <a class="af-ribbon-link" data-ribbon-topic="saving" href="start-here.html#unexpected-costs" aria-describedby="af-saving-preview">
+        <span class="af-ribbon-marker"><strong>Saving</strong><span class="af-ribbon-action">Build a buffer</span><span class="af-ribbon-arrow" aria-hidden="true">↗</span><span class="af-ribbon-preview" id="af-saving-preview" aria-hidden="true"><span>Could I cover a surprise bill?</span></span></span>
       </a>
-      <a class="af-ribbon-link" href="start-here.html#investing">
-        <span class="af-ribbon-marker"><strong>Investing</strong><span class="af-ribbon-action">Learn the basics</span><span class="af-ribbon-arrow" aria-hidden="true">↗</span></span>
+      <a class="af-ribbon-link" data-ribbon-topic="investing" href="start-here.html#investing" aria-describedby="af-investing-preview">
+        <span class="af-ribbon-marker"><strong>Investing</strong><span class="af-ribbon-action">Learn the basics</span><span class="af-ribbon-arrow" aria-hidden="true">↗</span><span class="af-ribbon-preview" id="af-investing-preview" aria-hidden="true"><span>What does a fund own?</span></span></span>
       </a>
     </div>
   </nav>
