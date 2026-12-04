@@ -49,7 +49,9 @@ html.af-clarity .af-home .af-hero-art {
   --image-y: 50%;
   --light-travel: 1450ms;
   --opening-scale: 1.055;
+  --ribbon-position: .2;
   position: absolute;
+  overflow: clip;
   isolation: isolate;
   z-index: 0;
   inset: 0 0 0 auto;
@@ -59,7 +61,7 @@ html.af-clarity .af-home .af-hero-art {
   background: var(--home-cover);
 }
 .af-home .af-hero-art img { object-position: var(--image-x) var(--image-y); }
-.af-hero-art > img { position: absolute; inset: 0; }
+.af-hero-art > img { position: absolute; inset: 0; pointer-events: none; }
 /* Keep the cover edge fixed as the material and its reflection move. */
 .af-hero-art::after {
   content: "";
@@ -83,13 +85,17 @@ html.af-clarity .af-home .af-hero-art {
   .af-art-enter > img, .af-art-enter .af-ribbon-light {
     animation: af-cover-settle var(--light-travel) cubic-bezier(.18,.68,.23,1) backwards;
   }
-  .af-art-enter .af-ribbon-light {
+  .af-ribbon-light {
     display: block;
     position: absolute;
     inset: 0;
     pointer-events: none;
     container-type: size;
   }
+  .af-ribbon-intro-light, .af-ribbon-hover-light { opacity: 0; pointer-events: none; }
+  .af-art-enter:not([data-ribbon-active]) .af-ribbon-intro-light,
+  .af-hero-art[data-ribbon-active] .af-ribbon-hover-light { opacity: 1; }
+  .af-ribbon-intro-light, .af-ribbon-hover-light { transition: opacity 180ms var(--af-ease); }
   /* Match object-fit: cover on the 3:2 photograph, including its crop origin. */
   .af-ribbon-light svg {
     position: absolute;
@@ -101,18 +107,45 @@ html.af-clarity .af-home .af-hero-art {
     translate: calc(0% - var(--image-x)) calc(0% - var(--image-y));
     stroke-linecap: round;
   }
-  .af-ribbon-light use {
+  .af-art-enter .af-ribbon-intro-light use {
     stroke-dasharray: var(--glint-length) 1.25;
     stroke-dashoffset: var(--glint-length);
     animation: af-cover-trace var(--light-travel) cubic-bezier(.33,.05,.35,.96) both;
   }
   .af-fold-glow { --glint-length: .16; stroke: #ffe8a3; stroke-width: 10; opacity: .42; }
   .af-fold-glint { --glint-length: .075; stroke: #fffce6; stroke-width: 4; }
-  .af-fold-reflection {
+  .af-art-enter .af-fold-reflection {
     transform-box: fill-box;
     offset-path: url("#af-ribbon-fold");
     offset-anchor: center;
     animation: af-cover-reflection var(--light-travel) cubic-bezier(.33,.05,.35,.96) both;
+  }
+  .af-fold-trail, .af-fold-edge { transition: stroke-dashoffset 260ms var(--af-ease); }
+  .af-fold-trail {
+    stroke: #eef3ab;
+    stroke-width: 4;
+    stroke-opacity: .72;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: calc(1 - var(--ribbon-position));
+  }
+  .af-fold-edge {
+    stroke: #fff8d6;
+    stroke-width: 8;
+    stroke-dasharray: .09 1.2;
+    stroke-dashoffset: calc(.045 - var(--ribbon-position));
+  }
+  .af-fold-hotspot {
+    transform-box: fill-box;
+    offset-path: url("#af-ribbon-fold");
+    offset-anchor: center;
+    offset-distance: calc(100% * var(--ribbon-position));
+    transition: offset-distance 260ms var(--af-ease);
+  }
+  .af-fold-sweep {
+    opacity: 0;
+    stroke: #fffdf4;
+    stroke-width: 5;
+    stroke-dasharray: .035 1.2;
   }
   .af-art-enter .af-ribbon-marker {
     animation: af-cover-marker 400ms var(--af-ease) var(--pin-arrival);
@@ -156,31 +189,47 @@ html.af-clarity .af-home .af-hero-art {
 }
 
 @media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .af-hero-art > :is(img, .af-ribbon-light) { transition: translate 220ms var(--af-ease), scale 260ms var(--af-ease); }
-  .af-art-following > :is(img, .af-ribbon-light) { translate: var(--drift-x) var(--drift-y); scale: 1.045; }
+  .af-hero-art { perspective: 70rem; }
+  .af-hero-art > :is(img, .af-ribbon-light) {
+    transition: translate 190ms var(--af-ease), rotate 220ms var(--af-ease), scale 360ms var(--af-ease);
+  }
+  .af-art-following > :is(img, .af-ribbon-light) {
+    translate: var(--drift-x) var(--drift-y);
+    rotate: var(--ribbon-tilt);
+    scale: 1.12;
+  }
   .af-ribbon-loupe {
     --lens-radius: clamp(3.75rem, 6vw, 6.25rem);
     position: absolute;
-    inset: 0;
-    display: block;
-    pointer-events: none;
-    clip-path: circle(var(--lens-radius) at var(--lens-x) var(--lens-y));
-    opacity: 0;
-    transition: opacity var(--af-fast) var(--af-ease);
-  }
-  .af-art-following .af-ribbon-loupe { opacity: 1; }
-  .af-home .af-hero-art .af-ribbon-loupe img {
-    transform-origin: var(--lens-x) var(--lens-y);
-    transform: scale(1.42);
-  }
-  .af-ribbon-loupe::after {
-    content: "";
-    position: absolute;
+    z-index: 1;
     left: var(--lens-x);
     top: var(--lens-y);
     translate: -50% -50%;
     width: calc(2 * var(--lens-radius));
     height: calc(2 * var(--lens-radius));
+    display: block;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: 50%;
+    isolation: isolate;
+    box-shadow: 0 4px 16px rgb(20 47 36 / 18%);
+    opacity: 0;
+    transition: opacity var(--af-fast) var(--af-ease);
+  }
+  .af-art-following .af-ribbon-loupe { opacity: 1; }
+  .af-loupe-scene {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--scene-width);
+    height: var(--scene-height);
+    transform-origin: 0 0;
+    transform: scale(1.65) translate(var(--sample-x), var(--sample-y));
+  }
+  .af-ribbon-loupe::after {
+    content: "";
+    position: absolute;
+    inset: 0;
     border-radius: 50%;
     box-shadow: inset 0 0 0 1px #163320, inset 0 0 0 3px rgb(254 255 225 / 82%);
     background: linear-gradient(135deg, rgb(255 255 228 / 26%), transparent 46%);
@@ -216,6 +265,7 @@ html.af-clarity .af-home .af-hero-art {
   align-items: center;
   gap: .1rem .6rem;
   min-height: 44px;
+  min-inline-size: var(--marker-width, 0px);
   max-width: 100%;
   padding: .55rem .75rem;
   border: 1px solid var(--home-forest);
@@ -224,7 +274,7 @@ html.af-clarity .af-home .af-hero-art {
   color: var(--home-forest);
   font: 500 .9375rem/1.25 var(--af-sans);
   overflow-wrap: anywhere;
-  transition: color var(--af-fast) var(--af-ease), background-color var(--af-fast) var(--af-ease);
+  transition: min-inline-size 240ms var(--af-ease), color var(--af-fast) var(--af-ease), background-color var(--af-fast) var(--af-ease);
 }
 .af-ribbon-marker::before, .af-ribbon-marker::after {
   content: "";
@@ -241,9 +291,29 @@ html.af-clarity .af-home .af-hero-art {
   border: 1px solid var(--home-cream);
   border-radius: 50%;
 }
-.af-ribbon-action { grid-column: 1 / -1; font-size: .8125rem; }
+.af-ribbon-action { grid-column: 1 / -1; grid-row: 3; font-size: .8125rem; }
+.af-ribbon-preview {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  contain: inline-size;
+  grid-template-rows: var(--preview-rows, 0fr);
+  margin-block: var(--preview-gap, 0px);
+  opacity: var(--preview-opacity, 0);
+  color: var(--home-acid);
+  font: 400 clamp(1.25rem, 1.65vw, 1.65rem)/1.08 var(--af-serif);
+  transition: grid-template-rows 240ms var(--af-ease), margin-block 240ms var(--af-ease), opacity 180ms var(--af-ease);
+}
+.af-ribbon-preview > span { overflow: hidden; min-height: 0; }
+.af-ribbon-link[data-ribbon-engaged],
+.af-ribbon-topics:not(:has([data-ribbon-engaged])) .af-ribbon-link:focus-visible {
+  --preview-rows: 1fr;
+  --preview-gap: .2rem;
+  --preview-opacity: 1;
+  --marker-width: min(100%, 12.5rem);
+}
 .af-ribbon-arrow { grid-column: 2; grid-row: 1; line-height: 1; }
-.af-ribbon-link:is(:hover, :focus-visible, :active) .af-ribbon-marker {
+.af-ribbon-link:is(:hover, :focus-visible, :active, [data-ribbon-engaged]) .af-ribbon-marker {
   background: var(--home-forest);
   color: var(--home-cream);
 }
@@ -605,6 +675,8 @@ button.af-flow-destination:hover:not(:disabled), .af-flow-destination.is-highlig
   html.af-clarity .af-home .af-hero-art { aspect-ratio: 1.75; }
   .af-ribbon-topics { inset-inline: .25rem; }
   .af-ribbon-link { padding-inline: .125rem; }
+  .af-ribbon-link:not(:last-child) { grid-template-rows: calc(var(--pin-top) + 44px) 1fr; }
+  .af-ribbon-link:not(:last-child) .af-ribbon-marker { grid-row: 1; align-self: end; }
   .af-ribbon-marker {
     grid-template-columns: auto auto;
     gap: .25rem;
@@ -613,6 +685,8 @@ button.af-flow-destination:hover:not(:disabled), .af-flow-destination.is-highlig
     font-size: .875rem;
   }
   .af-ribbon-marker::before, .af-ribbon-marker::after { left: 65%; }
+  .af-ribbon-preview { font-size: 1rem; }
+  .af-ribbon-link:is(:focus-visible, [data-ribbon-engaged]) .af-ribbon-marker { border-radius: .75rem; }
   .af-ribbon-action {
     position: absolute;
     width: 1px;
