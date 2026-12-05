@@ -4,6 +4,7 @@
  * page moves from finding a starting point to using a tool or reading.
  */
 html.af-clarity .af-home {
+  --af-gutter: min(clamp(1.25rem, 4vw, 4rem), 6.25vw);
   --home-forest: #142f24;
   --home-acid: #d4e87a;
   --home-cream: #f8f6ed;
@@ -17,6 +18,7 @@ html.af-clarity .af-home {
 /* One panoramic cover ties the printed matter and ribbon together. */
 html.af-clarity .af-home .af-home-hero {
   position: relative;
+  container: af-cover / inline-size;
   isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -362,12 +364,17 @@ html.af-clarity .af-home .af-home-hero .hero-actions .btn-primary:focus-visible 
 .af-cover-index a:focus-visible { outline-color: var(--home-acid); outline-offset: -3px; }
 
 html.af-clarity .af-home .af-playground {
-  align-items: center;
+  align-items: start;
   gap: clamp(2rem, 6vw, 7rem);
+}
+.af-home .af-playground-intro { align-self: start; }
+@media (min-width: 56.01rem) and (min-height: 36rem) {
+  .af-home .af-playground-intro { position: sticky; top: calc(84px + var(--space-12)); }
 }
 .af-home .af-playground-intro h2 { font-size: clamp(2.875rem, 4.65vw, 5.25rem); }
 .af-home .af-flow {
   gap: clamp(1rem, 2vw, 1.5rem);
+  padding-inline: min(clamp(1.25rem, 3vw, 2.75rem), 6.25vw);
   --flow-surface: #213c2f;
   --flow-outline: #799180;
   --flow-muted: #d7e5da;
@@ -652,7 +659,7 @@ button.af-flow-destination:hover:not(:disabled), .af-flow-destination.is-highlig
     width: 100%;
     padding: clamp(1.75rem, 5vw, 3.5rem) var(--af-gutter) 1.25rem;
   }
-  html.af-clarity .af-home .af-home-hero h1 { --type-title: clamp(3rem, 12vw, 6rem); }
+  html.af-clarity .af-home .af-home-hero h1 { --type-title: clamp(2.25rem, 1.6rem + 7vw, 6rem); }
   html.af-clarity .af-home .af-hero-art {
     --image-x: 50%;
     --image-y: 52%;
@@ -698,6 +705,29 @@ button.af-flow-destination:hover:not(:disabled), .af-flow-destination.is-highlig
   .af-flow-chart { grid-template-columns: minmax(0, 1fr) minmax(0, 46%); }
   .af-flow-destination { align-items: flex-start; align-content: stretch; flex-flow: column nowrap; justify-content: center; padding-inline: .65rem .35rem; }
   .af-flow-adjust { gap: .45rem; }
+}
+
+/* When enlarged type leaves too little room for pins, put the same links in
+   normal flow below the photograph. Their expanded questions can wrap freely. */
+@container af-cover (max-width: 18rem) {
+  html.af-clarity .af-home .af-hero-art {
+    display: block;
+    aspect-ratio: auto;
+    padding-block-start: 48cqw;
+  }
+  .af-home .af-hero-art > img, .af-hero-art::after { height: 48cqw; }
+  .af-home .af-hero-art :is(.af-ribbon-loupe, .af-ribbon-light) { display: none; }
+  .af-ribbon-topics {
+    position: relative;
+    inset: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .25rem;
+    padding: .4rem var(--af-gutter);
+  }
+  .af-ribbon-topics .af-ribbon-link { display: block; padding: 0; }
+  .af-ribbon-topics .af-ribbon-marker { width: 100%; grid-template-columns: minmax(0, 1fr) auto; border-radius: var(--af-radius); }
+  .af-ribbon-marker::before, .af-ribbon-marker::after { display: none; }
+  .af-ribbon-action { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
 
 html.af-clarity .af-home :is(.tools, .topics, .articles, .canada, .principles, .glossary, .newsletter) {
@@ -956,5 +986,5 @@ html.af-clarity .af-home .newsletter-box :is(.label, h2 em) { color: var(--home-
   html.af-clarity .af-home .tools-grid .tool-card:nth-child(odd) { border-inline-end: 0; }
   html.af-clarity .af-home .topics-grid .topic { min-height: 12rem; }
   html.af-clarity .af-home .featured-photo-wrap { aspect-ratio: 5 / 4; }
-  html.af-clarity .af-home .newsletter-box { padding-inline: var(--space-20); }
+  html.af-clarity .af-home .newsletter-box { grid-template-columns: minmax(0, 1fr); padding-inline: min(var(--space-20), 6.25vw); }
 }

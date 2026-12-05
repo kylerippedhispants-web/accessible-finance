@@ -100,14 +100,18 @@
 
     const chinese = document.documentElement.dataset.translationTarget === 'zh-CN';
     const rateLabel = (withdrawal * 100).toFixed(1).replace('.0', '');
-    document.getElementById('fireNumber').textContent = formatMoney(target);
+    const fireNumber = document.getElementById('fireNumber');
+    fireNumber.textContent = formatMoney(target);
+    fireNumber.style.setProperty('--amount-length', fireNumber.textContent.length);
     document.getElementById('fireSummary').textContent = chinese
       ? `按每年支出 ${formatMoney(spending)} 和 ${rateLabel}% 的提取率估算所需资产。`
       : `${formatMoney(spending)} of annual spending at a ${rateLabel}% withdrawal rate.`;
     document.getElementById('fundedToday').textContent = `${number.format(funded)}%`;
     document.getElementById('targetPortfolio').textContent = formatMoney(projected);
-    document.getElementById('targetGap').textContent = `${gap >= 0 ? '+' : '-'}${formatMoney(Math.abs(gap))}`;
-    document.getElementById('targetGap').classList.toggle('positive', gap >= 0);
+    const gapOutput = document.getElementById('targetGap');
+    gapOutput.textContent = `${gap >= 0 ? '+' : '-'}${formatMoney(Math.abs(gap))}`;
+    gapOutput.style.setProperty('--amount-length', gapOutput.textContent.length);
+    gapOutput.classList.toggle('positive', gap >= 0);
     document.getElementById('estimatedAge').textContent = fireAge ? String(fireAge) : (chinese ? '截至 100 岁仍未达到' : 'After 100');
     document.getElementById('extraMonthly').textContent = Number.isFinite(extraMonthly) ? formatMoney(extraMonthly) : (chinese ? '不适用' : 'N/A');
     document.getElementById('savingsRate').textContent = `${number.format(investingRate)}%`;

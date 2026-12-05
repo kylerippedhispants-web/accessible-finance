@@ -467,6 +467,16 @@ html.af-clarity .site-nav .nav-logo .wordmark {
   font: 650 clamp(.875rem, 1.25vw, 1.125rem)/1.15 var(--af-sans);
   letter-spacing: -.045em;
 }
+@media (max-width: 27rem) {
+  html.af-clarity nav.site-nav {
+    --page-gutter: clamp(8px, 2.5vw, 12px);
+    padding-inline: var(--page-gutter);
+    column-gap: 6px;
+  }
+  html.af-clarity .site-nav .nav-logo { min-width: 0; gap: 6px; }
+  html.af-clarity .site-nav .nav-logo img { flex: none; width: 36px; height: 36px; }
+  html.af-clarity .site-nav .nav-logo .wordmark { white-space: normal; line-height: 1.05; }
+}
 .af-search-trigger {
   display: inline-flex;
   align-items: center;
@@ -519,6 +529,9 @@ html:has(.af-search[open]) { overflow: hidden; }
   font: 400 1rem/1.6 var(--af-sans);
 }
 .af-search::backdrop { background: rgb(17 41 30 / 65%); }
+.af-search[open] { display: flex; flex-direction: column; }
+.af-search > :not(.af-search-results) { flex: none; }
+.af-search > .af-search-library { align-self: flex-start; }
 .af-search-head {
   display: flex;
   align-items: start;
@@ -549,6 +562,17 @@ html:has(.af-search[open]) { overflow: hidden; }
 .af-search-results a span { display: block; font-size: .875rem; font-weight: 400; color: var(--af-muted); }
 .af-search-results a:is(:hover, :focus-visible) { background: var(--af-mint); }
 .af-search-results a:focus-visible { outline-offset: -2px; }
+.af-search-results:not(:empty) { min-block-size: 3rem; }
+@media (max-height: 32rem) {
+  .af-search {
+    max-block-size: calc(100dvh - 1rem);
+    padding: .625rem 1rem;
+  }
+  .af-search-head { align-items: center; margin-bottom: .25rem; }
+  .af-search h2 { font-size: 1.75rem; }
+  .af-search-status { margin: .25rem 0; }
+  .af-search-results { margin-bottom: .25rem; }
+}
 html.af-clarity footer.shared-footer {
   border-block-start: .5rem solid var(--af-lime);
   background: var(--af-deep);
@@ -581,3 +605,18 @@ html.af-clarity .us-hero .map-row span { font-size: 1rem; line-height: 1.5; }
 @media(max-width: 35rem) {
   html.af-clarity .us-hero .map-row { grid-template-columns: minmax(0,1fr); gap: 0; }
 }
+
+/* Standalone legal articles have a separate masthead before the reading column. */
+body > .legal-hero:has(+ main.legal-body),
+.legal-hero + main.legal-body {
+  width: min(calc(100% - 2 * var(--af-gutter)), 42rem);
+  max-width: none;
+  padding-inline: 0;
+}
+body > .legal-hero:has(+ main.legal-body) {
+  padding-block: clamp(1.5rem, 4vw, 3.5rem) var(--space-32);
+  border-bottom: 1px solid var(--af-line);
+}
+.legal-hero + main.legal-body { padding-block: var(--space-24) var(--section-space); }
+.legal-hero + main.legal-body > section:first-child { margin-top: 0; }
+body > .legal-hero .legal-back { min-height: 44px; align-items: center; }

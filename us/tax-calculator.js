@@ -618,7 +618,9 @@
       : copy('Income after entered contributions and modeled income tax — payroll and local taxes excluded', '减去所填供款和估算所得税后的收入（未扣工资税和地方税）');
     document.getElementById('effectiveRateLabel').textContent = stateUnavailable || !selectedState
       ? copy('Federal effective rate', '联邦实际税率') : copy('Modeled effective rate', '估算实际税率');
-    document.getElementById('totalTax').textContent = formatMoney(totalTax);
+    const totalOutput = document.getElementById('totalTax');
+    totalOutput.textContent = formatMoney(totalTax);
+    totalOutput.style.setProperty('--amount-length', totalOutput.textContent.length);
     document.getElementById('federalTax').textContent = formatMoney(federalTax);
     document.getElementById('stateTax').textContent = stateUnavailable ? copy('Not estimated', '未估算') : selectedState ? formatMoney(stateCalculation.total) : copy('Not selected', '未选择');
     document.getElementById('capitalGainsTax').textContent = hasStateOverride ? copy('Not compared*', '未比较*') : formatMoney(capitalGainsTax);

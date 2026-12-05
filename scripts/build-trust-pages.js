@@ -72,6 +72,11 @@ function buildPage(config) {
     config.content
   );
 
+  if (config.file === '404.html') {
+    // The host serves this document at the missing URL, including nested paths.
+    html = html.replace(/\b(href|src)="(?![a-z]+:|\/|#)([^"]+)"/gi, '$1="/$2"');
+  }
+
   fs.writeFileSync(
     path.join(root, config.file),
     html.replace(/\r?\n/g, '\n'),
@@ -230,7 +235,7 @@ buildPage({
     Back home
   </a>
   <div class="updated">Error 404</div>
-  <h1>That page has <em>moved</em></h1>
+  <h1>Page <em>not found</em></h1>
   <p class="lead">The address may be outdated or mistyped. The complete guide library and calculators are still available.</p>
 </header>
 

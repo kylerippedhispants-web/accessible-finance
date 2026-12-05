@@ -52,7 +52,7 @@ export function AuthPanel({ hasSuspendedCloudDraft = false, onExportSuspendedClo
     setGoogleDraftPrompt(false);
   };
 
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy || !auth.configured) return;
     setBusy(true);
@@ -60,37 +60,33 @@ export function AuthPanel({ hasSuspendedCloudDraft = false, onExportSuspendedClo
     setMessage(undefined);
     setIsError(false);
     setInvalidField(undefined);
+    const form = event.currentTarget;
+    const rejectField = (field: NonNullable<typeof invalidField>, error: string) => {
+      setMessage(error);
+      setIsError(true);
+      setInvalidField(field);
+      setBusy(false);
+      requestAnimationFrame(() => form.querySelector<HTMLInputElement>('input[aria-invalid="true"]')?.focus());
+    };
 
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail || !/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
-      setMessage('Enter a valid email address.');
-      setIsError(true);
-      setInvalidField('email');
-      setBusy(false);
+      rejectField('email', 'Enter a valid email address.');
       return;
     }
 
     if (view !== 'forgot' && password.length < 8) {
-      setMessage('Use a password with at least 8 characters.');
-      setIsError(true);
-      setInvalidField('password');
-      setBusy(false);
+      rejectField('password', 'Use a password with at least 8 characters.');
       return;
     }
 
     if (view === 'sign-up' && !firstName.trim()) {
-      setMessage('Enter your first name.');
-      setIsError(true);
-      setInvalidField('firstName');
-      setBusy(false);
+      rejectField('firstName', 'Enter your first name.');
       return;
     }
 
     if (view === 'sign-up' && password !== confirmation) {
-      setMessage('The passwords do not match.');
-      setIsError(true);
-      setInvalidField('confirmation');
-      setBusy(false);
+      rejectField('confirmation', 'The passwords do not match.');
       return;
     }
 

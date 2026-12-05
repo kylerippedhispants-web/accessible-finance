@@ -763,7 +763,9 @@ function updateCalculator() {
 
   const provinceName = chinese ? chineseProvinceNames[provinceCode] : province.name;
   document.getElementById('resultLocation').textContent = copy(`${provinceName} estimate`, `${provinceName}税额估算`);
-  document.getElementById('totalTax').textContent = moneyFormatter.format(total);
+  const totalOutput = document.getElementById('totalTax');
+  totalOutput.textContent = moneyFormatter.format(total);
+  totalOutput.style.setProperty('--amount-length', totalOutput.textContent.length);
   document.getElementById('summaryText').textContent = capitalGain > 0
     ? copy(
       `Estimated bracket tax on ${moneyFormatter.format(taxableIncome)} of taxable income, including ${moneyFormatter.format(taxableCapitalGain)} from the entered capital gain.`,

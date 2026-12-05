@@ -31,7 +31,7 @@
 }
 
 #main-content {
-  scroll-margin-top: 88px;
+  scroll-margin-block-start: .5rem;
 }
 
 a:focus-visible,

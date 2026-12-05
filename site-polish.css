@@ -149,7 +149,8 @@ html :where(a, button, summary, input, select, textarea, [tabindex]):focus-visib
   outline-offset: 4px;
 }
 
-html :where(main, section, h1, h2, h3, [id]) { scroll-margin-top: 90px; }
+/* The page's scroll padding already allows for the sticky navigation. */
+html :where(main, section, h1, h2, h3, [id]) { scroll-margin-block-start: var(--space-8); }
 
 .nav-links { align-items: center; }
 .nav-group { position: relative; }
@@ -164,8 +165,16 @@ html :where(main, section, h1, h2, h3, [id]) { scroll-margin-top: 90px; }
   font: 600 var(--type-control)/var(--line-label) var(--sans, sans-serif);
 }
 .nav-group > summary::-webkit-details-marker { display: none; }
-.nav-group > summary::after { content: '⌄'; font-size: 16px; }
-.nav-group[open] > summary::after { content: '⌃'; }
+.nav-group > summary::after {
+  content: '';
+  flex: none;
+  width: .45em;
+  height: .45em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-.12em) rotate(45deg);
+}
+.nav-group[open] > summary::after { transform: translateY(.12em) rotate(225deg); }
 .nav-group.has-current-page > summary {
   color: #174d32;
   text-decoration: underline;
@@ -210,7 +219,7 @@ html :where(.eyebrow, .card-tag, .article-tag, .article-category, .source-note, 
   font: 400 var(--type-caption)/var(--line-label) var(--sans, sans-serif);
   margin: var(--space-12) 0 var(--space-8);
 }
-html :where(.table-scroll, .breakdown, #fire-projection):focus-visible {
+html :where(.table-scroll, .breakdown, .comparison-wrap, #fire-projection):focus-visible {
   outline: 3px solid #1d6b45;
   outline-offset: 3px;
 }
@@ -235,7 +244,7 @@ html .nl-modal iframe { height: 320px; width: 100%; }
   text-underline-offset: 3px;
 }
 .newsletter-loading { font: 400 var(--type-caption)/var(--line-label) var(--sans, sans-serif); color: var(--ink2, #4d4945); }
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-height: 32rem) {
   html .nl-modal { padding: 52px 16px 24px; }
   html .nl-modal :where(iframe, .newsletter-loading) { display: none; }
   html .nl-modal .nl-title { font-size: var(--type-subheading); }
@@ -412,11 +421,6 @@ html.site-ca :where(.calculator-shell, .offer-card, .rakuten-card, .polymarket-c
   min-width: 0;
 }
 
-html.site-ca .total-tax {
-  font-size: 58px !important;
-  line-height: 1 !important;
-}
-
 html.site-ca .source-note {
   max-width: 76ch;
 }
@@ -493,11 +497,6 @@ html.site-us .mobile-menu > a.cta {
     scroll-padding-top: 72px;
   }
 
-  html.site-ca .total-tax {
-    font-size: 44px !important;
-    white-space: normal !important;
-  }
-
   html.site-ca nav.site-nav {
     padding-inline: var(--page-gutter) !important;
   }
@@ -572,12 +571,6 @@ html.site-us .mobile-menu > a.cta {
   }
 }
 
-@media (max-width: 430px) {
-  html.site-ca .nav-logo .wordmark {
-    max-width: 165px;
-    font-size: 12px !important;
-  }
-}
 
 .planning-journey {
   max-width: 1200px;

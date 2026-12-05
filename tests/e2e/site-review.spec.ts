@@ -15,6 +15,56 @@ const publicPages = [
   '/us/accounts', '/us/fire', '/us/tax-calculator', '/us/rewards',
 ];
 
+test('homepage topic questions fit the cover when a phone reader doubles text size', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/');
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  const artwork = page.locator('.af-hero-art');
+  for (const link of await artwork.locator('.af-ribbon-link').all()) {
+    await link.focus();
+    await expect(link.locator('.af-ribbon-preview')).toBeVisible();
+    expect(await link.evaluate(element => {
+      const marker = element.querySelector('.af-ribbon-marker')!.getBoundingClientRect();
+      const art = element.closest('nav')!.getBoundingClientRect();
+      return marker.top >= art.top && marker.bottom <= art.bottom + 1 && marker.left >= 0 && marker.right <= innerWidth;
+    })).toBe(true);
+  }
+});
+
+test('table guidance follows the actual scrollable width', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/us/accounts');
+  const region = page.locator('.comparison-wrap');
+  const hint = page.locator('.table-scroll-hint').filter({ hasText: 'Scroll sideways' }).first();
+  await expect(hint).toBeVisible();
+  await expect(region).toHaveAttribute('tabindex', '0');
+  await region.focus();
+  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => region.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(hint).toBeHidden();
+  await expect(region).not.toHaveAttribute('tabindex', '0');
+});
+
+test('short landscape dialogs keep search and newsletter actions reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 320 });
+  await page.goto('/about');
+  await page.locator('.af-search-trigger').click();
+  await page.locator('#af-search-query').fill('tax');
+  await expect(page.locator('.af-search-results a').first()).toBeVisible();
+  const search = page.locator('#af-search');
+  await expect(search.getByRole('link', { name: 'Browse all guides' })).toBeInViewport();
+  expect(await search.evaluate(element => element.scrollHeight <= element.clientHeight + 1)).toBe(true);
+  await page.keyboard.press('Escape');
+  const subscribe = page.locator('footer [data-open-newsletter]');
+  await subscribe.click();
+  await expect(page.locator('#nlOverlay .newsletter-direct')).toBeInViewport();
+  await expect(page.locator('#nlOverlay iframe')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(subscribe).toBeFocused();
+});
+
 test('Wealth Rank shows whole currency amounts and percentile bands at different card widths', async ({ page }) => {
   await page.goto('/wealth-rank');
   await page.evaluate(() => document.fonts.ready);

@@ -24,12 +24,29 @@ export function AppShell() {
     () => window.matchMedia('(max-width: 1000px)').matches,
   );
   const firstLink = useRef<HTMLAnchorElement>(null);
+  const header = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const previousPath = useRef(location.pathname);
   const cloudOffline = planner.mode === 'cloud' && planner.offline;
   const saveConflict = planner.saveState === 'conflict';
   const modeLabel = planner.mode === 'demo' ? 'Demo Mode' : cloudOffline ? 'Offline · Local Draft' : 'Cloud Plan';
   const compactModeLabel = planner.mode === 'demo' ? 'Demo' : cloudOffline ? 'Offline' : 'Cloud';
+
+  useLayoutEffect(() => {
+    const element = header.current;
+    if (!element) return;
+    // The drawer and focused fields must follow the actual header when text
+    // wraps or the browser enlarges it.
+    const measure = () => element.parentElement?.style.setProperty('--planner-header-height', `${element.offsetHeight}px`);
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const path = location.pathname.replace(/\/+$/, '');
@@ -131,7 +148,7 @@ export function AppShell() {
   return (
     <div className={`app-shell${compactNavigation && menuOpen ? ' menu-open' : ''}`}>
       <a className="skip-link" href="#planner-main">Skip to planner content</a>
-      <header className="app-header">
+      <header className="app-header" ref={header}>
         <Link className="brand" to="/dashboard" aria-label="Accessible Finance Planner dashboard" tabIndex={compactNavigation && menuOpen ? -1 : undefined}>
           <img src="/Logo-256.png" alt="" width="40" height="40" />
           <span>Accessible Finance <small>Planner</small></span>
@@ -232,8 +249,8 @@ export function AppShell() {
           )}
           {planner.mode === 'demo' && (
             <div className="demo-banner" role="status">
-              <strong>Demo Mode</strong>
-              <span>Fictional example. Your changes stay in this tab; use made-up information only.</span>
+              <strong>Demo Mode.</strong>{' '}
+              <span>Fictional example. Use made-up entries. Changes stay in this tab.</span>
             </div>
           )}
           {!saveConflict && <div className={`save-announcement ${planner.saveState}`} role={planner.saveState === 'error' ? 'alert' : 'status'} aria-live="polite" aria-atomic="true">
