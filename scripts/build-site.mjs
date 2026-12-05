@@ -14,6 +14,7 @@ const editorialPages = new Set([
 ]);
 const pageStyles = new Map([
   ['index.html', '/clarity-home-editorial.css'],
+  ['apps.html', '/clarity-apps.css'],
   ['earn.html', '/clarity-rewards.css'],
   ['us/rewards.html', '/clarity-rewards.css'],
 ]);
@@ -52,6 +53,12 @@ const searchIndex = [
   ['Editorial standards', 'editorial-policy.html', 'Publisher', 'sources evidence advertising accuracy'],
   ['Website privacy policy', 'privacy.html', 'Publisher', 'data storage cookies planner'],
   ['Financial disclaimer', 'disclaimer.html', 'Publisher', 'education information risks'],
+  ['Apps by Accessible Finance', 'apps.html', 'Apps', 'app directory mobile phone watch games Wear OS'],
+  ['Accessible Money', 'apps.html#accessible-money', 'App', 'mobile personal finance'],
+  ['Stock Tracker', 'apps.html#stock-tracker', 'App', 'stock market watchlist Wear OS'],
+  ['Finance Dashboard', 'apps.html#finance-dashboard', 'App', 'watch face Wear OS'],
+  ['Tidepost', 'apps.html#tidepost', 'App', 'focus timer'],
+  ['MoneyRun', 'apps.html#moneyrun', 'App', 'runner game'],
 ].map(([title, path, section, keywords]) => ({ title, path, section, keywords }));
 
 await writeFile(join(root, 'type-scale.css'), typeScale.createTypeStylesheet());

@@ -45,7 +45,7 @@ for (const path of ['/', '/articles', '/guides/compound-interest', '/cash-flow?e
     await expect(footer.getByRole('link', { name: 'Guide Library', exact: true })).toHaveCount(0);
     await expect(footer.getByRole('link', { name: 'All guides', exact: true })).toHaveCount(path.includes('/us') || path.includes('edition=us') ? 0 : 1);
     const about = footer.getByRole('navigation', { name: 'About footer links', exact: true });
-    for (const name of ['About', 'Editorial standards', 'Contact & corrections', 'Subscribe', 'Instagram', 'Privacy', 'Disclaimer']) {
+    for (const name of ['About', 'Apps', 'Editorial standards', 'Contact & corrections', 'Subscribe', 'Instagram', 'Privacy', 'Disclaimer']) {
       await expect(about.getByRole('link', { name, exact: true })).toHaveCount(1);
     }
     await expect(footer.locator('[data-region-rewards]')).toHaveAttribute('href', path.includes('/us') || path.includes('edition=us') ? /\/us\/rewards\.html$/ : /\/earn\.html$/);
@@ -97,4 +97,22 @@ test('footer keeps the remembered US edition and supports keyboard subscription 
   await expect(subscribe).toBeFocused();
   const accessibility = await new AxeBuilder({ page }).include('footer.shared-footer').withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(accessibility.violations).toEqual([]);
+});
+
+test('Apps is reachable from either edition and its home links follow the edition switch', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/us/accounts');
+  const nav = page.locator('.site-nav');
+  await nav.getByRole('link', { name: 'Apps', exact: true }).click();
+  await expect(page).toHaveURL(/\/apps(?:\.html)?\?edition=us$/);
+  await expect(nav.getByRole('link', { name: 'Apps', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.locator('.nav-logo')).toHaveAttribute('href', /\/us\/index\.html$/);
+  await expect(page.locator('footer.shared-footer a.footer-wordmark')).toHaveAttribute('href', /\/us\/index\.html$/);
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.locator('#hamburger').click();
+  await page.locator('[data-mobile-region-choice="ca"]').click();
+  await expect(page).toHaveURL(/\/apps(?:\.html)?\?edition=ca$/);
+  await page.locator('#hamburger').click();
+  await expect(page.locator('#mobile-menu').getByRole('link', { name: 'Apps', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.locator('.nav-logo')).toHaveAttribute('href', new URL('/index.html', baseURL!).href);
 });
