@@ -49,6 +49,16 @@ test('search preserves edition and returns focus after Escape', async ({ page })
   await expect(trigger).toBeFocused();
 });
 
+test('search opens an app on its showcase page in the current edition', async ({ page }) => {
+  await page.goto('/us/accounts');
+  await page.getByRole('button', { name: 'Search Accessible Finance' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Search Accessible Finance' });
+  await dialog.getByRole('searchbox').fill('stock tracker');
+  await dialog.getByRole('link', { name: 'Stock Tracker App', exact: true }).click();
+  await expect(page).toHaveURL(/\/apps(?:\.html)?\?edition=us#stock-tracker$/);
+  await expect(page.locator('#stock-tracker')).toBeInViewport();
+});
+
 test('a direct definition link honors the destination with a saved US edition', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('accessibleFinanceRegion', 'us'));
   await page.goto('/index.html#term-portfolio');

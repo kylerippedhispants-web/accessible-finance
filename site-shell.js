@@ -62,9 +62,15 @@
     return isUsSite || (universal && edition === 'us');
   }
 
+  function publicLinkUrl(path, us) {
+    const url = new URL(path, shellSource);
+    if (path === 'apps.html' || path.startsWith('apps.html#')) url.searchParams.set('edition', us ? 'us' : 'ca');
+    return url.href;
+  }
+
   function initializeSimpleNavigation() {
     const us = usesUsEdition();
-    const root = (path) => new URL(path, shellSource).href;
+    const root = (path) => publicLinkUrl(path, us);
     const rewardsPath = us ? 'us/rewards.html' : 'earn.html';
     const groups = [
       ['Learn', us
@@ -120,7 +126,7 @@
       });
       const planner = makeLink(us ? 'Canadian Planner' : 'Planner', 'planner/');
       planner.dataset.plannerLink = '';
-      fragment.append(planner, makeLink('About', 'about.html'));
+      fragment.append(planner, makeLink('Apps', 'apps.html'), makeLink('About', 'about.html'));
       container.prepend(fragment);
     }
     fill(document.querySelector('.nav-links'), false);
@@ -210,6 +216,7 @@
       instagram.rel = 'noopener noreferrer';
       addColumn('About', [
         makeLink('About', 'about.html'),
+        makeLink('Apps', 'apps.html'),
         makeLink('Editorial standards', 'editorial-policy.html'),
         makeLink('Contact & corrections', 'contact.html'),
         subscribe,
@@ -218,6 +225,12 @@
         makeLink('Disclaimer', 'disclaimer.html'),
       ]);
     });
+
+    if (document.body.hasAttribute('data-region-universal')) {
+      document.querySelectorAll('a.nav-logo, a.footer-wordmark').forEach(link => {
+        link.href = root(us ? 'us/index.html' : 'index.html');
+      });
+    }
 
     document.addEventListener('click', (event) => {
       document.querySelectorAll('.nav-links .nav-group[open]').forEach((group) => {
@@ -279,7 +292,7 @@
         const link = document.createElement('a');
         const label = document.createElement('span');
         label.textContent = item.section;
-        link.href = new URL(item.path, shellSource).href;
+        link.href = publicLinkUrl(item.path, us);
         link.append(document.createTextNode(item.title), label);
         li.append(link);
         return li;
