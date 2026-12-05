@@ -130,38 +130,41 @@ const ProjectionTable = memo(function ProjectionTable({
     }}>
       <summary>View projection as a data table</summary>
       {hasOpened && (
-        <div className="table-scroll" tabIndex={0} aria-label="Scrollable projection table">
-          <table>
-            <caption className="sr-only">Projection in {viewLabel.toLocaleLowerCase('en-CA')}. Dollar amounts are Canadian dollars.</caption>
-            <thead>
-              <tr>
-                <th scope="col">Year</th><th scope="col">Age</th>{milestones.length > 0 && <th scope="col">Milestone</th>}<th scope="col">Income</th><th scope="col">Taxes</th><th scope="col">Spending</th><th scope="col">Assets</th><th scope="col">Liabilities</th><th scope="col">Baseline net worth</th>
-                {hasComparison && <><th scope="col"><span className="comparison-column-label">{comparisonLabel} net worth</span></th><th scope="col">Difference</th></>}
-              </tr>
-            </thead>
-            <tbody>
-              {baseline.map((row) => {
-                const comparedRow = comparisonByYear.get(row.year);
-                const baselineValue = netWorth(row, dollarView);
-                const comparedValue = comparedRow ? netWorth(comparedRow, dollarView) : undefined;
-                return (
-                  <tr key={row.year}>
-                    <th scope="row">{row.year}</th>
-                    <td>{row.age}</td>
-                    {milestones.length > 0 && <td>{milestones.filter((milestone) => milestone.year === row.year).map((milestone) => milestone.label).join('; ') || '—'}</td>}
-                    <td>{formatCad(field(row, dollarView, 'grossIncome', 'realGrossIncome'))}</td>
-                    <td>{formatCad(field(row, dollarView, 'taxes', 'realTaxes'))}</td>
-                    <td>{formatCad(field(row, dollarView, 'expenses', 'realExpenses'))}</td>
-                    <td>{formatCad(field(row, dollarView, 'totalAssets', 'realTotalAssets'))}</td>
-                    <td>{formatCad(field(row, dollarView, 'totalLiabilities', 'realTotalLiabilities'))}</td>
-                    <td>{formatCad(baselineValue)}</td>
-                    {hasComparison && <><td>{comparedValue === undefined ? '—' : formatCad(comparedValue)}</td><td>{comparedValue === undefined ? '—' : formatCadDelta(comparedValue - baselineValue)}</td></>}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <p className="table-scroll-hint">Scroll sideways for more columns. The year stays at the left.</p>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable projection table">
+            <table>
+              <caption className="sr-only">Projection in {viewLabel.toLocaleLowerCase('en-CA')}. Dollar amounts are Canadian dollars.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Year</th><th scope="col">Age</th>{milestones.length > 0 && <th scope="col">Milestone</th>}<th scope="col">Income</th><th scope="col">Taxes</th><th scope="col">Spending</th><th scope="col">Assets</th><th scope="col">Liabilities</th><th scope="col">Baseline net worth</th>
+                  {hasComparison && <><th scope="col"><span className="comparison-column-label">{comparisonLabel} net worth</span></th><th scope="col">Difference</th></>}
+                </tr>
+              </thead>
+              <tbody>
+                {baseline.map((row) => {
+                  const comparedRow = comparisonByYear.get(row.year);
+                  const baselineValue = netWorth(row, dollarView);
+                  const comparedValue = comparedRow ? netWorth(comparedRow, dollarView) : undefined;
+                  return (
+                    <tr key={row.year}>
+                      <th scope="row">{row.year}</th>
+                      <td>{row.age}</td>
+                      {milestones.length > 0 && <td>{milestones.filter((milestone) => milestone.year === row.year).map((milestone) => milestone.label).join('; ') || '—'}</td>}
+                      <td>{formatCad(field(row, dollarView, 'grossIncome', 'realGrossIncome'))}</td>
+                      <td>{formatCad(field(row, dollarView, 'taxes', 'realTaxes'))}</td>
+                      <td>{formatCad(field(row, dollarView, 'expenses', 'realExpenses'))}</td>
+                      <td>{formatCad(field(row, dollarView, 'totalAssets', 'realTotalAssets'))}</td>
+                      <td>{formatCad(field(row, dollarView, 'totalLiabilities', 'realTotalLiabilities'))}</td>
+                      <td>{formatCad(baselineValue)}</td>
+                      {hasComparison && <><td>{comparedValue === undefined ? '—' : formatCad(comparedValue)}</td><td>{comparedValue === undefined ? '—' : formatCadDelta(comparedValue - baselineValue)}</td></>}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </details>
   );

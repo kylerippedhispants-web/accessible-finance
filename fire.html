@@ -532,22 +532,24 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         </aside>
       </div>
 
-      <div class="projection projection-ca reveal d3" id="fire-projection" role="region" aria-label="Scrollable FIRE projection table" tabindex="0">
+      <div class="projection projection-ca reveal d3" id="fire-projection">
         <div class="projection-head">
           <h3>Projection to retirement</h3>
           <span>Inflation-adjusted estimate</span>
         </div>
-        <table class="projection-table">
-          <thead>
-            <tr>
-              <th>Age</th>
-              <th>Portfolio</th>
-              <th>Progress</th>
-              <th>Note</th>
-            </tr>
-          </thead>
-          <tbody id="projectionRows" data-calculator-copy></tbody>
-        </table>
+        <div class="table-scroll" role="region" aria-label="FIRE projection table" tabindex="0">
+          <table class="projection-table">
+            <thead>
+              <tr>
+                <th>Age</th>
+                <th>Portfolio</th>
+                <th>Progress</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody id="projectionRows" data-calculator-copy></tbody>
+          </table>
+        </div>
       </div>
       <p class="planner-disclaimer">This calculator uses simplified compounding and shows amounts in today’s Canadian dollars. It does not model tax drag, fees, sequence-of-returns risk, changing spending, RRSP/RRIF rules, benefit clawbacks, or account-specific withdrawal order.</p>
       <aside class="methodology-note">
@@ -864,11 +866,13 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       const chinese = document.documentElement.dataset.translationTarget === 'zh-CN';
       const rateLabel = Number((withdrawalRate * 100).toFixed(2));
       output.fireNumber.textContent = formatMoney(fireNumber);
+      output.fireNumber.style.setProperty('--amount-length', output.fireNumber.textContent.length);
       output.fireCaption.textContent = chinese
         ? `按每年支出 ${formatMoney(annualSpending)} 和 ${rateLabel}% 的提取率估算所需资产。`
         : `This uses a ${rateLabel}% withdrawal rate against ${formatMoney(annualSpending)} of annual spending.`;
       output.targetPortfolio.textContent = formatMoney(portfolioAtTarget);
       output.fireGap.textContent = formatSignedMoney(gap);
+      output.fireGap.style.setProperty('--amount-length', output.fireGap.textContent.length);
       output.fireGap.classList.toggle('good', gap >= 0);
       output.fireGap.classList.toggle('warn', gap < 0);
       output.earliestAge.textContent = earliestAge ? String(earliestAge) : (chinese ? '截至 100 岁仍未达到' : 'After 100');

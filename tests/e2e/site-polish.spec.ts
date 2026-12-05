@@ -8,6 +8,22 @@ test.beforeEach(async ({ context, baseURL }) => {
   });
 });
 
+test('a missing nested URL still loads the branded error page and its recovery links', async ({ page }) => {
+  const failedAssets: string[] = [];
+  page.on('response', response => {
+    if (!response.request().isNavigationRequest() && response.status() >= 400) failedAssets.push(response.url());
+  });
+  const response = await page.goto('/guides/missing/example');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+  await expect(page.locator('.af-search-trigger')).toBeVisible();
+  const link = page.getByRole('link', { name: /Browse all 42 financial guides/ });
+  await link.focus();
+  await link.press('Enter');
+  await expect(page).toHaveURL(/\/articles(?:\.html)?$/);
+  expect(failedAssets).toEqual([]);
+});
+
 for (const { path, edition } of [
   { path: '/guides/compound-interest.html', edition: 'Canada' },
   { path: '/us/accounts.html', edition: 'United States' },

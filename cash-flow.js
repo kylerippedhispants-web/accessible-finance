@@ -615,6 +615,9 @@
     elements.summaryIncome.textContent = formatMoney(incomeTotal);
     elements.summaryExpenses.textContent = formatMoney(expenseTotal);
     elements.summaryBalance.textContent = formatMoney(Math.abs(balance));
+    for (const amount of [elements.summaryIncome, elements.summaryExpenses, elements.summaryBalance]) {
+      amount.style.setProperty('--amount-length', amount.textContent.length);
+    }
     elements.summaryBalance.classList.toggle('positive', balance > 0.005);
     elements.summaryBalance.classList.toggle('negative', balance < -0.005);
     const annual = state.period === 'annual';

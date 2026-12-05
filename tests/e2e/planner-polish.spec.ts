@@ -24,6 +24,31 @@ async function expectNoOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 }
 
+test('larger text keeps planner controls reachable and projection years in view', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await openDemo(page);
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const header = page.locator('.app-header');
+  await expect.poll(() => header.evaluate(element => {
+    const bounds = element.getBoundingClientRect();
+    return [...element.querySelectorAll('button')].every(button => {
+      const rect = button.getBoundingClientRect();
+      return rect.right <= bounds.right && rect.bottom <= bounds.bottom;
+    });
+  })).toBe(true);
+  await expectNoOverflow(page);
+  await page.locator('.chart-data-table summary').first().click();
+  const table = page.getByRole('region', { name: 'Scrollable projection table' }).first();
+  await expect(table).toBeVisible();
+  expect(await table.evaluate(element => {
+    element.scrollLeft = element.scrollWidth;
+    const year = element.querySelector('tbody th')!.getBoundingClientRect();
+    return element.scrollLeft > 0 && Math.abs(year.left - element.getBoundingClientRect().left) < 3;
+  })).toBe(true);
+  await navigate(page, 'Income');
+  await expectNoOverflow(page);
+});
+
 const collections = [
   { section: 'Income', add: 'Add income', entity: 'income source', nameField: 'Income name', fields: [['Amount', '100']] },
   { section: 'Expenses', add: 'Add expense', entity: 'expense', nameField: 'Expense name', fields: [['Amount', '100']] },

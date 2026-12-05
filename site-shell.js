@@ -399,19 +399,39 @@
   }
 
   function initializeScrollableTables() {
-    document.querySelectorAll('.table-scroll, .breakdown, #fire-projection').forEach((region) => {
-      if (!region.querySelector('table')) return;
-      region.tabIndex = 0;
+    document.querySelectorAll('.table-scroll, .breakdown, .comparison-wrap').forEach((region, index) => {
+      const table = region.querySelector('table');
+      if (!table) return;
       region.setAttribute('role', 'region');
       if (!region.hasAttribute('aria-label') && !region.hasAttribute('aria-labelledby')) {
-        region.setAttribute('aria-label', 'Calculation details. Scroll horizontally to see all columns.');
+        region.setAttribute('aria-label', 'Calculation details');
       }
-      if (!region.previousElementSibling?.classList.contains('table-scroll-hint')) {
-        const hint = document.createElement('p');
-        hint.className = 'table-scroll-hint';
-        hint.textContent = 'More columns may be to the right. Swipe, or focus this table and use the arrow keys.';
-        region.before(hint);
+      const hint = document.createElement('p');
+      hint.className = 'table-scroll-hint';
+      hint.id = `af-table-hint-${index + 1}`;
+      hint.textContent = 'Scroll sideways to see all columns. You can also focus the table and use the arrow keys.';
+      region.before(hint);
+      const description = region.getAttribute('aria-describedby');
+      function updateScrollHint() {
+        const scrolls = region.clientWidth > 0 && region.scrollWidth > region.clientWidth + 1;
+        hint.hidden = !scrolls;
+        if (scrolls) {
+          region.tabIndex = 0;
+          region.setAttribute('aria-describedby', [description, hint.id].filter(Boolean).join(' '));
+        } else {
+          region.removeAttribute('tabindex');
+          if (description) region.setAttribute('aria-describedby', description);
+          else region.removeAttribute('aria-describedby');
+        }
       }
+      if (window.ResizeObserver) {
+        const sizes = new ResizeObserver(updateScrollHint);
+        sizes.observe(region);
+        sizes.observe(table);
+      } else {
+        window.addEventListener('resize', updateScrollHint);
+      }
+      updateScrollHint();
     });
   }
 
@@ -575,7 +595,7 @@
         return overlay.classList.contains('open');
       }
 
-      const compactNewsletter = matchMedia('(max-width: 480px)');
+      const compactNewsletter = matchMedia('(max-width: 480px), (max-height: 32rem)');
       function loadNewsletterForm() {
         if (isOpen() && iframe?.dataset.src && !compactNewsletter.matches) {
           status.hidden = false;
@@ -587,7 +607,7 @@
 
       function getFocusableElements() {
         return Array.from(overlay.querySelectorAll(focusableSelector)).filter((element) => {
-          return !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true';
+          return !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true' && element.getClientRects().length > 0;
         });
       }
 

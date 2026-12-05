@@ -292,6 +292,40 @@
 
 .af-tool :is(.result-number, .total-tax, .result-total) { font-size: clamp(2.1rem, 4.4vw, 4.6rem); line-height: 1.12; }
 .af-tool :is(.metric .value, .result-card .value, .summary-grid strong, .result-stats strong, .metric-item strong, .benchmark strong, .take-home-line strong) { font-size: clamp(1.125rem, 2vw, 1.65rem); line-height: 1.2; }
+.af-tool :is(.result-hero, .planner-results, .tax-results, .calc-results > div:first-child) { container-type: inline-size; }
+.af-tool main :is(#fireNumber, #totalTax) {
+  font-size: min(clamp(2.1rem, 4.4vw, 4.6rem), max(1rem, calc(145cqi / var(--amount-length, 8))));
+}
+.af-tool :is(.result-grid, .result-stats, .metrics) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.af-tool :is(.result-card, .result-stats > div, .metric) { container-type: inline-size; }
+@container (max-width: 22rem) {
+  .af-tool :is(.result-card, .result-stats > div) { padding-inline: .65rem; }
+}
+.af-tool main :is(.metric .value, .result-card .value, .result-stats strong) {
+  font-size: min(clamp(1rem, 8cqi, 1.65rem), max(1rem, calc(145cqi / var(--amount-length, 8))));
+}
+.af-tool .take-home-line, .af-tool .cash-visual .summary-grid > div { flex-wrap: wrap; }
+.af-tool .take-home-line strong, .af-tool .cash-visual .summary-grid strong { max-inline-size: 100%; }
+.af-tool .cash-visual { container: cash-results / inline-size; }
+@container cash-results (max-width: 37rem) {
+  .af-tool .cash-visual .summary-grid { grid-template-columns: 1fr; }
+  .af-tool .cash-visual .summary-grid > div { display: flex; justify-content: space-between; align-items: baseline; gap: .25rem .75rem; }
+  .af-tool .cash-visual .summary-grid strong {
+    flex: 0 0 auto;
+    margin: 0 0 0 auto;
+    font-size: min(1.65rem, max(1rem, calc(130cqi / var(--amount-length, 8))));
+  }
+}
+.af-tool .cash-flow-table { table-layout: auto; }
+.af-tool .cash-flow-table th:first-child { width: auto; }
+.af-tool .cash-flow-table td, .af-tool .calc-results .breakdown :is(th, td):last-child { white-space: nowrap; }
+.af-tool :is(.projection-table, .bracket-table) td:not(:last-child),
+.af-tool .bracket-table td:last-child { white-space: nowrap; }
+.af-tool .wealth-snapshot { container-type: inline-size; }
+.af-tool .snapshot-equation { grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1fr); gap: clamp(.45rem, 3cqi, 1.125rem); }
+.af-tool .snapshot-term strong { font-size: clamp(1.35rem, 10cqi, 3.25rem); }
 .af-tool :is(.metric .label, .metric-item span, .benchmark span, .flow-insights span, .visual-kicker, .projection-head span, .breakdown th, .form-section-head span) { color: var(--tool-muted); letter-spacing: 0; font-family: var(--sans); font-size: .8125rem; line-height: 1.4; text-transform: none; }
 
 /* Wealth results follow the card width, even in a two-column workspace. */
@@ -337,16 +371,20 @@
   text-underline-offset: .2em;
 }
 
-.af-tool :is(#cash-flow-results, #tax-results, #fire-results, #wealth-results, #tax-inputs, #fire-calculator, #calculator, #cash-flow-planner, #fire-planner, #tax-calculator) { scroll-margin-block-start: 6rem; }
+.af-tool :is(#cash-flow-results, #tax-results, #fire-results, #wealth-results, #tax-inputs, #fire-calculator, #calculator, #cash-flow-planner, #fire-planner, #tax-calculator, #projection, #fire-projection, #fire-roadmap, #start, .chart-panel) { scroll-margin-block-start: .5rem; }
 
-.af-tool :is(.table-scroll, .breakdown, .projection-ca) {
+.af-tool :is(.table-scroll, .breakdown) {
   max-width: 100%;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
 }
-.af-tool :is(.projection-table, .bracket-table, .breakdown > table) { font-variant-numeric: tabular-nums; min-width: 29rem; }
+.af-tool :is(.projection-table, .bracket-table) { font-variant-numeric: tabular-nums; min-width: 29rem; }
+.af-tool .calc-results .breakdown > table { font-variant-numeric: tabular-nums; min-width: 0; }
+@media (min-width: 601px) {
+  .af-tool .calc-results .breakdown :is(th, td) + :is(th, td) { padding-inline-start: .65rem; }
+}
 .af-tool .projection-ca .projection-head { padding-inline: 0; }
-.af-tool :is(.table-scroll, .breakdown, .projection-ca):focus-visible { outline-offset: -3px; }
+.af-tool :is(.table-scroll, .breakdown):focus-visible { outline-offset: -3px; }
 .af-tool .cash-visual .summary-grid { border-radius: .3rem; background: var(--tool-wash); }
 .af-tool .cash-visual .flow-insights article { border-radius: .3rem; background: var(--tool-paper); }
 .af-tool .cash-visual .sankey-frame { background-color: var(--tool-paper); }
