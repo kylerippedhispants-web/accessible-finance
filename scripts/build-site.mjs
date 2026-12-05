@@ -108,7 +108,8 @@ for (const entry of await readdir(output, { withFileTypes: true, recursive: true
     .replaceAll('href="#newsletter"', source.includes('id="newsletter"')
       ? 'href="#newsletter"' : 'href="https://accessiblefinance.substack.com/subscribe"')
     .replace('/assets/fonts/fonts-00b70c3ea8c7.css', '/assets/fonts/field-guide-7e4d635cc239.css')
-    .replace(/<html\b[^>]*>/i, (tag) => tag.replace(/>$/, ' class="af-clarity">'))
+    // Apply the layout shared with site-shell.js before the first paint.
+    .replace(/<html\b[^>]*>/i, (tag) => tag.replace(/>$/, ` class="af-clarity ${page.startsWith('us/') ? 'site-us' : 'site-ca'}">`))
     .replace(/<link\b[^>]*rel="preload"[^>]*href="[^"]*literata[^"]*"[^>]*>/gi,
       '<link rel="preload" href="/assets/fonts/inter-normal-latin.3100e775e861.woff2" as="font" type="font/woff2" crossorigin>')
     .replace('</body>', searchDialog + '\n</body>')
