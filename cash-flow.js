@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const storageKey = 'accessibleFinanceCashFlowV1';
+  const legacyStorageKey = 'accessibleFinanceCashFlowV1';
   const maximumRows = 12;
   const expenseColors = ['#c8822a', '#3f7f66', '#526d96', '#8f6f55', '#7b8172', '#a45f52', '#607f87', '#9a7d3f', '#736b8e', '#6c7461', '#a06472', '#657c54'];
   const defaultPlan = {
@@ -97,25 +97,43 @@
     };
   }
 
-  function loadState() {
-    const fallback = cloneDefaults();
-    fallback.currency = currentEdition() === 'us' ? 'USD' : 'CAD';
+  const edition = currentEdition();
+  const currency = edition === 'us' ? 'USD' : 'CAD';
+  const storageKey = `accessibleFinanceCashFlowV2:${edition}`;
+  const recoveryPanel = document.getElementById('cashFlowRecovery');
+  const recoveryCopy = document.getElementById('cashFlowRecoveryCopy');
+  const recoveryButton = document.getElementById('cashFlowRecover');
+  const storageNotice = document.getElementById('cashFlowStorageNotice');
 
+  function parsePlan(raw) {
     try {
-      const saved = JSON.parse(window.localStorage.getItem(storageKey));
-      if (!saved || !Array.isArray(saved.income) || !Array.isArray(saved.expenses)) return fallback;
+      const saved = JSON.parse(raw);
+      if (!saved || !Array.isArray(saved.income) || !Array.isArray(saved.expenses)) return null;
       return {
         period: saved.period === 'annual' ? 'annual' : 'monthly',
-        currency: currentEdition() === 'us' ? 'USD' : 'CAD',
+        currency,
         income: saved.income.slice(0, maximumRows).map((row, index) => validRow(row, 'income', index)),
         expenses: saved.expenses.slice(0, maximumRows).map((row, index) => validRow(row, 'expense', index)),
       };
     } catch {
-      return fallback;
+      return null;
     }
   }
 
-  let state = loadState();
+  function readStoredPlan(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return undefined;
+    }
+  }
+
+  function examplePlan() {
+    return { ...cloneDefaults(), currency };
+  }
+
+  let storedEdition = readStoredPlan(storageKey);
+  let state = parsePlan(storedEdition) || examplePlan();
   let moneyLanguage = document.documentElement.dataset.translationTarget || 'en';
   const sampleNames = {
     'income-salary': '税后工资', 'income-side': '副业收入', 'income-other': '其他收入',
@@ -188,12 +206,60 @@
     else if (chartLoadState === 'idle') loadChartLibraries();
   }
 
-  function saveState() {
+  function showStorageNotice(english, chinese) {
+    storageNotice.hidden = false;
+    storageNotice.textContent = text(english, chinese);
+  }
+
+  function saveState(nextState = state) {
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify(state));
+      const latest = window.localStorage.getItem(storageKey);
+      if (latest !== storedEdition || (latest !== null && !parsePlan(latest))) {
+        showStorageNotice(
+          'This edition already has a different saved plan. Reload to see it. Changes on this page were not saved.',
+          '此版本已有另一份已保存的预算。请重新加载查看。此页面上的更改未保存。',
+        );
+        return false;
+      }
+      const serialized = JSON.stringify(nextState);
+      window.localStorage.setItem(storageKey, serialized);
+      storedEdition = serialized;
+      storageNotice.hidden = true;
+      renderRecovery();
+      return true;
     } catch {
-      // The planner remains fully usable when storage is blocked.
+      showStorageNotice(
+        'This browser could not save your changes. Your numbers are still available on this page until you leave.',
+        '此浏览器无法保存更改。离开此页面前，你仍然可以查看这些数字。',
+      );
+      return false;
     }
+  }
+
+  function renderRecovery() {
+    // The old shared key may have been labelled by whichever edition opened
+    // last, so never use its currency to decide where the numbers belong.
+    recoveryPanel.hidden = storedEdition !== null || !parsePlan(readStoredPlan(legacyStorageKey));
+    recoveryCopy.textContent = text(
+      `An older saved budget was found. If its amounts are in ${currency}, copy it here before editing this edition. No amounts are converted; the original is kept.`,
+      `发现一份旧预算。如果其中的金额以 ${currency} 为单位，请在编辑此版本之前将其复制到这里。金额不会换算，原预算会保留。`,
+    );
+    recoveryButton.textContent = text(`Copy older budget into ${currency}`, `将旧预算复制到 ${currency} 版本`);
+  }
+
+  function recoverPlan() {
+    const olderPlan = parsePlan(readStoredPlan(legacyStorageKey));
+    if (storedEdition !== null || !olderPlan) return;
+    if (!saveState(olderPlan)) return;
+    state = olderPlan;
+    document.querySelector(`input[name="period"][value="${state.period}"]`).checked = true;
+    renderAllRows();
+    updateOutputs();
+    (elements.incomeRows.querySelector('input') || elements.addIncome).focus();
+    showStorageNotice(
+      'Older budget copied. No amounts were converted.',
+      '已复制旧预算。金额未换算。',
+    );
   }
 
   function escapeHtml(value) {
@@ -352,6 +418,7 @@
       row[field] = field === 'amount' ? roundMoney(value) : String(value).slice(0, 48);
     }
     updateOutputs();
+    saveState();
   }
 
   function handleRowInput(event) {
@@ -379,6 +446,7 @@
     if (!nextRow) (key === 'income' ? elements.addIncome : elements.addExpense).focus();
     if (elements.notice) elements.notice.textContent = text(`${removedName} removed.`, `已删除“${removedName}”。`);
     updateOutputs();
+    saveState();
   }
 
   function addRow(type) {
@@ -388,6 +456,7 @@
     state[key].push({ id, name: type === 'income' ? text('New income', '新收入') : text('New expense', '新支出'), amount: 0, ...(type === 'income' ? {} : { kind: 'spending' }) });
     renderRows(type, id);
     updateOutputs();
+    saveState();
   }
 
   function changePeriod(nextPeriod) {
@@ -399,6 +468,7 @@
     state.period = nextPeriod;
     renderAllRows();
     updateOutputs();
+    saveState();
   }
 
   function updateBreakdown(activeExpenses, expenseTotal) {
@@ -652,9 +722,9 @@
     }
     latestChartData = [activeIncome, activeExpenses, incomeTotal, expenseTotal];
     renderChartIfVisible();
-    saveState();
   }
 
+  recoveryButton.addEventListener('click', recoverPlan);
   elements.incomeRows.addEventListener('input', handleRowInput);
   elements.expenseRows.addEventListener('input', handleRowInput);
   elements.expenseRows.addEventListener('change', handleRowInput);
@@ -667,11 +737,11 @@
   });
   elements.form.addEventListener('submit', (event) => event.preventDefault());
   elements.reset.addEventListener('click', () => {
-    state = cloneDefaults();
-    state.currency = currentEdition() === 'us' ? 'USD' : 'CAD';
+    state = examplePlan();
     document.querySelector('input[name="period"][value="monthly"]').checked = true;
     renderAllRows();
     updateOutputs();
+    saveState();
   });
 
   if ('ResizeObserver' in window) {
@@ -735,6 +805,7 @@
     refreshMoney();
   });
   function renderLanguage() {
+    renderRecovery();
     for (const { node, english, chinese } of mapMessages) node.textContent = text(english, chinese);
     elements.notice.textContent = '';
   }

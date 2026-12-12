@@ -131,6 +131,8 @@ describe('cash-flow classifications and accessible alternative', () => {
       expenses: [{ id: 'save', name: 'Emergency fund', amount: 200 }, { id: 'debt', name: 'Loan', amount: 100 }],
     }));
     loadPage('cash-flow.html', 'cash-flow.js');
+    expect(document.getElementById('cashFlowRecovery')?.hidden).toBe(false);
+    document.getElementById('cashFlowRecover')?.click();
     expect(text('savingsRate')).toBe('10%');
     setField('expenses-name-0', 'My TFSA');
     loadPage('cash-flow.html', 'cash-flow.js');
