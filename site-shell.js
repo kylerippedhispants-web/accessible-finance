@@ -22,62 +22,26 @@
     '[tabindex]:not([tabindex="-1"])',
   ].join(',');
 
-  function initializePlannerNavigation() {
-    const plannerHref = new URL('planner/', shellSource).href;
-    const plannerLabel = isUsSite ? 'Canadian Planner' : 'Planner';
-
-    function addLink(container, beforeSelector) {
-      if (!container || container.querySelector('[data-planner-link]')) return;
-      const link = document.createElement('a');
-      link.href = plannerHref;
-      link.textContent = plannerLabel;
-      link.dataset.plannerLink = '';
-      const before = beforeSelector ? container.querySelector(beforeSelector) : null;
-      container.insertBefore(link, before);
-    }
-
-    addLink(document.querySelector('.nav-links'), '[data-region-rewards]');
-    addLink(document.getElementById('mobile-menu'), '[data-region-rewards]');
-
-    document.querySelectorAll('footer.site-footer .footer-col').forEach((column) => {
-      const list = column.querySelector('ul');
-      if (!list || list.querySelector('[data-planner-link]') || !list.querySelector('a[href*="cash-flow"]')) return;
-      const item = document.createElement('li');
-      const link = document.createElement('a');
-      link.href = plannerHref;
-      link.textContent = plannerLabel;
-      link.dataset.plannerLink = '';
-      item.appendChild(link);
-      const cashFlowItem = list.querySelector('a[href*="cash-flow"]')?.closest('li');
-      cashFlowItem?.insertAdjacentElement('afterend', item);
-    });
-  }
-
   function usesUsEdition() {
-    const universal = document.body.hasAttribute('data-region-universal');
-    let edition = new URLSearchParams(location.search).get('edition');
-    if (universal && !['ca', 'us'].includes(edition)) {
-      try { edition = localStorage.getItem('accessibleFinanceRegion'); } catch (_) { edition = 'ca'; }
-    }
-    return isUsSite || (universal && edition === 'us');
+    return window.afEdition === 'us';
   }
 
   function publicLinkUrl(path, us) {
     const url = new URL(path, shellSource);
-    if (path === 'apps.html' || path.startsWith('apps.html#')) url.searchParams.set('edition', us ? 'us' : 'ca');
-    return url.href;
+    return window.afEditionUrl(url, us ? 'us' : 'ca').href;
   }
 
   function initializeSimpleNavigation() {
     const us = usesUsEdition();
     const root = (path) => publicLinkUrl(path, us);
+    const plannerPath = us ? 'us/fire.html#fire-planner' : 'planner/';
     const rewardsPath = us ? 'us/rewards.html' : 'earn.html';
     const groups = [
       ['Learn', us
-        ? [['U.S. account guide', 'us/accounts.html'], ['FIRE explained', 'us/fire.html'], ['Newsletter articles', 'journal.html']]
-        : [['Start with the basics', 'start-here.html'], ['All guides', 'articles.html'], ['Glossary', 'index.html#glossary'], ['Newsletter articles', 'journal.html']]],
+        ? [['U.S. account guide', 'us/accounts.html'], ['FIRE explained', 'us/fire.html'], ['Glossary', 'glossary.html'], ['Newsletter articles', 'journal.html']]
+        : [['Start with the basics', 'start-here.html'], ['All guides', 'articles.html'], ['Glossary', 'glossary.html'], ['Newsletter articles', 'journal.html']]],
       ['Tools', us
-        ? [['U.S. tax estimate', 'us/tax-calculator.html'], ['Cash flow', 'cash-flow.html?edition=us'], ['Quick FIRE calculator', 'us/fire.html#fire-planner'], ['Rewards', rewardsPath]]
+        ? [['U.S. tax estimate', 'us/tax-calculator.html'], ['Cash flow', 'cash-flow.html?edition=us'], ['Rewards', rewardsPath]]
         : [['Canadian tax estimate', 'tax-calculator.html'], ['Cash flow', 'cash-flow.html?edition=ca'], ['Quick FIRE calculator', 'fire.html#fire-calculator'], ['Wealth context', 'wealth-rank.html'], ['Rewards', rewardsPath]]],
     ];
     const normalize = (url) => new URL(url, location.href).pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
@@ -85,6 +49,7 @@
       const link = document.createElement('a');
       link.textContent = label;
       link.href = root(path);
+      if (path === plannerPath) link.setAttribute('data-planner-link', '');
       if (path === rewardsPath) link.dataset.regionRewards = '';
       if (normalize(link.href) === normalize(location.href) && !link.hash) link.setAttribute('aria-current', 'page');
       return link;
@@ -112,6 +77,7 @@
         });
         details.addEventListener('keydown', (event) => {
           if (event.key === 'Escape' && details.open) {
+            event.preventDefault();
             event.stopPropagation();
             details.open = false;
             summary.focus();
@@ -124,13 +90,12 @@
         });
         fragment.appendChild(details);
       });
-      const planner = makeLink(us ? 'Canadian Planner' : 'Planner', 'planner/');
-      planner.dataset.plannerLink = '';
-      fragment.append(planner, makeLink('Apps', 'apps.html'), makeLink('About', 'about.html'));
+      fragment.append(makeLink('Planner', plannerPath), makeLink('Apps', 'apps.html'), makeLink('About', 'about.html'));
       container.prepend(fragment);
     }
     fill(document.querySelector('.nav-links'), false);
     fill(document.getElementById('mobile-menu'), true);
+    document.querySelector('.site-nav')?.classList.add('nav-ready');
 
     // Use the header's edition-aware destinations in the footer too. The HTML
     // footer remains a usable fallback when JavaScript is unavailable.
@@ -199,11 +164,7 @@
             items.push(link);
           });
         }
-        if (label === 'Tools') {
-          const planner = makeLink(us ? 'Canadian Planner' : 'Planner', 'planner/');
-          planner.dataset.plannerLink = '';
-          items.push(planner);
-        }
+        if (label === 'Tools') items.push(makeLink('Planner', plannerPath));
         addColumn(label, items);
       });
 
@@ -263,7 +224,15 @@
     const results = dialog.querySelector('ul');
     const us = usesUsEdition();
     let entries;
+    dialog.querySelector('.af-search-library').href = publicLinkUrl('articles.html', us);
     let loading;
+    const french = () => document.documentElement.dataset.translationTarget === 'fr';
+    let translate;
+    const localCopy = text => translate ? translate(text) : text;
+    document.addEventListener('af:copyready', event => {
+      translate = event.detail.translate;
+      if (dialog.open) render();
+    });
 
     function render() {
       if (!entries) return;
@@ -271,10 +240,10 @@
         .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
       const query = normalize(input.value).replace(/^(?:what (?:is|are)|definition of|define)\s+(?:(?:a|an|the)\s+)?/, '');
       const terms = query.split(/\s+/).filter(Boolean);
-      const matches = entries.filter(item => us ? item.section !== 'Tool · Canada' : item.section !== 'Tool · US')
+      const matches = entries.filter(item => us ? !['Tool · Canada', 'Planner · Canada'].includes(item.section) : item.section !== 'Tool · US')
         .map(item => {
-          const title = normalize(item.title);
-          const searchable = normalize([title, item.section, item.keywords].join(' '));
+          const title = normalize(localCopy(item.title));
+          const searchable = normalize([title, item.title, item.section, item.keywords, localCopy(item.keywords)].join(' '));
           const titleMatches = terms.filter(term => title.includes(term)).length;
           const prefixBonus = query && title.startsWith(query) ? terms.length + 1 : 0;
           const exactBonus = query === title ? terms.length + 1 : 0;
@@ -284,16 +253,17 @@
         .filter(match => match.score)
         .sort((a, b) => b.score - a.score);
       const visible = terms.length ? matches : matches.slice(0, 4);
-      status.textContent = !terms.length ? 'Starting points' : !matches.length
-        ? 'No matches. Try a shorter phrase or browse all guides.'
-        : `${matches.length} ${matches.length === 1 ? 'result' : 'results'}`;
+      const result = french() ? 'résultat' : 'result';
+      status.textContent = !terms.length ? localCopy('Starting points') : !matches.length
+        ? localCopy('No matches. Try a shorter phrase or browse all guides.')
+        : `${matches.length} ${result}${matches.length === 1 ? '' : 's'}`;
       results.replaceChildren(...visible.map(({ item }) => {
         const li = document.createElement('li');
         const link = document.createElement('a');
         const label = document.createElement('span');
-        label.textContent = item.section;
+        label.textContent = localCopy(item.section);
         link.href = publicLinkUrl(item.path, us);
-        link.append(document.createTextNode(item.title), label);
+        link.append(document.createTextNode(localCopy(item.title) + ' '), label);
         li.append(link);
         return li;
       }));
@@ -304,7 +274,7 @@
       if (menuToggle?.getAttribute('aria-expanded') === 'true') menuToggle.click();
       input.value = '';
       results.replaceChildren();
-      status.textContent = 'Loading search…';
+      status.textContent = localCopy('Loading search…');
       dialog.returnValue = '';
       dialog.showModal();
       try {
@@ -318,7 +288,7 @@
         render();
       } catch {
         loading = null;
-        status.textContent = 'Search could not load. Browse all guides or reopen search to retry.';
+        status.textContent = localCopy('Search could not load. Browse all guides or reopen search to retry.');
       }
     });
     input.addEventListener('input', render);
@@ -377,17 +347,11 @@
       event.preventDefault();
       event.stopImmediatePropagation();
       const dialog = link.closest('dialog[open]');
-      if (dialog) dialog.close('navigate');
+      if (dialog?.id === 'af-search') dialog.close('navigate');
       revealDetails(target);
       target.dispatchEvent(new Event('af:reveal-anchor', { bubbles: true }));
       const menu = document.getElementById('mobile-menu');
-      if (menu?.contains(link)) {
-        menu.classList.remove('open');
-        const button = document.getElementById('hamburger');
-        button?.classList.remove('open');
-        button?.setAttribute('aria-expanded', 'false');
-        document.body.classList.remove('menu-open');
-      }
+      if (menu?.contains(link)) document.getElementById('hamburger').click();
       if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
       const toc = link.closest('details');
@@ -439,6 +403,8 @@
     const pathname = window.location.pathname.replace(/\.html$/, '').replace(/\/$/, '');
     const isGuide = /\/guides\/[^/]+$/.test(pathname);
     const isCalculator = /\/(?:fire|cash-flow)$/.test(pathname);
+    const us = usesUsEdition();
+    if (us && pathname.endsWith('/fire')) return;
     const main = document.getElementById('main-content');
     if (!main || (!isGuide && !isCalculator) || document.getElementById('planner-bridge')) return;
 
@@ -462,6 +428,14 @@
     link.className = 'journey-action';
     link.href = new URL('planner/', shellSource).href;
     link.textContent = 'Explore the Canadian planner';
+    if (us) {
+      description.textContent = 'Use your annual spending and savings to estimate a financial independence target in U.S. dollars.';
+      note.textContent = isCalculator
+        ? 'Enter your amounts in the U.S. planner. Your cash-flow entries stay on this page.'
+        : 'Try a fictional plan, inspect the assumptions, and compare scenarios. Educational estimates only.';
+      link.href = new URL('us/fire.html#fire-planner', shellSource).href;
+      link.textContent = 'Open the U.S. FIRE planner';
+    }
     section.append(copy, link);
     const newsletter = main.querySelector('#newsletter');
     if (newsletter?.parentElement === main) main.insertBefore(section, newsletter);
@@ -470,80 +444,82 @@
 
   function initializeMenu() {
     const button = document.getElementById('hamburger');
-    const menu = document.getElementById('mobile-menu');
-    if (!button || !menu) return;
+    const original = document.getElementById('mobile-menu');
+    if (!button || !original) return;
 
-    button.type = 'button';
-    document.querySelector?.('nav.site-nav')?.setAttribute('aria-label', 'Primary navigation');
-    menu.setAttribute('role', 'navigation');
+    // Keep the original links and their listeners. The native dialog makes
+    // the rest of the document inert, including the sticky header.
+    const menu = document.createElement('dialog');
+    menu.id = original.id;
+    menu.className = original.className;
     menu.setAttribute('aria-label', 'Mobile navigation');
+    menu.setAttribute('aria-modal', 'true');
+    const bar = document.createElement('div');
+    bar.className = 'menu-bar';
+    const title = document.createElement('strong');
+    title.textContent = 'Menu';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'menu-close';
+    close.setAttribute('aria-label', 'Close menu');
+    close.textContent = '×';
+    bar.append(title, close);
+    menu.append(bar, ...original.childNodes);
+    original.replaceWith(menu);
+    const search = document.querySelector('.site-nav .af-search-trigger');
+    const actions = search?.parentElement;
+    button.type = 'button';
+    button.setAttribute('aria-haspopup', 'dialog');
+    document.querySelector('nav.site-nav')?.setAttribute('aria-label', 'Primary navigation');
 
-    function isOpen() {
-      return button.getAttribute('aria-expanded') === 'true';
-    }
-
-    function getMenuFocusableElements() {
-      return [button, ...menu.querySelectorAll(focusableSelector)].filter((element) => {
-        return element.getAttribute('aria-hidden') !== 'true' && element.getClientRects().length > 0;
-      });
-    }
-
-    function syncMenuState() {
-      const open = isOpen();
-      button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-      menu.setAttribute('aria-hidden', String(!open));
+    function setOpen(open) {
+      button.setAttribute('aria-expanded', String(open));
       document.body.classList.toggle('menu-open', open);
-    }
-
-    function closeMenu(returnFocus) {
-      if (!isOpen()) return;
-      menu.classList.remove('open');
-      button.classList.remove('open');
-      button.setAttribute('aria-expanded', 'false');
-      syncMenuState();
-      if (returnFocus) button.focus();
-    }
-
-    const observer = new MutationObserver(syncMenuState);
-    observer.observe(button, { attributes: true, attributeFilter: ['aria-expanded'] });
-    menu.addEventListener('click', (event) => {
-      if (event.target.closest('a[href]')) closeMenu(false);
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (!isOpen()) return;
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closeMenu(true);
-        return;
+      if (open) {
+        if (search) bar.insertBefore(search, close);
+        menu.showModal();
+        menu.scrollTop = 0;
+        close.focus({ preventScroll: true });
+      } else {
+        menu.close();
+        if (search) actions.prepend(search);
+        menu.querySelectorAll('details[open]').forEach(group => { group.open = false; });
+        button.focus({ preventScroll: true });
       }
+    }
+
+    // Take precedence over the older, per-page toggle handlers.
+    button.addEventListener('click', event => {
+      event.stopImmediatePropagation();
+      setOpen(!menu.open);
+    }, true);
+    close.addEventListener('click', () => setOpen(false));
+    menu.addEventListener('cancel', event => {
+      event.preventDefault();
+      setOpen(false);
+    });
+    menu.addEventListener('click', event => {
+      if (event.target.closest('a[href]')) setOpen(false);
+    }, true);
+    menu.addEventListener('keydown', event => {
       if (event.key !== 'Tab') return;
-
-      const focusable = getMenuFocusableElements();
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (!first || !last) return;
-
-      if (event.shiftKey && document.activeElement === first) {
+      // Keep the tab sequence inside the dialog even at the browser chrome.
+      const controls = Array.from(menu.querySelectorAll(focusableSelector)).filter(element =>
+        element.tabIndex >= 0 && element.getClientRects().length > 0
+      );
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (document.activeElement === (event.shiftKey ? first : last)) {
         event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
+        (event.shiftKey ? last : first).focus();
       }
     });
-
-    document.addEventListener('focusin', (event) => {
-      if (!isOpen() || document.body.classList.contains('newsletter-open')) return;
-      if (event.target === button || menu.contains(event.target)) return;
-      getMenuFocusableElements()[1]?.focus();
+    matchMedia('(min-width: 1024px)').addEventListener('change', event => {
+      if (event.matches && menu.open) {
+        setOpen(false);
+        document.querySelector('.site-nav .nav-links summary')?.focus({ preventScroll: true });
+      }
     });
-
-    window.addEventListener('resize', () => {
-      if (window.getComputedStyle(button).display === 'none') closeMenu(false);
-    });
-
-    syncMenuState();
   }
 
   function initializeNewsletterDialogs() {
@@ -588,6 +564,7 @@
       let wasOpen = false;
 
       closeButton.type = 'button';
+      closeButton.addEventListener('click', () => overlay.classList.remove('open'));
       if (description && !description.id) description.id = `${overlay.id || 'newsletter'}-description`;
       if (description) overlay.setAttribute('aria-describedby', description.id);
 
@@ -692,7 +669,6 @@
   }
 
   function initialize() {
-    initializePlannerNavigation();
     initializeSimpleNavigation();
     initializeSiteSearch();
     initializeAnchorNavigation();

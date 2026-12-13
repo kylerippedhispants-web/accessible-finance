@@ -10,6 +10,7 @@
     maximumFractionDigits: 0,
   });
   const chineseMoney = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'USD', currencyDisplay: 'code', maximumFractionDigits: 0 });
+  const frenchMoney = new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'USD', currencyDisplay: 'code', maximumFractionDigits: 0 });
   const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
   const inputIds = [
     'currentAge',
@@ -34,7 +35,8 @@
   }
 
   function formatMoney(valueToFormat) {
-    const formatter = document.documentElement.dataset.translationTarget === 'zh-CN' ? chineseMoney : money;
+    const language = document.documentElement.dataset.translationTarget;
+    const formatter = language === 'fr' ? frenchMoney : language === 'zh-CN' ? chineseMoney : money;
     return formatter.format(Math.round(Math.max(0, valueToFormat || 0)));
   }
 
@@ -99,25 +101,33 @@
     }
 
     const chinese = document.documentElement.dataset.translationTarget === 'zh-CN';
+    const french = document.documentElement.dataset.translationTarget === 'fr';
+    const percentage = amount => number.format(amount) + (french ? ' %' : '%');
     const rateLabel = (withdrawal * 100).toFixed(1).replace('.0', '');
     const fireNumber = document.getElementById('fireNumber');
     fireNumber.textContent = formatMoney(target);
     fireNumber.style.setProperty('--amount-length', fireNumber.textContent.length);
-    document.getElementById('fireSummary').textContent = chinese
+    document.getElementById('fireSummary').textContent = french
+      ? `Dépenses annuelles de ${formatMoney(spending)} avec un taux de retrait de ${rateLabel.replace('.', ',')} %.`
+      : chinese
       ? `按每年支出 ${formatMoney(spending)} 和 ${rateLabel}% 的提取率估算所需资产。`
       : `${formatMoney(spending)} of annual spending at a ${rateLabel}% withdrawal rate.`;
-    document.getElementById('fundedToday').textContent = `${number.format(funded)}%`;
+    document.getElementById('fundedToday').textContent = percentage(funded);
     document.getElementById('targetPortfolio').textContent = formatMoney(projected);
     const gapOutput = document.getElementById('targetGap');
     gapOutput.textContent = `${gap >= 0 ? '+' : '-'}${formatMoney(Math.abs(gap))}`;
     gapOutput.style.setProperty('--amount-length', gapOutput.textContent.length);
     gapOutput.classList.toggle('positive', gap >= 0);
-    document.getElementById('estimatedAge').textContent = fireAge ? String(fireAge) : (chinese ? '截至 100 岁仍未达到' : 'After 100');
-    document.getElementById('extraMonthly').textContent = Number.isFinite(extraMonthly) ? formatMoney(extraMonthly) : (chinese ? '不适用' : 'N/A');
-    document.getElementById('savingsRate').textContent = `${number.format(investingRate)}%`;
+    document.getElementById('estimatedAge').textContent = fireAge ? String(fireAge) : (french ? 'Après 100 ans' : chinese ? '截至 100 岁仍未达到' : 'After 100');
+    document.getElementById('extraMonthly').textContent = Number.isFinite(extraMonthly) ? formatMoney(extraMonthly) : (french ? 'S. O.' : chinese ? '不适用' : 'N/A');
+    document.getElementById('savingsRate').textContent = percentage(investingRate);
     document.getElementById('fireProgress').style.width = `${funded}%`;
     const benefitNote = document.getElementById('benefitNote');
-    if (socialSecurity > 0) {
+    if (french) {
+      benefitNote.textContent = socialSecurity > 0
+        ? `À partir de ${number.format(benefitAge)} ans environ, les prestations annuelles de ${formatMoney(socialSecurity)} pourraient ramener le capital cible à ${formatMoney(laterTarget)}. Il faut financer séparément les années précédentes.`
+        : 'Entrez votre estimation de Social Security pour la suite de la retraite. La cible de base couvre aussi les années sans prestations.';
+    } else if (socialSecurity > 0) {
       benefitNote.textContent = chinese
         ? `预计从 ${number.format(benefitAge)} 岁起，每年可领取 ${formatMoney(socialSecurity)} 的美国社会保障退休金，届时所需的投资资产约为 ${formatMoney(laterTarget)}。开始领取前的生活费仍需另作安排。`
         : `Starting around age ${number.format(benefitAge)}, the entered ${formatMoney(socialSecurity)} annual benefit could lower a later-life portfolio target to roughly ${formatMoney(laterTarget)}. It does not fund the earlier bridge years.`;
@@ -131,9 +141,10 @@
       const balance = futureValue(current, annual, rate, age - currentAge);
       const progress = target > 0 ? (balance / target) * 100 : 100;
       const note = balance >= target
-        ? (chinese ? '已达到基础目标' : 'At or above the base target')
-        : age === Math.round(targetAge) ? (chinese ? '目标年龄' : 'Selected target age') : (chinese ? '积累阶段' : 'Accumulation years');
-      return `<tr><td><strong>${age}</strong></td><td>${formatMoney(balance)}</td><td>${number.format(progress)}%</td><td>${note}</td></tr>`;
+        ? (french ? 'Cible de base atteinte' : chinese ? '已达到基础目标' : 'At or above the base target')
+        : age === Math.round(targetAge) ? (french ? 'Âge visé' : chinese ? '目标年龄' : 'Selected target age')
+          : (french ? 'Accumulation' : chinese ? '积累阶段' : 'Accumulation years');
+      return `<tr><td><strong>${age}</strong></td><td>${formatMoney(balance)}</td><td>${percentage(progress)}</td><td>${note}</td></tr>`;
     }).join('');
   }
 

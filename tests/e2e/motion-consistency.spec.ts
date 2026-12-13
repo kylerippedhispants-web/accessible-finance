@@ -35,7 +35,7 @@ test('cards and images stay still while hover feedback remains available', async
   const originalPadding = await sideArticle.evaluate((element) => getComputedStyle(element).paddingLeft);
   await sideArticle.hover();
   expect(await sideArticle.evaluate((element) => getComputedStyle(element).paddingLeft)).toBe(originalPadding);
-  expect(await sideArticle.locator('h4').evaluate((element) => getComputedStyle(element).fontStyle)).toBe('normal');
+  expect(await sideArticle.locator('h3').evaluate((element) => getComputedStyle(element).fontStyle)).toBe('normal');
   const ribbons = page.locator('[data-flow-ribbon]');
   await expect(ribbons).toHaveCount(4);
   expect(await ribbons.evaluateAll((paths) =>

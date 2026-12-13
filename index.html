@@ -197,550 +197,7 @@ nav.site-nav {
 }
 .section-divider { height: 1px; background: var(--border); flex: 1; }
 
-/* ═══════════ HERO ═══════════ */
-.hero {
-  padding: 80px 40px 120px;
-  max-width: 1200px; margin: 0 auto;
-  display: grid; grid-template-columns: 1.15fr 1fr;
-  gap: 80px; align-items: center;
-}
-.hero > * { min-width: 0; }
-.hero h1 {
-  font-family: var(--serif);
-  font-size: clamp(56px, 7vw, 96px);
-  font-weight: 400; line-height: 1.02; letter-spacing: -0.03em;
-  margin-top: 28px; color: var(--ink);
-}
-.hero h1 em { font-style: italic; color: var(--green); font-weight: 400; }
-.hero h1 .quiet { color: var(--sage); font-style: italic; font-weight: 400; }
-.hero-sub {
-  font-family: var(--body); font-size: 19px; line-height: 1.65;
-  color: var(--ink2); max-width: 480px; margin-top: 32px;
-}
-.hero-actions { display: flex; align-items: center; gap: 32px; margin-top: 44px; flex-wrap: wrap; }
-.btn-primary {
-  font-family: var(--sans); font-size: 11px; font-weight: 700;
-  letter-spacing: 0.22em; text-transform: uppercase;
-  background: var(--ink); color: var(--bg);
-  padding: 18px 36px; border-radius: 100px;
-  display: inline-flex; align-items: center; gap: 10px;
-  transition: background 0.3s, transform 0.3s;
-}
-.btn-primary:hover { background: var(--green); transform: translateY(-1px); }
-.btn-ghost {
-  font-family: var(--sans); font-size: 11px; font-weight: 700;
-  letter-spacing: 0.22em; text-transform: uppercase;
-  color: var(--ink);
-  display: inline-flex; align-items: center; gap: 10px;
-  padding: 4px 0; border-bottom: 1px solid transparent;
-  transition: border-color 0.3s;
-}
-.btn-ghost svg { transition: transform 0.3s; }
-.btn-ghost:hover { border-bottom-color: var(--gold); }
-.btn-ghost:hover svg { transform: translateX(4px); }
-.hero-trust {
-  margin-top: 56px; display: flex; flex-wrap: wrap; gap: 24px;
-  font-family: var(--body); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink3);
-}
-.hero-trust span { display: inline-flex; align-items: center; gap: 8px; }
-.hero-trust .dot { width: 4px; height: 4px; background: var(--gold); border-radius: 50%; }
-
-/* Tools */
-.tools {
-  padding: 112px 40px;
-  background: var(--bg-warm);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-.tools-inner { max-width: 1200px; margin: 0 auto; }
-.tools-head {
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  gap: 72px;
-  align-items: end;
-  margin-bottom: 56px;
-}
-.tools-head .section-sub { margin-left: auto; }
-.tools-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-}
-.tool-card {
-  min-height: 286px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 30px;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.35s, border-color 0.35s, box-shadow 0.35s;
-}
-.tool-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--gold);
-  box-shadow: 0 18px 46px -28px rgba(26,24,22,0.35);
-}
-.tool-card.primary {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: rgba(247,245,240,0.12);
-}
-.tool-card .tool-kicker {
-  font-family: var(--body);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 26px;
-}
-.tool-card.primary .tool-kicker { color: var(--gold-soft); }
-.tool-card h3 {
-  font-family: var(--serif);
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.015em;
-  color: inherit;
-}
-.tool-card h3 em {
-  color: var(--green);
-  font-style: italic;
-}
-.tool-card.primary h3 em { color: var(--gold-soft); }
-.tool-card p {
-  font-family: var(--body);
-  font-size: 15px;
-  line-height: 1.62;
-  color: var(--ink2);
-  margin-top: 18px;
-  flex: 1;
-}
-.tool-card.primary p { color: rgba(247,245,240,0.72); max-width: 520px; }
-.tool-card .tool-link {
-  margin-top: 28px;
-  font-family: var(--sans);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--green);
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-.tool-card.primary .tool-link { color: var(--gold-soft); }
-.tool-card .tool-link svg { transition: transform 0.3s; }
-.tool-card:hover .tool-link svg { transform: translateX(4px); }
-.tool-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  max-width: 270px;
-  margin-top: 30px;
-}
-.tool-metric {
-  min-width: 0;
-  border-top: 1px solid rgba(247,245,240,0.16);
-  padding-top: 14px;
-}
-.tool-metric strong {
-  display: block;
-  font-family: var(--serif);
-  font-size: 30px;
-  line-height: 1;
-  font-weight: 400;
-}
-.tool-metric span {
-  display: block;
-  font-family: var(--body);
-  font-size: 10px;
-  line-height: 1.3;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: rgba(247,245,240,0.52);
-  margin-top: 8px;
-}
-
-/* ═══════════ TOPICS (Curated Paths) ═══════════ */
-.topics {
-  padding: 120px 40px;
-  max-width: 1200px; margin: 0 auto;
-  border-top: 1px solid var(--border);
-}
-.tools + .topics { border-top: 0; }
-.topics-head { text-align: center; max-width: 700px; margin: 0 auto 64px; }
-.topics-head .eyebrow { justify-content: center; }
-.topics-grid {
-  display: grid; grid-template-columns: 2fr minmax(170px, 1fr) minmax(170px, 1fr) 2fr; gap: 24px;
-  align-items: start;
-}
-.topic {
-  position: relative; overflow: hidden; border-radius: 24px;
-  aspect-ratio: 4/5;
-  display: flex; flex-direction: column; justify-content: flex-end;
-  padding: 32px; transition: transform 0.5s cubic-bezier(.2,.7,.2,1);
-  border: 1px solid var(--border);
-}
-.topic:hover { transform: translateY(-6px); }
-.topic.wide { aspect-ratio: 1/1; }
-.topic:not(.wide) {
-  min-height: 300px;
-  padding: 28px;
-}
-.topic .topic-photo {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; z-index: 0;
-  transition: transform 0.9s cubic-bezier(.2,.7,.2,1);
-}
-.topic:hover .topic-photo { transform: scale(1.06); }
-.topic .topic-scrim {
-  position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(26,24,22,0.05) 0%, rgba(26,24,22,0.15) 45%, rgba(26,24,22,0.78) 100%);
-  z-index: 1;
-}
-.topic > * { position: relative; z-index: 2; }
-.topic .level {
-  font-family: var(--body); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold-soft);
-  margin-bottom: 14px;
-}
-.topic h3 {
-  font-family: var(--serif); font-size: 28px; line-height: 1.1;
-  font-style: italic; font-weight: 400; color: #fff; letter-spacing: -0.01em;
-  margin-bottom: 12px;
-}
-.topic p {
-  font-family: var(--body); font-size: 14px; line-height: 1.55;
-  color: rgba(255,255,255,0.78);
-  max-width: 280px;
-}
-.topic.solid-sage { background: var(--sage); border: 0; }
-.topic.solid-sage .topic-scrim,
-.topic.solid-sage .topic-photo { display: none; }
-.topic.solid-sage h3, .topic.solid-sage p { color: #fff; }
-.topic.solid-cream { background: var(--bg-warm); border: 1px solid var(--border); }
-.topic.solid-cream .topic-scrim,
-.topic.solid-cream .topic-photo { display: none; }
-.topic.solid-cream .level { color: var(--gold); }
-.topic.solid-cream h3 { color: var(--ink); font-style: italic; }
-.topic.solid-cream p { color: var(--ink2); }
-.topic:not(.wide) h3 { font-size: 25px; line-height: 1.08; }
-.topic:not(.wide) p { font-size: 13px; line-height: 1.45; max-width: none; }
-.topic .icon {
-  position: absolute; top: 32px; left: 32px; z-index: 2;
-  font-family: var(--serif); font-size: 32px; color: var(--gold);
-}
-.topic:not(.wide) .icon { top: 24px; left: 28px; font-size: 30px; }
-.topic.solid-cream .icon { color: var(--gold); }
-
-/* ═══════════ EDITORIAL FEATURED ARTICLES ═══════════ */
-.articles {
-  padding: 120px 40px;
-  max-width: 1200px; margin: 0 auto;
-  border-top: 1px solid var(--border);
-}
-.articles-head {
-  display: flex; justify-content: space-between; align-items: flex-end;
-  gap: 32px; margin-bottom: 64px;
-}
-.articles-head .right {
-  font-family: var(--body); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink2);
-  display: inline-flex; align-items: center; gap: 10px;
-  border-bottom: 1px solid var(--ink2); padding-bottom: 4px;
-  transition: color 0.3s, border-color 0.3s;
-}
-.articles-head .right:hover { color: var(--green); border-bottom-color: var(--green); }
-
-.articles-grid {
-  display: grid; grid-template-columns: 7fr 5fr; gap: 64px;
-}
-.featured {
-  cursor: pointer; display: block;
-}
-.featured-photo-wrap {
-  position: relative; overflow: hidden;
-  border-radius: 18px;
-  aspect-ratio: 16/10;
-  margin-bottom: 32px;
-}
-.featured-photo {
-  width: 100%; height: 100%; object-fit: cover;
-  transition: transform 1s cubic-bezier(.2,.7,.2,1);
-}
-.featured:hover .featured-photo { transform: scale(1.04); }
-.featured .tag {
-  position: absolute; top: 20px; left: 20px;
-  font-family: var(--body); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.05em; text-transform: uppercase;
-  background: rgba(247,245,240,0.95); color: var(--ink);
-  padding: 8px 14px; border-radius: 100px; z-index: 2;
-}
-.featured-tagline {
-  font-family: var(--body); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold);
-  display: inline-flex; align-items: center; gap: 12px;
-  margin-bottom: 18px;
-}
-.featured-tagline::before { content: ''; width: 24px; height: 1px; background: var(--gold); }
-.featured h3 {
-  font-family: var(--serif); font-size: clamp(32px, 3.2vw, 44px);
-  font-weight: 400; line-height: 1.1; letter-spacing: -0.015em;
-  color: var(--ink); transition: color 0.3s;
-}
-.featured h3 em { font-style: italic; color: var(--green); }
-.featured:hover h3 em { color: var(--gold); }
-.featured-excerpt {
-  font-family: var(--body); font-size: 17px; line-height: 1.65; color: var(--ink2);
-  margin-top: 20px; max-width: 540px;
-}
-.featured-meta {
-  margin-top: 28px;
-  font-family: var(--body); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink3);
-  display: flex; gap: 16px; align-items: center;
-}
-.featured-meta .dot { color: var(--gold); }
-
-.side-stack { display: flex; flex-direction: column; gap: 40px; }
-.side-article {
-  display: block;
-  border-left: 1px solid var(--border);
-  padding: 4px 0 4px 32px;
-  transition: border-left-color 0.4s, padding-left 0.4s;
-}
-.side-article:hover { border-left-color: var(--gold); padding-left: 36px; }
-.side-article .tag {
-  font-family: var(--body); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold);
-}
-.side-article h4 {
-  font-family: var(--serif); font-size: 26px; font-weight: 400;
-  line-height: 1.15; letter-spacing: -0.01em; color: var(--ink);
-  margin-top: 12px; transition: font-style 0.3s;
-}
-.side-article:hover h4 { font-style: italic; }
-.side-article p {
-  font-family: var(--body); font-size: 15px; color: var(--ink2);
-  margin-top: 14px; line-height: 1.6;
-}
-.side-article .read {
-  margin-top: 18px;
-  font-family: var(--sans); font-size: 10px; font-weight: 600;
-  letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink2);
-  display: inline-flex; align-items: center; gap: 8px;
-}
-.side-article:hover .read { color: var(--green); }
-
-.dispatch {
-  background: var(--bg-warm);
-  border-radius: 24px; padding: 36px;
-  border: 1px solid var(--border);
-}
-.dispatch .label {
-  font-family: var(--body); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px;
-}
-.dispatch h4 {
-  font-family: var(--serif); font-size: 22px; line-height: 1.2;
-  color: var(--ink); font-weight: 400; margin-bottom: 20px;
-}
-.dispatch .dispatch-cta {
-  font-family: var(--body); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink);
-  display: inline-flex; align-items: center; gap: 10px;
-  border-bottom: 1px solid var(--ink); padding-bottom: 4px;
-  transition: color 0.3s, border-color 0.3s;
-}
-.dispatch .dispatch-cta:hover { color: var(--green); border-bottom-color: var(--green); }
-
-/* ═══════════ FOR CANADIANS ═══════════ */
-.canada {
-  padding: 120px 40px;
-  max-width: 1200px; margin: 0 auto;
-  border-top: 1px solid var(--border);
-}
-.canada-head {
-  display: flex; justify-content: space-between; align-items: flex-end;
-  gap: 64px; margin-bottom: 64px; flex-wrap: wrap;
-}
-.canada-head .right { max-width: 360px; }
-.canada-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
-}
-.canada-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 40px 36px;
-  display: flex; flex-direction: column;
-  transition: transform 0.4s, border-color 0.3s, box-shadow 0.4s;
-}
-.canada-card:hover {
-  transform: translateY(-4px); border-color: var(--gold);
-  box-shadow: 0 16px 40px -16px rgba(26,24,22,0.12);
-}
-.canada-card .symbol {
-  font-family: var(--serif); font-size: 32px; color: var(--gold);
-  width: 56px; height: 56px; border-radius: 50%;
-  background: var(--gold-light);
-  display: flex; align-items: center; justify-content: center;
-  margin-bottom: 24px;
-}
-.canada-card h3 {
-  font-family: var(--serif); font-size: 28px; line-height: 1.15;
-  letter-spacing: -0.01em; color: var(--ink); font-weight: 400;
-  margin-bottom: 14px;
-}
-.canada-card p {
-  font-family: var(--body); font-size: 15px; line-height: 1.65;
-  color: var(--ink2); margin-bottom: 24px; flex: 1;
-}
-.canada-card .card-link {
-  font-family: var(--sans); font-size: 11px; font-weight: 700;
-  letter-spacing: 0.22em; text-transform: uppercase; color: var(--green);
-  display: inline-flex; align-items: center; gap: 8px;
-}
-
-/* ═══════════ PRINCIPLES ═══════════ */
-.principles {
-  padding: 140px 40px;
-  background: var(--bg-warm);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-.principles-inner { max-width: 1200px; margin: 0 auto; }
-.principles-head { max-width: 540px; margin-bottom: 80px; }
-.principles-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px;
-}
-.principle .num {
-  font-family: var(--serif); font-size: 72px; line-height: 0.9;
-  color: var(--gold); letter-spacing: -0.03em; margin-bottom: 24px;
-}
-.principle h3 {
-  font-family: var(--serif); font-size: 26px; line-height: 1.2;
-  font-style: italic; font-weight: 400; color: var(--ink);
-  margin-bottom: 16px;
-}
-.principle p {
-  font-family: var(--body); font-size: 16px; line-height: 1.7; color: var(--ink2);
-}
-
-/* ═══════════ GLOSSARY ═══════════ */
-.glossary {
-  padding: 120px 40px;
-  max-width: 1200px; margin: 0 auto;
-}
-.glossary-head {
-  display: flex; justify-content: space-between; align-items: flex-end;
-  gap: 32px; margin-bottom: 64px; flex-wrap: wrap;
-}
-.glossary-head .right {
-  font-family: var(--body); font-style: normal;
-  color: var(--ink2); max-width: 360px; font-size: 17px;
-}
-.glossary-layout {
-  display: grid; grid-template-columns: 320px 1fr; gap: 80px;
-}
-.glossary-sticky { position: sticky; top: 96px; align-self: start; }
-.glossary-search {
-  width: 100%; background: transparent;
-  border: 0; border-bottom: 1px solid var(--border-strong);
-  padding: 14px 0; font-family: var(--body); font-size: 16px; font-style: normal;
-  color: var(--ink);
-  transition: border-color 0.3s;
-}
-.glossary-search:focus { outline: 0; border-bottom-color: var(--green); }
-.glossary-search::placeholder { color: var(--ink3); }
-.alpha-nav {
-  margin-top: 32px;
-  display: flex; flex-wrap: wrap; gap: 6px;
-}
-.alpha-btn {
-  font-family: var(--sans); font-size: 11px; font-weight: 600;
-  letter-spacing: 0.1em; text-transform: uppercase;
-  background: transparent; border: 1px solid var(--border-strong); color: var(--ink2);
-  padding: 8px 12px; border-radius: 100px; cursor: pointer;
-  transition: all 0.25s;
-  min-width: 36px;
-}
-.alpha-btn:hover { border-color: var(--ink); color: var(--ink); }
-.alpha-btn.active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-
-.glossary-terms { display: flex; flex-direction: column; gap: 56px; }
-.glossary-group .group-letter {
-  font-family: var(--serif); font-size: 72px; line-height: 0.9;
-  color: var(--gold); opacity: 0.4; letter-spacing: -0.04em;
-  margin-bottom: 20px;
-}
-.term-item {
-  border-left: 1px solid var(--border);
-  padding: 18px 0 18px 28px;
-  transition: border-left-color 0.3s, padding-left 0.3s;
-}
-.term-item:hover { border-left-color: var(--gold); padding-left: 32px; }
-.term-word {
-  font-family: var(--serif); font-size: 24px; font-style: italic;
-  color: var(--ink); margin-bottom: 8px; font-weight: 400; letter-spacing: -0.01em;
-}
-.term-def {
-  font-family: var(--body); font-size: 15px; line-height: 1.7; color: var(--ink2);
-}
-
-/* ═══════════ NEWSLETTER ═══════════ */
-.newsletter {
-  padding: 0 40px 120px;
-  max-width: 1200px; margin: 0 auto;
-}
-.newsletter-box {
-  background: var(--ink); color: var(--bg);
-  border-radius: 28px; padding: 80px 64px;
-  display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;
-  position: relative; overflow: hidden;
-}
-.newsletter-box::after {
-  content: ''; position: absolute; top: -80px; right: -80px;
-  width: 320px; height: 320px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(200,130,42,0.25) 0%, transparent 70%);
-  pointer-events: none;
-}
-.newsletter-box .label {
-  font-family: var(--body); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold-soft);
-  margin-bottom: 20px;
-}
-.newsletter-box h2 {
-  font-family: var(--serif); font-size: clamp(36px, 4vw, 48px);
-  font-weight: 400; line-height: 1.1; color: var(--bg); letter-spacing: -0.015em;
-}
-.newsletter-box h2 em { font-style: italic; color: var(--gold-soft); }
-.newsletter-box .sub {
-  font-family: var(--body); font-size: 16px; line-height: 1.6;
-  color: rgba(247,245,240,0.65); margin-top: 20px; max-width: 380px;
-}
-.newsletter-form-wrap {
-  background: rgba(247,245,240,0.05);
-  border: 1px solid rgba(247,245,240,0.1);
-  border-radius: 16px; padding: 24px;
-  position: relative; z-index: 1;
-}
-.newsletter-form-wrap iframe {
-  width: 100%; height: 200px; border: 0; background: transparent;
-}
-.newsletter-form-wrap .fine {
-  font-family: var(--body); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.05em; text-transform: uppercase;
-  color: rgba(247,245,240,0.4); text-align: center; margin-top: 16px;
-}
-
+/* The compiled page inlines the shared cover and budget styles here. */
 /* ═══════════ FOOTER ═══════════ */
 footer.site-footer {
   background: var(--ink); color: var(--bg); padding: 100px 40px 48px;
@@ -763,7 +220,7 @@ footer.site-footer {
   font-size: 16px; line-height: 1.65; max-width: 360px;
   color: rgba(247,245,240,0.55);
 }
-.footer-col h4 {
+.footer-col h2 {
   font-family: var(--body); font-size: 13px; font-weight: 500;
   letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold-soft);
   margin-bottom: 24px;
@@ -829,65 +286,17 @@ footer.site-footer {
   color: var(--ink3); text-align: center; margin-top: 16px;
 }
 
-/* ═══════════ RESPONSIVE ═══════════ */
 @media (max-width: 1024px) {
-  .hero { grid-template-columns: 1fr; gap: 60px; padding: 60px 40px 80px; }
-  .tools-head { grid-template-columns: 1fr; gap: 22px; }
-  .tools-head .section-sub { margin-left: 0; }
-  .tools-grid { grid-template-columns: 1fr 1fr; }
-  .topics-grid { grid-template-columns: 1fr 1fr; }
-  .articles-grid { grid-template-columns: 1fr; gap: 48px; }
-  .canada-grid { grid-template-columns: 1fr; }
-  .principles-grid { grid-template-columns: 1fr; gap: 48px; }
-  .glossary-layout { grid-template-columns: 1fr; gap: 40px; }
-  .glossary-sticky { position: static; }
-  .newsletter-box { grid-template-columns: 1fr; padding: 56px 36px; gap: 36px; }
   .footer-top { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 1200px) {
   .nav-links, .nav-cta { display: none; }
   .hamburger { display: block; }
-  .tools-grid { grid-template-columns: 1fr 1fr; }
 }
-
 @media (max-width: 768px) {
-  nav.site-nav { width: 100vw; max-width: 100vw; padding: 0 24px; height: 64px; }
-  .mobile-menu { width: 100vw; max-width: 100vw; }
-  .nav-links, .nav-cta { display: none; }
-  .hamburger { display: block; }
-  .wrap, .hero, .tools, .topics, .articles, .canada, .glossary, .newsletter { padding-left: 24px; padding-right: 24px; }
-  .hero { width: 100vw; max-width: 100vw; margin-left: 0; margin-right: 0; padding-top: 40px; padding-bottom: 60px; }
-  .hero > *, .hero-actions { min-width: 0; max-width: 100%; }
-  .hero h1, .hero-sub { max-width: 100%; overflow-wrap: break-word; }
-  .eyebrow {
-    display: inline-block;
-    max-width: 100%;
-    font-size: 10px;
-    line-height: 1.6;
-    letter-spacing: 0.18em;
-  }
-  .eyebrow::before {
-    display: inline-block;
-    vertical-align: middle;
-    margin-right: 12px;
-  }
-  .hero-actions { flex-direction: column; align-items: stretch; gap: 18px; }
-  .btn-primary, .btn-ghost { width: 100%; max-width: calc(100vw - 48px); justify-content: center; }
-  .hero-trust { flex-direction: column; gap: 14px; margin-top: 42px; }
-  .tools { padding-top: 78px; padding-bottom: 78px; }
-  .tools-grid { grid-template-columns: 1fr; }
-  .tool-card.primary { grid-column: auto; }
-  .tool-card { min-height: auto; }
-  .tool-metrics { grid-template-columns: 1fr; }
-  .topics, .articles, .canada, .glossary { padding-top: 80px; padding-bottom: 80px; }
-  .principles { padding: 80px 24px; }
-  .topics-grid { grid-template-columns: 1fr; }
-  .topic { aspect-ratio: 4/3; }
-  .topic.wide { aspect-ratio: 4/3; }
-  .articles-head { flex-direction: column; align-items: flex-start; gap: 24px; }
+  nav.site-nav { padding-inline: 24px; height: 64px; }
   .footer-top { grid-template-columns: 1fr; gap: 40px; padding-bottom: 48px; }
   footer.site-footer { padding: 64px 24px 36px; }
-  .newsletter-box { padding: 40px 28px; }
 }
 </style>
 <link rel="stylesheet" href="site-language.css?v=20260801">
@@ -896,6 +305,8 @@ footer.site-footer {
 <script src="site-language.js?v=20260801" defer></script>
 <script src="site-region.js?v=20260801" defer></script>
 <script src="site-shell.js?v=20260801" defer></script>
+<link rel="stylesheet" href="glossary.css">
+<script src="glossary.js" defer></script>
 <script src="/clarity-cover.js" defer></script>
 <script src="/clarity-flow.js" defer></script>
 </head>
@@ -971,10 +382,10 @@ footer.site-footer {
 <section class="hero af-home-hero" aria-labelledby="home-title">
   <div class="af-hero-copy">
     <span class="eyebrow">Free financial education</span>
-    <h1 id="home-title" tabindex="-1"><span>Make room</span><span>for <em>living.</em></span></h1>
+    <h1 id="home-title" tabindex="-1"><span>Make room</span> <span>for <em>living.</em></span></h1>
     <p class="hero-sub">A practical field guide to spending, saving, and investing. Start with a question, learn one idea, then try it with your own numbers.</p>
     <div class="hero-actions">
-      <a href="start-here.html" class="btn-primary">Find my starting point</a>
+      <a href="start-here.html" class="btn-primary">Find my starting point <svg class="hero-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       <a href="articles.html" class="btn-ghost">Browse the guides</a>
     </div>
   </div>
@@ -1005,43 +416,55 @@ footer.site-footer {
     </span>
     <div class="af-ribbon-topics">
       <a class="af-ribbon-link" data-ribbon-topic="spending" href="#flow-example" aria-describedby="af-spending-preview">
-        <span class="af-ribbon-marker"><strong>Spending</strong><span class="af-ribbon-action">Try the chart</span><span class="af-ribbon-arrow" aria-hidden="true">↗</span><span class="af-ribbon-preview" id="af-spending-preview" aria-hidden="true"><span>Where does my pay go?</span></span></span>
+        <span class="af-ribbon-marker">
+          <strong>Spending</strong> <span class="af-ribbon-action">Try the chart</span>
+          <svg class="af-ribbon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6M7 6h11v11"/></svg>
+          <span class="af-ribbon-preview" id="af-spending-preview" aria-hidden="true"><span>Where does my pay go?</span></span>
+        </span>
       </a>
       <a class="af-ribbon-link" data-ribbon-topic="saving" href="start-here.html#unexpected-costs" aria-describedby="af-saving-preview">
-        <span class="af-ribbon-marker"><strong>Saving</strong><span class="af-ribbon-action">Build a buffer</span><span class="af-ribbon-arrow" aria-hidden="true">↗</span><span class="af-ribbon-preview" id="af-saving-preview" aria-hidden="true"><span>Could I cover a surprise bill?</span></span></span>
+        <span class="af-ribbon-marker">
+          <strong>Saving</strong> <span class="af-ribbon-action">Build a buffer</span>
+          <svg class="af-ribbon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6M7 6h11v11"/></svg>
+          <span class="af-ribbon-preview" id="af-saving-preview" aria-hidden="true"><span>Could I cover a surprise bill?</span></span>
+        </span>
       </a>
       <a class="af-ribbon-link" data-ribbon-topic="investing" href="start-here.html#investing" aria-describedby="af-investing-preview">
-        <span class="af-ribbon-marker"><strong>Investing</strong><span class="af-ribbon-action">Learn the basics</span><span class="af-ribbon-arrow" aria-hidden="true">↗</span><span class="af-ribbon-preview" id="af-investing-preview" aria-hidden="true"><span>What does a fund own?</span></span></span>
+        <span class="af-ribbon-marker">
+          <strong>Investing</strong> <span class="af-ribbon-action">Learn the basics</span>
+          <svg class="af-ribbon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6M7 6h11v11"/></svg>
+          <span class="af-ribbon-preview" id="af-investing-preview" aria-hidden="true"><span>What does a fund own?</span></span>
+        </span>
       </a>
     </div>
   </nav>
 </section>
 <nav class="af-cover-index" aria-label="On this page">
-  <a href="#learning-paths">Learning paths</a>
-  <a href="#cash-flow-example">Cash-flow example</a>
-  <a href="#tools">Financial tools</a>
-  <a href="#glossary">Glossary</a>
+  <a href="#learning-paths"><svg class="cover-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2zm0 0v15M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></svg><span>Learning paths</span><svg class="index-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
+  <a href="#cash-flow-example"><svg class="cover-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4v16h18M7 16v-5m5 5V5m5 11V9"/></svg><span>Cash-flow example</span><svg class="index-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
+  <a href="#tools"><svg class="cover-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 5h8M8 12h.2m3.7 0h.2m3.7 0h.2M8 16.5h.2m3.7 0h.2m3.7 0h.2"/></svg><span>Financial tools</span><svg class="index-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
+  <a href="#glossary"><svg class="cover-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h14v18H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm-3 15a3 3 0 0 1 3-3h14M8 7h7m-7 4h5"/></svg><span>Glossary</span><svg class="index-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
 </nav>
 
 <section class="planning-journey" id="learning-paths" aria-labelledby="planning-journey-title">
   <div class="planning-journey-copy">
     <span class="eyebrow">Learning paths</span>
-    <h2 id="planning-journey-title">What's on<br><em>your mind?</em></h2>
+    <h2 id="planning-journey-title">What's on <em>your mind?</em></h2>
     <p>Each path starts with an everyday question and takes you through a short guide and a practical exercise.</p>
     <a class="journey-action" href="start-here.html">Find your starting point <span aria-hidden="true">↗</span></a>
   </div>
   <ol class="journey-steps">
-    <li><span aria-hidden="true">01</span><div><a href="start-here.html#spending">Understand my spending</a><p>See what comes in, what goes out, and what needs attention.</p></div></li>
-    <li><span aria-hidden="true">02</span><div><a href="start-here.html#unexpected-costs">Prepare for unexpected costs</a><p>Choose a manageable first step toward a cash buffer.</p></div></li>
-    <li><span aria-hidden="true">03</span><div><a href="start-here.html#investing">Learn investing basics</a><p>Understand risk, time, and what an investment owns.</p></div></li>
-    <li><span aria-hidden="true">04</span><div><a href="start-here.html#retirement-accounts">Understand retirement accounts</a><p>Separate the account's rules from the investments inside it.</p></div></li>
+    <li><a href="start-here.html#spending" aria-describedby="path-note-1"><span class="path-number" aria-hidden="true">01</span><span>Understand my spending</span><svg class="path-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><p id="path-note-1">See what comes in, what goes out, and what needs attention.</p></li>
+    <li><a href="start-here.html#unexpected-costs" aria-describedby="path-note-2"><span class="path-number" aria-hidden="true">02</span><span>Prepare for unexpected costs</span><svg class="path-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><p id="path-note-2">Choose a manageable first step toward a cash buffer.</p></li>
+    <li><a href="start-here.html#investing" aria-describedby="path-note-3"><span class="path-number" aria-hidden="true">03</span><span>Learn investing basics</span><svg class="path-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><p id="path-note-3">Understand risk, time, and what an investment owns.</p></li>
+    <li><a href="start-here.html#retirement-accounts" aria-describedby="path-note-4"><span class="path-number" aria-hidden="true">04</span><span>Understand retirement accounts</span><svg class="path-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><p id="path-note-4">Separate the account's rules from the investments inside it.</p></li>
   </ol>
 </section>
 
 <div class="af-playground" id="cash-flow-example">
   <div class="af-playground-intro">
     <span class="eyebrow">Cash-flow example</span>
-    <h2>One income.<br><em>Where it goes.</em></h2>
+    <h2>One income. <br><em>Where it goes.</em></h2>
     <p>Start with your take-home pay. Add the expenses that make up your month, then see what’s left after savings.</p>
   </div>
   <section class="af-flow" id="flow-example" aria-labelledby="af-flow-title">
@@ -1107,8 +530,8 @@ footer.site-footer {
     </fieldset>
     <fieldset class="af-flow-view" id="af-flow-view" hidden>
       <legend>Show amounts</legend>
-      <label><input name="af-flow-unit" type="radio" value="month" checked>Per month</label>
-      <label><input name="af-flow-unit" type="radio" value="hundred"><span data-hundred-label data-calculator-copy>Per $100 of income</span></label>
+      <label for="af-flow-month"><input id="af-flow-month" name="af-flow-unit" type="radio" value="month" checked>Per month</label>
+      <label for="af-flow-hundred"><input id="af-flow-hundred" name="af-flow-unit" type="radio" value="hundred"><span data-hundred-label data-calculator-copy>Per $100 of income</span></label>
     </fieldset>
     <div class="af-flow-control" id="af-flow-control" hidden>
       <label for="af-flow-range">Change the amount set aside</label>
@@ -1154,9 +577,27 @@ footer.site-footer {
         <button type="button" class="af-flow-jump" id="af-edit-destination" data-calculator-copy aria-controls="af-flow-range">Adjust savings</button>
       </div>
     </div>
+    <button type="button" id="af-continue-budget" hidden>Continue with my numbers</button>
+    <p id="af-transfer-status" role="status" data-calculator-copy></p>
     <a class="af-flow-link" href="cash-flow.html?edition=ca">Open the full cash-flow tool</a>
   </section>
 </div>
+
+<!-- ═══════════════ NEWSLETTER ═══════════════ -->
+<section class="newsletter" id="newsletter">
+  <div class="newsletter-box reveal">
+    <img class="dispatch-photo" src="/assets/editorial-dispatch.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="">
+    <div>
+      <div class="label">The Dispatch</div>
+      <h2>New guides and practical notes, <br><em>explained clearly.</em></h2>
+      <p class="sub">Get the next guide in your inbox, with a worked example you can try at home.</p>
+    </div>
+    <div class="newsletter-form-wrap">
+      <a class="newsletter-direct" href="https://accessiblefinance.substack.com/subscribe" target="_blank" rel="noopener noreferrer" aria-label="Subscribe on Substack (opens a new tab)">Subscribe on Substack <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <p class="fine">No spam · Unsubscribe anytime</p>
+    </div>
+  </div>
+</section>
 
 <!-- Tools -->
 <section class="tools" id="tools">
@@ -1164,39 +605,39 @@ footer.site-footer {
     <div class="tools-head reveal">
       <div>
         <span class="eyebrow">Practical Tools</span>
-        <h2 class="section-title">Try the numbers.<br><em>See the trade-offs.</em></h2>
+        <h2 class="section-title">Try the numbers. <br><em>See the trade-offs.</em></h2>
       </div>
       <p class="section-sub">Map your spending, estimate tax before credits, or explore a longer-term plan. Each tool explains what its results include and what they leave out.</p>
     </div>
     <div class="tools-grid">
       <a href="tax-calculator.html" class="tool-card primary reveal" aria-label="Open the Canadian income tax calculator">
-        <span class="tool-kicker">Income tax</span>
+        <span class="tool-kicker"><svg class="cover-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 5h8M8 12h.2m3.7 0h.2m3.7 0h.2M8 16.5h.2m3.7 0h.2m3.7 0h.2"/></svg>Income tax</span>
         <h3>Estimate Canadian income tax before credits.</h3>
-        <p>Compare federal and provincial estimates using income, net realized gains, RRSP deductions, and TFSA tracking. TFSA contributions do not reduce taxable income.</p>
+        <p>Compare provinces and explore how capital gains and RRSP deductions affect your estimate.</p>
         <span class="tool-link">Open calculator
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </span>
       </a>
       <a href="wealth-rank.html" class="tool-card reveal d2" aria-label="Open the wealth rank calculator">
-        <span class="tool-kicker">Wealth rank</span>
-        <h3>Compare net worth <em>across Canada</em>.</h3>
-        <p>Enter assets and debts, then filter by province to compare against national and provincial wealth benchmarks.</p>
+        <span class="tool-kicker"><svg class="cover-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 21V11h6v10m0 0V4h6v17m0 0v-7h6v7M2 21h20"/></svg>Wealth rank</span>
+        <h3>Compare net worth <em>across Canada.</em></h3>
+        <p>Compare your assets and debts with Canadian and provincial benchmarks.</p>
         <span class="tool-link">Check rank
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </span>
       </a>
       <a href="/planner/" class="tool-card reveal d3" aria-label="Open Accessible Finance Planner">
-        <span class="tool-kicker">Detailed financial planner</span>
-        <h3>See where your money <em>could take you</em>.</h3>
-        <p>Explore fictional plans, or bring your income, spending, assets, and debts together. Compare possibilities for financial independence and retirement.</p>
+        <span class="tool-kicker"><svg class="cover-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 19V4m0 16h18M6 14l5-5 3 3 7-8m-5 0h5v5"/></svg>Detailed financial planner</span>
+        <h3>See where your money <em>could take you.</em></h3>
+        <p>Start with a sample retirement plan or try your own numbers.</p>
         <span class="tool-link">Build a plan
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </span>
       </a>
       <a href="cash-flow.html?edition=ca" class="tool-card reveal d4" aria-label="Open the cash flow planner">
-        <span class="tool-kicker">Cash flow</span>
-        <h3>See how income moves through <em>your real expenses</em>.</h3>
-        <p>Compare money coming in with spending, debt payments, and savings. See the amounts as a clear list or a flow diagram.</p>
+        <span class="tool-kicker"><svg class="cover-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 8V5L6 3a3 3 0 0 0-3 3v12a2 2 0 0 0 2 2h16V8H5a2 2 0 0 1-2-2m18 6h-4a2 2 0 0 0 0 4h4m-4-2h.15"/></svg>Cash flow</span>
+        <h3>See how income moves through <em>your real expenses.</em></h3>
+        <p>Track income, expenses and savings in a list or a flow diagram.</p>
         <span class="tool-link">Map cash flow
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </span>
@@ -1209,28 +650,31 @@ footer.site-footer {
 <section class="topics" id="topics">
   <div class="topics-head reveal">
     <span class="eyebrow">Core Topics</span>
-    <h2 class="section-title">Ready to go further<br>with <em>investing</em>?</h2>
-    <p class="section-sub" style="margin-left:auto;margin-right:auto;text-align:center;">Explore four topics at your own pace. Start with the fundamentals if investing is new to you.</p>
+    <h2 class="section-title">Ready to go further with <em>investing?</em></h2>
+    <p class="section-sub">Explore four topics at your own pace. Start with the fundamentals if investing is new to you.</p>
+    <img class="topics-photo" src="/assets/editorial-fundamentals.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="">
   </div>
   <div class="topics-grid">
-    <a href="topic.html" class="topic wide reveal">
+    <a href="topic.html" class="topic reveal">
+      <svg class="topic-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
       <div class="level">Level I</div>
       <h3>Investing fundamentals</h3>
       <p>Risk and return, time in the market, inflation, compound interest, and how markets actually work.</p>
     </a>
-    <a href="articles.html?cat=assets" class="topic solid-cream reveal d2">
-      <span class="icon">A</span>
+    <a href="articles.html?cat=assets" class="topic reveal d2">
+      <svg class="topic-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
       <div class="level">Level II</div>
       <h3>Asset classes</h3>
       <p>Stocks, bonds, real estate, commodities, cash — what each is and how it behaves.</p>
     </a>
-    <a href="articles.html?cat=portfolio" class="topic solid-sage reveal d3">
-      <span class="icon" style="color:#fff;">P</span>
-      <div class="level" style="color:rgba(255,255,255,0.8);">Level III</div>
+    <a href="articles.html?cat=portfolio" class="topic reveal d3">
+      <svg class="topic-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      <div class="level">Level III</div>
       <h3>Portfolio thinking</h3>
       <p>Asset allocation, rebalancing, and building for different goals.</p>
     </a>
-    <a href="articles.html?cat=behavior" class="topic wide reveal d4">
+    <a href="articles.html?cat=behavior" class="topic reveal d4">
+      <svg class="topic-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
       <div class="level">Specialization</div>
       <h3>Market behavior</h3>
       <p>Bulls, bears, bubbles, cycles, and the psychology behind price movements.</p>
@@ -1255,7 +699,6 @@ footer.site-footer {
         <img class="featured-photo" src="/assets/editorial-time.webp" alt="" width="1254" height="1254" loading="lazy" decoding="async">
         <span class="tag">Fundamentals</span>
       </div>
-      <span class="featured-tagline">Featured Guide</span>
       <h3>The actual difference between investing and <em>speculating</em> — and why it matters</h3>
       <p class="featured-excerpt">Learn how investing and speculation differ, what risks they share, and how to tell which one you are doing.</p>
       <div class="featured-meta">
@@ -1270,7 +713,7 @@ footer.site-footer {
     <div class="side-stack reveal d2">
       <a href="guides/bonds-in-portfolio.html" class="side-article">
         <span class="tag">Asset Classes</span>
-        <h4>What bonds actually do in a portfolio</h4>
+        <h3>What bonds actually do in a portfolio</h3>
         <p>They're not just for retirees. Here's why bonds exist and when they help.</p>
         <span class="read">Read the guide
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
@@ -1278,19 +721,12 @@ footer.site-footer {
       </a>
       <a href="guides/investor-behaviour.html" class="side-article">
         <span class="tag">Market Behavior</span>
-        <h4>Why smart people make bad investment decisions</h4>
+        <h3>Why smart people make bad investment decisions</h3>
         <p>Behavioral finance in plain English — the cognitive traps costing everyday investors.</p>
         <span class="read">Read the guide
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
         </span>
       </a>
-      <div class="dispatch">
-        <div class="label">The Dispatch</div>
-        <h4>New guides and practical notes, explained clearly.</h4>
-        <a href="#newsletter" class="dispatch-cta" data-open-newsletter>Subscribe
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
     </div>
   </div>
 </section>
@@ -1306,167 +742,35 @@ footer.site-footer {
   </div>
   <div class="canada-grid">
     <a href="guides/tfsa-vs-rrsp.html" class="canada-card reveal">
-      <div class="symbol">$</div>
+      <svg class="cover-icon" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7h17l-4-4m4 14H3l4 4M20 7l-4 4M3 17l4-4"/></svg>
       <h3>TFSA vs. RRSP</h3>
-      <p>TFSA investment income and withdrawals are generally tax-free. Eligible RRSP contributions may reduce taxable income, while withdrawals are generally taxable. Learn how room, access, and tax rates affect the choice.</p>
+      <p>Compare when you pay tax, when you can withdraw and how contribution room works.</p>
       <span class="card-link">Read the guide →</span>
     </a>
     <a href="guides/fhsa-explained.html" class="canada-card reveal d2">
-      <div class="symbol">H</div>
+      <svg class="cover-icon" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9"/></svg>
       <h3>The FHSA</h3>
-      <p>An FHSA helps eligible first-time home buyers save. Contributions are generally deductible, and qualifying withdrawals are tax-free. The $40,000 lifetime limit applies to contributions and RRSP transfers, not investment growth.</p>
+      <p>Learn who can open a first home savings account and what makes a withdrawal tax-free.</p>
       <span class="card-link">Read the guide →</span>
     </a>
     <a href="guides/cpp-explained.html" class="canada-card reveal d3">
-      <div class="symbol">C</div>
+      <svg class="cover-icon" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3h14M5 21h14M7 3v3c0 3 3 4 5 6 2-2 5-3 5-6V3M7 21v-3c0-3 3-4 5-6 2 2 5 3 5 6v3M10 7h4M10 18h4"/></svg>
       <h3>CPP basics</h3>
-      <p>Government retirement income depends on the program and your circumstances. Start with CPP: learn how contributions and start age affect a personal estimate, rather than assuming the maximum payment.</p>
+      <p>See how your contributions and the age you start collecting affect your pension estimate.</p>
       <span class="card-link">Read the guide →</span>
     </a>
   </div>
 </section>
 
-<!-- ═══════════════ PRINCIPLES ═══════════════ -->
-<section class="principles">
+<section class="principles" aria-labelledby="principles-title">
   <div class="principles-inner">
-    <div class="principles-head reveal">
-      <span class="eyebrow">Our Approach</span>
-      <h2 class="section-title">How we think about <em>financial education</em></h2>
-      <p class="section-sub">Financial content is often either oversimplified or buried in jargon. We aim for clear explanations without losing the nuance.</p>
-    </div>
-    <div class="principles-grid">
-      <div class="principle reveal">
-        <div class="num">01</div>
-        <h3>No jargon without explanation</h3>
-        <p>When technical terms are unavoidable, we define them clearly the first time — and build up from there. You never need a finance degree to follow along.</p>
-      </div>
-      <div class="principle reveal d2">
-        <div class="num">02</div>
-        <h3>Editorial independence</h3>
-        <p>Limited ads and clearly disclosed referral links help cover upkeep, but they never influence our lessons. We do not sell rankings or accept sponsored educational content.</p>
-      </div>
-      <div class="principle reveal d3">
-        <div class="num">03</div>
-        <h3>Nuance over simplicity</h3>
-        <p>Investing is genuinely complex. We won't pretend otherwise. But complexity can be explained clearly — and that's what we strive for in everything we write.</p>
-      </div>
-    </div>
+    <h2 id="principles-title">Our editorial promise</h2>
+    <p>We explain the terms, show our sources and name the trade-offs. Ads and referral links help cover costs. They never decide what we recommend reading.</p>
+    <a href="editorial-policy.html">Read our editorial standards ↗</a>
   </div>
 </section>
 
-<!-- ═══════════════ GLOSSARY ═══════════════ -->
-<section class="glossary" id="glossary">
-  <div class="glossary-head reveal">
-    <div>
-      <span class="eyebrow">Quick Reference</span>
-      <h2 class="section-title">Financial terms, <em>demystified</em></h2>
-    </div>
-    <p class="right">Look up a term or search its definition.</p>
-  </div>
-  <div class="glossary-layout">
-    <aside class="glossary-sticky reveal" id="glossFilters" hidden>
-      <form role="search" aria-label="Glossary" id="glossForm">
-        <label class="af-glossary-label" for="glossSearch">Search glossary terms</label>
-        <div class="glossary-search-row">
-          <input class="glossary-search" type="search" placeholder="Try ETF" id="glossSearch" aria-controls="glossTerms">
-          <button class="glossary-submit" type="submit" id="glossSubmit">Show results</button>
-        </div>
-      </form>
-      <div class="alpha-nav" id="alphNav" role="group" aria-label="Filter by first letter">
-        <button type="button" class="alpha-btn active" data-alpha="all">All</button>
-        <button type="button" class="alpha-btn" data-alpha="A">A</button>
-        <button type="button" class="alpha-btn" data-alpha="B">B</button>
-        <button type="button" class="alpha-btn" data-alpha="C">C</button>
-        <button type="button" class="alpha-btn" data-alpha="D">D</button>
-        <button type="button" class="alpha-btn" data-alpha="E">E</button>
-        <button type="button" class="alpha-btn" data-alpha="I">I</button>
-        <button type="button" class="alpha-btn" data-alpha="L">L</button>
-        <button type="button" class="alpha-btn" data-alpha="M">M</button>
-        <button type="button" class="alpha-btn" data-alpha="P">P</button>
-        <button type="button" class="alpha-btn" data-alpha="R">R</button>
-        <button type="button" class="alpha-btn" data-alpha="V">V</button>
-        <button type="button" class="alpha-btn" data-alpha="Y">Y</button>
-      </div>
-      <p class="af-glossary-status" id="glossStatus" role="status"></p>
-      <button class="glossary-clear" id="glossClear" type="button" hidden>Clear filters</button>
-    </aside>
-    <div class="glossary-terms" id="glossTerms">
-      <div class="glossary-group" data-letter="A">
-        <div class="group-letter">A</div>
-        <div class="term-item" id="term-asset-allocation" tabindex="-1" role="group" aria-labelledby="term-asset-allocation-name"><div class="term-word" id="term-asset-allocation-name">Asset Allocation</div><div class="term-def">How you divide your investments among stocks, bonds, cash, and other assets. For example, a portfolio with $600 in stocks and $400 in bonds has a 60% stock allocation.</div></div>
-        <div class="term-item" id="term-alpha" tabindex="-1" role="group" aria-labelledby="term-alpha-name"><div class="term-word" id="term-alpha-name">Alpha</div><div class="term-def">Returns earned beyond what the broader market delivers. An investment manager with positive alpha has outperformed their benchmark after fees — though consistently doing so is extremely rare.</div></div>
-      </div>
-      <div class="glossary-group" data-letter="B">
-        <div class="group-letter">B</div>
-        <div class="term-item" id="term-bear-market" tabindex="-1" role="group" aria-labelledby="term-bear-market-name"><div class="term-word" id="term-bear-market-name">Bear Market</div><div class="term-def">A period where the stock market falls 20% or more from its recent peak. Typically accompanied by pessimism and slowing economic activity.</div></div>
-        <div class="term-item" id="term-bond" tabindex="-1" role="group" aria-labelledby="term-bond-name"><div class="term-word" id="term-bond-name">Bond</div><div class="term-def">A loan you make to a government or company. In return, they pay you regular interest and return your principal at maturity. Generally lower risk — and lower return — than stocks.</div></div>
-        <div class="term-item" id="term-bull-market" tabindex="-1" role="group" aria-labelledby="term-bull-market-name"><div class="term-word" id="term-bull-market-name">Bull Market</div><div class="term-def">A prolonged period of rising stock prices, typically by 20% or more. Often coincides with strong economic growth and investor optimism.</div></div>
-      </div>
-      <div class="glossary-group" data-letter="C">
-        <div class="group-letter">C</div>
-        <div class="term-item" id="term-capital-gains" tabindex="-1" role="group" aria-labelledby="term-capital-gains-name"><div class="term-word" id="term-capital-gains-name">Capital Gains</div><div class="term-def">The profit you make when you sell an investment for more than you paid. In Canada, a portion of capital gains are included in your taxable income.</div></div>
-        <div class="term-item" id="term-compound-interest" tabindex="-1" role="group" aria-labelledby="term-compound-interest-name"><div class="term-word" id="term-compound-interest-name">Compound Interest</div><div class="term-def">Interest earned on your starting amount and on earlier interest. At 5% compounded annually, $100 grows to $105 after one year and $110.25 after two, assuming no fees, deposits, or withdrawals.</div></div>
-      </div>
-      <div class="glossary-group" data-letter="D">
-        <div class="group-letter">D</div>
-        <div class="term-item" id="term-diversification" tabindex="-1" role="group" aria-labelledby="term-diversification-name"><div class="term-word" id="term-diversification-name">Diversification</div><div class="term-def">Spreading money across different investments to reduce reliance on any one of them. A diversified portfolio can still lose value.</div></div>
-        <div class="term-item" id="term-dividend" tabindex="-1" role="group" aria-labelledby="term-dividend-name"><div class="term-word" id="term-dividend-name">Dividend</div><div class="term-def">A portion of a company's profits paid out to shareholders, usually quarterly. Not all stocks pay dividends — growth companies often reinvest profits instead.</div></div>
-      </div>
-      <div class="glossary-group" data-letter="E">
-        <div class="group-letter">E</div>
-        <div class="term-item" id="term-etf" tabindex="-1" role="group" aria-labelledby="term-etf-name"><div class="term-word" id="term-etf-name">ETF (Exchange-Traded Fund)</div><div class="term-def">A basket of securities that trades on a stock exchange like a single share. ETFs typically track an index, making them a low-cost way to own a diversified slice of the market.</div></div>
-        <div class="term-item" id="term-expense-ratio" tabindex="-1" role="group" aria-labelledby="term-expense-ratio-name"><div class="term-word" id="term-expense-ratio-name">Expense Ratio</div><div class="term-def">The annual fee a fund charges to manage your money, expressed as a percentage. A 0.05% expense ratio means you pay 50 cents per $1,000 invested per year.</div></div>
-      </div>
-      <div class="glossary-group" data-letter="I">
-        <div class="group-letter">I</div>
-        <div class="term-item" id="term-index-fund" tabindex="-1" role="group" aria-labelledby="term-index-fund-name"><div class="term-word" id="term-index-fund-name">Index Fund</div><div class="term-def">A fund that aims to track a particular index. The index determines which part of the market the fund follows.</div></div>
-        <div class="term-item" id="term-inflation" tabindex="-1" role="group" aria-labelledby="term-inflation-name"><div class="term-word" id="term-inflation-name">Inflation</div><div class="term-def">The rate at which prices rise over time, reducing your purchasing power. Investing is partly about ensuring your money grows faster than inflation erodes it.</div></div>
-      </div>
-      <div class="glossary-group" data-letter="L">
-        <div class="group-letter">L</div>
-        <div class="term-item" id="term-liquidity" tabindex="-1" role="group" aria-labelledby="term-liquidity-name"><div class="term-word" id="term-liquidity-name">Liquidity</div><div class="term-def">How quickly and easily you can convert an investment to cash without losing value. Stocks are highly liquid; real estate is not.</div></div>
-      </div>
-      <div class="glossary-group" data-letter="M">
-        <div class="group-letter">M</div>
-        <div class="term-item" id="term-mer" tabindex="-1" role="group" aria-labelledby="term-mer-name"><div class="term-word" id="term-mer-name">MER (Management Expense Ratio)</div><div class="term-def">The annual fee charged by a Canadian mutual fund or ETF, expressed as a percentage of assets. Low-cost index ETFs in Canada often have MERs below 0.25%.</div></div>
-        <div class="term-item" id="term-market-capitalization" tabindex="-1" role="group" aria-labelledby="term-market-capitalization-name"><div class="term-word" id="term-market-capitalization-name">Market Capitalization</div><div class="term-def">The total market value of a company's outstanding shares. Large-cap companies (like major banks) tend to be more stable than small-caps, which carry more growth potential but also more risk.</div></div>
-      </div>
-      <div class="glossary-group" data-letter="P">
-        <div class="group-letter">P</div>
-        <div class="term-item" id="term-portfolio" tabindex="-1" role="group" aria-labelledby="term-portfolio-name"><div class="term-word" id="term-portfolio-name">Portfolio</div><div class="term-def">All the investments you hold as a whole. Thinking in terms of your portfolio rather than individual picks is a key mindset shift for long-term investors.</div></div>
-        <div class="term-item" id="term-principal" tabindex="-1" role="group" aria-labelledby="term-principal-name"><div class="term-word" id="term-principal-name">Principal</div><div class="term-def">The original amount of money you invest, before any interest or returns. When someone says "preserve your principal," they mean protect the money you started with.</div></div>
-      </div>
-      <div class="glossary-group" data-letter="R">
-        <div class="group-letter">R</div>
-        <div class="term-item" id="term-rebalancing" tabindex="-1" role="group" aria-labelledby="term-rebalancing-name"><div class="term-word" id="term-rebalancing-name">Rebalancing</div><div class="term-def">The process of realigning your portfolio back to your target asset allocation. Over time, some investments grow faster than others, shifting your mix — rebalancing restores it.</div></div>
-        <div class="term-item" id="term-risk-tolerance" tabindex="-1" role="group" aria-labelledby="term-risk-tolerance-name"><div class="term-word" id="term-risk-tolerance-name">Risk Tolerance</div><div class="term-def">How much volatility and potential loss you can accept — emotionally and financially. A realistic understanding of your risk tolerance is foundational to choosing the right portfolio.</div></div>
-      </div>
-      <div class="glossary-group" data-letter="V">
-        <div class="group-letter">V</div>
-        <div class="term-item" id="term-volatility" tabindex="-1" role="group" aria-labelledby="term-volatility-name"><div class="term-word" id="term-volatility-name">Volatility</div><div class="term-def">How much an investment's price swings up and down over time. High volatility doesn't automatically mean bad — it's just a measure of uncertainty and risk.</div></div>
-      </div>
-      <div class="glossary-group" data-letter="Y">
-        <div class="group-letter">Y</div>
-        <div class="term-item" id="term-yield" tabindex="-1" role="group" aria-labelledby="term-yield-name"><div class="term-word" id="term-yield-name">Yield</div><div class="term-def">The income generated by an investment — like interest from a bond or dividends from a stock — expressed as a percentage of its price. Different from total return, which includes price changes.</div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════ NEWSLETTER ═══════════════ -->
-<section class="newsletter" id="newsletter">
-  <div class="newsletter-box reveal">
-    <div>
-      <div class="label">The Dispatch</div>
-      <h2>New guides and practical notes,<br><em>explained clearly.</em></h2>
-      <p class="sub">Occasional, plain-language updates when there is something useful to share. No hype or sales pitch.</p>
-    </div>
-    <div class="newsletter-form-wrap">
-      <a class="newsletter-direct" href="https://accessiblefinance.substack.com/subscribe" target="_blank" rel="noopener noreferrer">Subscribe on Substack (opens a new tab)</a>
-      <p class="fine">No spam · Unsubscribe anytime</p>
-    </div>
-  </div>
-</section>
+<!-- HOME_GLOSSARY -->
 </main>
 
 <!-- ═══════════════ FOOTER ═══════════════ -->
@@ -1481,7 +785,7 @@ footer.site-footer {
         <p>"True understanding is not a destination, but a way of traveling." Free investing education, supported by minimal ads that help cover upkeep.</p>
       </div>
       <div class="footer-col">
-        <h4>Learn</h4>
+        <h2>Learn</h2>
         <ul>
           <li><a href="topic.html">Fundamentals</a></li>
           <li><a href="articles.html?cat=assets">Asset Classes</a></li>
@@ -1493,7 +797,7 @@ footer.site-footer {
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Guides</h4>
+        <h2>Guides</h2>
         <ul>
           <li><a href="articles.html">All Guides</a></li>
           <li><a href="articles.html?cat=beginner">Beginner</a></li>
@@ -1505,7 +809,7 @@ footer.site-footer {
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Company</h4>
+        <h2>Company</h2>
         <ul>
           <li><a href="about.html">About</a></li>
           <li><a href="apps.html?edition=ca">Apps</a></li>
@@ -1530,7 +834,7 @@ footer.site-footer {
   <div class="nl-modal">
     <button class="nl-close" id="nlClose" type="button" aria-label="Close newsletter signup">&#x2715;</button>
     <div class="nl-label">The Dispatch</div>
-    <div class="nl-title" id="nlTitle">One investing idea,<br><em>explained clearly.</em></div>
+    <div class="nl-title" id="nlTitle">One investing idea, <br><em>explained clearly.</em></div>
     <p class="nl-sub">New guides and practical notes, sent occasionally. No spam or sales pitch.</p>
     <iframe data-src="https://accessiblefinance.substack.com/embed" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" scrolling="no" title="Accessible Finance newsletter signup"></iframe>
     <p class="fine">Email is managed by Substack. Unsubscribe anytime.</p>
@@ -1582,82 +886,6 @@ footer.site-footer {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(realign);
     window.addEventListener('load', () => setTimeout(realign, 80));
   })();
-
-  // Intersect the search and letter filter so each control keeps its state.
-  const searchInput = document.getElementById('glossSearch');
-  const glossaryLetters = Array.from(document.querySelectorAll('.alpha-btn'));
-  const glossaryGroups = document.querySelectorAll('.glossary-group');
-  const glossaryStatus = document.getElementById('glossStatus');
-  const glossaryClear = document.getElementById('glossClear');
-  const glossarySubmit = document.getElementById('glossSubmit');
-  const glossaryTerms = document.getElementById('glossTerms');
-  let glossaryLetter = 'all';
-
-  function updateGlossary() {
-    const query = searchInput.value.trim().toLowerCase();
-    let count = 0;
-    glossaryLetters.forEach(button => {
-      const selected = button.dataset.alpha === glossaryLetter;
-      button.classList.toggle('active', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    });
-    glossaryGroups.forEach(group => {
-      let matches = 0;
-      group.querySelectorAll('.term-item').forEach(item => {
-        const visible = (glossaryLetter === 'all' || group.dataset.letter === glossaryLetter)
-          && item.textContent.toLowerCase().includes(query);
-        item.hidden = !visible;
-        if (visible) matches += 1;
-      });
-      group.hidden = matches === 0;
-      count += matches;
-    });
-    glossaryStatus.textContent = count === 0
-      ? 'No terms match your filters.'
-      : count === 1 ? '1 term' : `${count} terms`;
-    glossaryClear.hidden = !query && glossaryLetter === 'all';
-    glossarySubmit.disabled = count === 0;
-  }
-
-  document.getElementById('glossForm').addEventListener('submit', event => {
-    event.preventDefault();
-    const first = glossaryTerms.querySelector('.term-item:not([hidden])');
-    if (!first) return;
-    first.focus({ preventScroll: true });
-    first.scrollIntoView({ block: 'start' });
-  });
-  glossaryClear.addEventListener('click', () => {
-    searchInput.value = '';
-    glossaryLetter = 'all';
-    updateGlossary();
-    searchInput.focus();
-  });
-
-  // A glossary filter must never conceal the destination of an incoming link.
-  function revealGlossaryTerm(term) {
-    if (!term?.matches('.term-item') || !term.hidden) return false;
-    const group = term.closest('.glossary-group');
-    if (glossaryLetter !== group.dataset.letter) glossaryLetter = 'all';
-    if (!term.textContent.toLowerCase().includes(searchInput.value.trim().toLowerCase())) searchInput.value = '';
-    updateGlossary();
-    return true;
-  }
-  glossaryTerms.addEventListener('af:reveal-anchor', event => revealGlossaryTerm(event.target));
-  window.addEventListener('hashchange', () => {
-    const term = document.getElementById(location.hash.slice(1));
-    if (revealGlossaryTerm(term)) term.scrollIntoView({ block: 'start', behavior: 'instant' });
-  });
-
-  searchInput.addEventListener('input', updateGlossary);
-  glossaryLetters.forEach(button => {
-    button.addEventListener('click', () => {
-      glossaryLetter = button.dataset.alpha;
-      updateGlossary();
-    });
-  });
-  updateGlossary();
-  document.getElementById('glossFilters').hidden = false;
-  revealGlossaryTerm(document.getElementById(location.hash.slice(1)));
 
   // Newsletter modal
   (function () {

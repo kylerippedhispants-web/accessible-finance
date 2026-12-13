@@ -41,9 +41,9 @@ for (const { path, edition } of [
   });
 }
 
-test('edition switchers remember a home preference while direct guide links keep their edition', async ({ page, baseURL }) => {
+test('a remembered edition follows shared guides while Canadian account guides keep Canadian links', async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/guides/compound-interest.html');
+  await page.goto('/guides/tfsa-vs-rrsp.html');
   await page.getByRole('button', { name: 'Edition: Canada. Choose edition', exact: true }).click();
   await page.getByRole('option', { name: /United States/ }).click();
   await expect(page).toHaveURL(new URL('/us/index.html', baseURL!).href);
@@ -51,7 +51,11 @@ test('edition switchers remember a home preference while direct guide links keep
 
   await page.goto('/guides/compound-interest.html');
   await expect(page).toHaveURL(new URL('/guides/compound-interest.html', baseURL!).href);
+  await expect(page.getByRole('button', { name: 'Edition: United States. Choose edition', exact: true })).toBeVisible();
+  await expect(page.locator('.nav-links [data-planner-link]')).toHaveAttribute('href', /us\/fire\.html#fire-planner$/);
+  await page.goto('/guides/tfsa-vs-rrsp.html');
   await expect(page.getByRole('button', { name: 'Edition: Canada. Choose edition', exact: true })).toBeVisible();
+  await expect(page.locator('.nav-links [data-planner-link]')).toHaveAttribute('href', /\/planner\/$/);
   await page.goto('/');
   await expect(page).toHaveURL(new URL('/us/index.html', baseURL!).href);
   await page.getByRole('button', { name: 'Edition: United States. Choose edition', exact: true }).click();
@@ -141,10 +145,12 @@ test('mobile navigation keeps focus on its first disclosure and preserves nested
   await page.goto('/articles.html');
   const menuButton = page.getByRole('button', { name: 'Open menu', exact: true });
   await menuButton.click();
-  const menu = page.getByRole('navigation', { name: 'Mobile navigation', exact: true });
+  const menu = page.getByRole('dialog', { name: 'Mobile navigation', exact: true });
   const learn = menu.locator('summary').filter({ hasText: /^Learn$/ });
-  // A focus move outside the open menu should return to its first real control.
+  // The modal keeps focus on the close button even if the page requests focus.
   await page.locator('main').focus();
+  await expect(menu.getByRole('button', { name: 'Close menu' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(learn).toBeFocused();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
@@ -187,10 +193,10 @@ test('topic, reading level and search combine and survive a return from a guide'
 });
 
 test('the tablet menu can scroll to its last action without scrolling the page', async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 500 });
+  await page.setViewportSize({ width: 1023, height: 500 });
   await page.goto('/articles.html');
   await page.getByRole('button', { name: 'Open menu', exact: true }).click();
-  const menu = page.getByRole('navigation', { name: 'Mobile navigation', exact: true });
+  const menu = page.getByRole('dialog', { name: 'Mobile navigation', exact: true });
   await expect(menu).toBeVisible();
   await menu.getByText('Tools', { exact: true }).click();
   expect(await menu.evaluate((element) => getComputedStyle(element).overflowY)).toBe('auto');

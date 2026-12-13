@@ -1,0 +1,196 @@
+/* Both covers use one calculator. Keep fields, modes and results in reading
+   order; only the available content width determines the number of columns. */
+html.af-clarity .af-home .af-playground {
+  --worksheet-ink: #112f24;
+  --worksheet-gold: #f2c88b;
+  --worksheet-line: #476455;
+  container: worksheet / inline-size;
+  max-width: none;
+  margin: 0;
+  padding: var(--home-section) var(--home-gutter);
+  background: var(--home-cream);
+  color: var(--worksheet-ink);
+  grid-template-columns: minmax(0,1fr);
+  gap: clamp(1.6rem, 3vw, 2.8rem);
+}
+.af-home .af-playground .af-playground-intro {
+  position: static;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.af-home .af-playground .eyebrow {
+  color: #725223;
+  font-weight: 650;
+  letter-spacing: .07em !important;
+}
+.af-home .af-playground .eyebrow::before { background: #b78336; }
+.af-home .af-playground .af-playground-intro h2 {
+  margin: .8rem 0 0;
+  color: inherit;
+  font: 600 clamp(2.2rem, 4.4vw, 4rem)/1.08 var(--af-sans);
+  letter-spacing: -.045em !important;
+  text-wrap: pretty;
+}
+.af-home .af-playground .af-playground-intro em {
+  color: var(--af-green);
+  font: italic 400 1.05em/1.06 var(--af-serif);
+  letter-spacing: -.01em !important;
+}
+.af-home .af-playground .af-playground-intro p {
+  margin-top: .9rem;
+  max-width: 42ch;
+  color: #384e43;
+  font: 400 var(--type-body)/1.6 var(--af-sans);
+}
+.af-home .af-playground .af-flow {
+  --flow-muted: #d5e2d9;
+  --flow-surface: #204334;
+  --flow-outline: #86a092;
+  --pad: clamp(1rem, 3vw, 2.7rem);
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 1rem;
+  padding: var(--pad);
+  background: var(--worksheet-ink);
+  border-radius: 1.15rem;
+  color: var(--home-cream);
+  font: 400 1rem/1.5 var(--af-sans);
+  font-variant-numeric: tabular-nums;
+}
+.af-home .af-playground .af-flow > * { min-width: 0; }
+.af-home .af-playground .af-flow > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .35rem 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--worksheet-line);
+}
+.af-home .af-playground .af-flow-title {
+  color: inherit;
+  font: 600 clamp(1.3rem, 2vw, 1.75rem)/1.25 var(--af-sans);
+  letter-spacing: -.02em !important;
+}
+.af-home .af-playground .af-flow-meta { color: var(--worksheet-gold); font-weight: 550; margin: 0; }
+.af-home .af-playground .af-flow-budget legend { font-size: 1.075rem; margin-bottom: .35rem; }
+.af-home .af-playground .af-budget-hint { max-width: 61ch; }
+.af-home .af-playground .af-income-field { max-inline-size: none; }
+.af-home .af-playground .af-budget-field label { font-size: .9rem; color: var(--flow-muted); }
+.af-home .af-playground .af-budget-field input { color: var(--worksheet-ink); background: var(--home-cream); border-color: transparent; }
+.af-home .af-playground .af-budget-money span { color: #52665c; font-weight: 500; }
+.af-home .af-playground .af-budget-money input { font-weight: 650; }
+.af-home .af-playground .af-remove-expense { border-radius: .55rem; align-self: center; }
+.af-home .af-playground .af-expense-row { border-color: var(--worksheet-line); }
+/* The amount label can take two lines in French. Share the input baseline,
+   keeping the remove action aligned even when a validation note is visible. */
+@supports (grid-template-rows: subgrid) {
+  @container af-budget (width > 13rem) {
+    .af-home .af-playground .af-expense-row { row-gap: .25rem; }
+    .af-home .af-playground .af-expense-amount { grid-row: 2/5; grid-template-rows: subgrid; }
+    .af-home .af-playground .af-remove-expense { grid-row: 3; margin-block-start: 0; }
+  }
+  @container af-budget (width > 20rem) {
+    .af-home .af-playground .af-expense-row { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) auto; }
+    .af-home .af-playground .af-expense-row .af-budget-field { grid-row: 1/4; grid-template-rows: subgrid; }
+    .af-home .af-playground .af-expense-row label { align-self: end; }
+    .af-home .af-playground .af-remove-expense { grid-row: 2; }
+  }
+}
+.af-home .af-playground .af-budget-actions { justify-content: space-between; }
+.af-home .af-playground .af-add-expense { border-radius: .6rem; }
+.af-home .af-playground .af-budget-foot {
+  border-block: 1px solid var(--worksheet-line);
+  gap: 0 .75rem;
+  padding: .55rem 0;
+  margin-top: .85rem;
+}
+.af-home .af-playground .af-budget-foot strong {
+  display: inline-block;
+  color: var(--worksheet-gold);
+  font-size: 1.25rem;
+  line-height: 1.35;
+  margin-inline-start: .25rem;
+}
+.af-home .af-playground .af-flow-view legend { font-weight: 600; font-size: 1rem; color: inherit; margin-bottom: .25rem; }
+.af-home .af-playground .af-flow-view label {
+  flex: 1 1 auto;
+  justify-content: center;
+  border-radius: .6rem;
+  font-size: .9rem;
+}
+.af-home .af-playground .af-flow-view label:has(:checked) { background: #e1ebd9; border-color: #e1ebd9; }
+.af-home .af-playground .af-flow-view input { flex: none; }
+.af-home .af-playground .af-flow-setting { color: var(--worksheet-gold); }
+.af-home .af-playground .af-flow-adjust button { border-radius: 50%; aspect-ratio: 1; padding: .25rem; }
+.af-home .af-playground .af-flow-control:not([hidden]) { display: flex; flex-wrap: wrap; gap: .45rem 1rem; justify-content: space-between; }
+.af-home .af-playground .af-flow-adjust, .af-home .af-playground .af-flow-control-foot { flex-basis: 100%; min-width: 0; }
+.af-home .af-playground .af-flow-warning { border-radius: .6rem; }
+.af-home .af-playground .af-flow-total { align-items: baseline; flex-wrap: wrap; gap: .25rem .75rem; }
+.af-home .af-playground .af-flow-total dd {
+  font: 630 clamp(1.65rem, 2.6vw, 2.6rem)/1.1 var(--af-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em !important;
+}
+.af-home .af-playground .af-flow-destination { padding-inline: .75rem; align-items: center; }
+.af-home .af-playground [data-flow-ribbon="savings"] { fill: var(--home-acid); }
+.af-home .af-playground [data-category="savings"] { --flow-colour: var(--home-acid); }
+.af-home .af-playground .af-flow-destination[aria-pressed="true"] { border-radius: .6rem; border-color: transparent; }
+.af-home .af-playground .af-flow-detail { border-radius: .55rem; }
+.af-home .af-playground #af-flow-detail-amount { color: var(--home-cream); font-weight: 600; }
+.af-home .af-playground #af-continue-budget { border-radius: .65rem; background: var(--home-cream); border-color: var(--home-cream); }
+.af-home .af-playground #af-continue-budget:hover:enabled { background: var(--home-acid); border-color: var(--home-acid); }
+.af-home .af-playground .af-flow-link { justify-self: center; text-align: center; color: var(--home-cream); font-weight: 550; }
+
+@container worksheet (min-width: 54rem) {
+  .af-home .af-playground .af-playground-intro {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    column-gap: clamp(2.25rem, 6vw, 6rem);
+    align-items: center;
+  }
+  .af-home .af-playground .af-playground-intro p { grid-area: 1/2/3/3; margin: 0; }
+  .af-home .af-playground .af-flow:has(.af-flow-budget:not([hidden])) {
+    grid-template-columns: minmax(0,1fr) minmax(0,1.05fr);
+    grid-template-rows: auto min-content 1fr auto auto auto auto;
+    grid-template-areas: "title title" "fields warning" "fields output" "unit output" "slider output" "carry open" "status status";
+    align-items: start;
+    gap: 0 calc(2 * var(--pad));
+  }
+  .af-home .af-playground .af-flow > header { grid-area: title; margin-bottom: 1.45rem; padding-bottom: 1.45rem; }
+  .af-home .af-playground .af-flow-budget { grid-area: fields; }
+  .af-home .af-playground .af-flow-view { grid-area: unit; margin-top: 1.2rem; }
+  .af-home .af-playground .af-flow-control { grid-area: slider; margin-top: 1.2rem; }
+  .af-home .af-playground .af-flow-warning { grid-area: warning; margin-bottom: 1rem; }
+  .af-home .af-playground #af-flow-results {
+    grid-area: output;
+    grid-template-rows: auto 1fr auto;
+    align-self: stretch;
+    margin-left: calc(-1 * var(--pad));
+    padding-left: var(--pad);
+    border-left: 1px solid var(--worksheet-line);
+  }
+  .af-home .af-playground #af-continue-budget { grid-area: carry; margin-top: 1.5rem; }
+  .af-home .af-playground .af-flow-link { grid-area: open; margin-top: 1.5rem; }
+  .af-home .af-playground #af-transfer-status { grid-area: status; margin-top: 1rem; }
+  .af-home .af-playground .af-flow-destination { display: grid; gap: .25rem; grid-template-columns: minmax(0,1fr); }
+  .af-home .af-playground .af-flow:not(:has(.af-flow-budget:not([hidden]))) {
+    grid-template-areas: "title" "output" "open";
+  }
+}
+@container worksheet (max-width: 30rem) {
+  .af-home .af-playground .af-flow-view label { justify-content: start; flex-basis: 100%; }
+  .af-home .af-playground .af-flow-destination { align-items: start; padding-inline: .5rem; }
+  .af-home .af-playground .af-flow-adjust { gap: .3rem; }
+}
+/* With extreme text enlargement, move the labels below the figure instead
+   of forcing each amount down a column only a few digits wide. */
+@container worksheet (max-width: 15rem) {
+  .af-home .af-playground .af-flow { --pad: min(5vw, 1rem); }
+  .af-home .af-playground .af-flow-chart { grid-template-columns: minmax(0,1fr); row-gap: 1rem; }
+  .af-home .af-playground .af-flow-figure { aspect-ratio: 1.3; }
+  .af-home .af-playground .af-flow-destinations { grid-auto-rows: auto; }
+  .af-home .af-playground .af-flow-destination { border-left: 4px solid var(--flow-colour); }
+  .af-home .af-playground :is(.af-flow-detail, .af-flow-view label, #af-continue-budget) { padding-inline: .5rem; }
+}

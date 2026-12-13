@@ -737,7 +737,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
     if (!form) return;
 
     function formatForLanguage(language) {
-      return new Intl.NumberFormat(language === 'en' ? 'en-CA' : language, {
+      return new Intl.NumberFormat(language === 'fr' ? 'fr-CA' : language === 'en' ? 'en-CA' : language, {
         style: 'currency', currency: 'CAD', maximumFractionDigits: 0,
         currencyDisplay: language === 'en' ? 'symbol' : 'code',
       });
@@ -746,7 +746,10 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
     document.addEventListener('af:languagechange', ({ detail: { language } }) => {
       currency = formatForLanguage(language);
       document.querySelectorAll('[data-cad-example]').forEach(example => {
-        example.textContent = (language === 'en' ? '$' : 'CAD\u00a0') + example.dataset.cadExample;
+        const amount = example.dataset.cadExample;
+        example.textContent = language === 'fr'
+          ? (amount.endsWith('M') ? amount.slice(0, -1).replace('.', ',') + ' M CAD' : currency.format(Number(amount.replaceAll(',', ''))))
+          : (language === 'en' ? '$' : 'CAD\u00a0') + amount;
       });
       updatePlanner();
     });
@@ -864,10 +867,14 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       }
 
       const chinese = document.documentElement.dataset.translationTarget === 'zh-CN';
+      const french = document.documentElement.dataset.translationTarget === 'fr';
+      const percentage = amount => percent.format(amount) + (french ? ' %' : '%');
       const rateLabel = Number((withdrawalRate * 100).toFixed(2));
       output.fireNumber.textContent = formatMoney(fireNumber);
       output.fireNumber.style.setProperty('--amount-length', output.fireNumber.textContent.length);
-      output.fireCaption.textContent = chinese
+      output.fireCaption.textContent = french
+        ? `Estimation fondée sur des dépenses annuelles de ${formatMoney(annualSpending)} et un taux de retrait de ${rateLabel.toLocaleString('fr-CA')} %.`
+        : chinese
         ? `按每年支出 ${formatMoney(annualSpending)} 和 ${rateLabel}% 的提取率估算所需资产。`
         : `This uses a ${rateLabel}% withdrawal rate against ${formatMoney(annualSpending)} of annual spending.`;
       output.targetPortfolio.textContent = formatMoney(portfolioAtTarget);
@@ -875,13 +882,17 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       output.fireGap.style.setProperty('--amount-length', output.fireGap.textContent.length);
       output.fireGap.classList.toggle('good', gap >= 0);
       output.fireGap.classList.toggle('warn', gap < 0);
-      output.earliestAge.textContent = earliestAge ? String(earliestAge) : (chinese ? '截至 100 岁仍未达到' : 'After 100');
-      output.extraMonthly.textContent = Number.isFinite(extraMonthly) ? formatMoney(extraMonthly) : (chinese ? '不适用' : 'N/A');
+      output.earliestAge.textContent = earliestAge ? String(earliestAge) : (french ? 'Après 100 ans' : chinese ? '截至 100 岁仍未达到' : 'After 100');
+      output.extraMonthly.textContent = Number.isFinite(extraMonthly) ? formatMoney(extraMonthly) : (french ? 'S. O.' : chinese ? '不适用' : 'N/A');
       output.govIncome.textContent = formatMoney(govAnnual);
-      output.savingsRate.textContent = `${percent.format(savingsRate)}%`;
-      output.progressPercent.textContent = `${percent.format(progress)}%`;
+      output.savingsRate.textContent = percentage(savingsRate);
+      output.progressPercent.textContent = percentage(progress);
       output.progressFill.style.width = `${progress}%`;
-      if (govAnnual > 0) {
+      if (french) {
+        output.govCaption.textContent = govAnnual > 0
+          ? `Aux âges choisis, le RPC et la SV pourraient couvrir environ ${formatMoney(govAnnual)} par an. La cible à long terme passerait à environ ${formatMoney(govAdjustedFireNumber)}. Prévoyez aussi les années avant le début des prestations.`
+          : 'Entrez vos estimations du RPC et de la SV pour voir quelle part des dépenses ces prestations pourraient couvrir plus tard.';
+      } else if (govAnnual > 0) {
         output.govCaption.textContent = chinese
           ? `从您选定的领取年龄起，加拿大退休金计划（CPP）和老年保障金（OAS）预计每年可支付约 ${formatMoney(govAnnual)}，届时所需的投资资产约为 ${formatMoney(govAdjustedFireNumber)}。开始领取前的生活费仍需另作安排。`
           : `At your selected start ages, CPP/OAS could offset about ${formatMoney(govAnnual)} per year later in retirement, lowering the long-run target to roughly ${formatMoney(govAdjustedFireNumber)}. Bridge years still matter.`;
@@ -894,13 +905,14 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       output.projectionRows.innerHTML = projectionAges(currentAge, targetAge).map((age) => {
         const portfolio = futureValue(currentSavings, annualSavings, rate, age - currentAge);
         const pct = fireNumber > 0 ? clamp((portfolio / fireNumber) * 100, 0, 999) : 100;
-        const note = portfolio >= fireNumber ? (chinese ? '已达到财务独立目标' : 'At or above FIRE target')
-          : age === Math.round(targetAge) ? (chinese ? '目标年龄' : 'Target age') : (chinese ? '积累阶段' : 'On the way');
+        const note = portfolio >= fireNumber ? (french ? 'Cible atteinte' : chinese ? '已达到财务独立目标' : 'At or above FIRE target')
+          : age === Math.round(targetAge) ? (french ? 'Âge visé' : chinese ? '目标年龄' : 'Target age')
+            : (french ? 'En progression' : chinese ? '积累阶段' : 'On the way');
         return `
           <tr>
             <td><strong>${age}</strong></td>
             <td class="notranslate" translate="no">${formatMoney(portfolio)}</td>
-            <td>${percent.format(pct)}%</td>
+            <td>${percentage(pct)}</td>
             <td>${note}</td>
           </tr>
         `;

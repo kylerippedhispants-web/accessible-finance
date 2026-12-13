@@ -137,6 +137,34 @@ test('the moving reflection follows the photograph crop on both sides of the lay
   }
 });
 
+for (const path of ['/', '/us/index.html']) {
+  test('the two-line headline clears the paragraph and interactive ribbon on ' + path, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 375, 768, 832, 833, 1200, 1600, 1920, 2560]) {
+      await page.setViewportSize({ width, height: 900 });
+      const layout = await page.locator('#home-title').evaluate(title => {
+        const size = parseFloat(getComputedStyle(title).fontSize);
+        const lines = Array.from(title.children, line => line.getBoundingClientRect());
+        const art = document.querySelector('.af-hero-art')!.getBoundingClientRect();
+        const box = title.getBoundingClientRect();
+        const buttons = Array.from(document.querySelectorAll('.hero-actions a'), link => link.getBoundingClientRect());
+        return {
+          singleLines: lines.every(line => line.height < size * 1.2),
+          clearance: (title.nextElementSibling!.getBoundingClientRect().top - lines[1].bottom) / size,
+          separate: box.right <= art.left || box.bottom <= art.top,
+          buttonsAligned: buttons[0].top === buttons[1].top,
+        };
+      });
+      expect(layout.singleLines, String(width)).toBe(true);
+      expect(layout.clearance, String(width)).toBeGreaterThanOrEqual(.3);
+      expect(layout.separate, String(width)).toBe(true);
+      if (width >= 768) expect(layout.buttonsAligned, String(width)).toBe(true);
+    }
+  });
+}
+
 test('text and links are ready while the photograph is loading', async ({ page }) => {
   let releaseImage!: () => void;
   const gate = new Promise<void>(resolve => { releaseImage = resolve; });

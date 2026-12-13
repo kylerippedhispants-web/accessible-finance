@@ -383,7 +383,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <p>RRSP entries estimate the current-year deduction only. TFSA entries are tracked as savings, not deductions. The capital-gains field is for non-registered assets and uses Canada&rsquo;s 50% inclusion rate retained for 2026.</p>
           </div>
           <div class="button-row">
-            <button type="submit" class="calc-button primary">Estimate</button>
+            <button type="submit" class="calc-button primary" data-calculator-copy>Estimate</button>
             <button type="button" class="calc-button secondary" id="resetButton">Reset</button>
           </div>
         </form>
@@ -431,11 +431,11 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
           </div>
           <div class="metric">
             <div class="label">Average rate</div>
-            <div class="value" id="averageRate">0%</div>
+            <div class="value" id="averageRate" data-calculator-copy>0%</div>
           </div>
           <div class="metric">
             <div class="label">Marginal rate</div>
-            <div class="value" id="marginalRate">0%</div>
+            <div class="value" id="marginalRate" data-calculator-copy>0%</div>
           </div>
           <div class="metric">
             <div class="label">Quebec abatement</div>
@@ -659,21 +659,37 @@ const PROVINCES = {
 };
 
 function formatForLanguage(language) {
-  return new Intl.NumberFormat(language === 'en' ? 'en-CA' : language, {
+  const locale = language === 'fr' ? 'fr-CA' : language === 'en' ? 'en-CA' : language;
+  return new Intl.NumberFormat(locale, {
     style: 'currency', currency: 'CAD', maximumFractionDigits: 0,
     currencyDisplay: language === 'en' ? 'symbol' : 'code',
   });
 }
-let moneyFormatter = formatForLanguage('en');
+function percentForLanguage(language) {
+  return new Intl.NumberFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
+    style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1,
+  });
+}
+let calculatorLanguage = 'en';
+let moneyFormatter = formatForLanguage(calculatorLanguage);
+let percentFormatter = percentForLanguage(calculatorLanguage);
+function taxCopy(en, zh, fr) {
+  if (calculatorLanguage === 'zh-CN') return zh;
+  if (calculatorLanguage === 'fr') return fr ?? window.afFrench?.[en] ?? en;
+  return en;
+}
 document.addEventListener('af:languagechange', ({ detail: { language } }) => {
+  calculatorLanguage = language;
   moneyFormatter = formatForLanguage(language);
+  percentFormatter = percentForLanguage(language);
+  document.querySelector('#taxForm [type="submit"]').textContent = taxCopy('Estimate', '估算', 'Estimer');
   document.querySelectorAll('[data-cad-example]').forEach(example => {
-    example.textContent = (language === 'en' ? '$' : 'CAD\u00a0') + example.dataset.cadExample;
+    example.textContent = language === 'fr'
+      ? moneyFormatter.format(Number(example.dataset.cadExample.replaceAll(',', '')))
+      : (language === 'en' ? '$' : 'CAD\u00a0') + example.dataset.cadExample;
   });
   updateCalculator();
 });
-const numberFormatter = new Intl.NumberFormat('en-CA', { maximumFractionDigits: 0 });
-const percentFormatter = new Intl.NumberFormat('en-CA', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 function bracketTax(income, brackets) {
   let lower = 0;
@@ -691,22 +707,21 @@ function marginalRate(income, brackets) {
   return brackets.find((bracket) => income <= bracket.upTo).rate;
 }
 
-function rateRange(income, brackets, chinese) {
+function rateRange(income, brackets) {
   let lower = 0;
   const bracket = brackets.find((item) => income <= item.upTo) || brackets[brackets.length - 1];
   for (const item of brackets) {
     if (item === bracket) break;
     lower = item.upTo;
   }
-  if (chinese) {
-    const rate = percentFormatter.format(bracket.rate);
-    const from = moneyFormatter.format(lower);
-    return Number.isFinite(bracket.upTo)
-      ? `超过 ${from} 且不超过 ${moneyFormatter.format(bracket.upTo)} 的部分按 ${rate} 计税`
-      : `超过 ${from} 的部分按 ${rate} 计税`;
-  }
-  const upper = Number.isFinite(bracket.upTo) ? moneyFormatter.format(bracket.upTo) : 'unlimited';
-  return `${percentFormatter.format(bracket.rate)} on income over ${moneyFormatter.format(lower)} up to ${upper}`;
+  const rate = percentFormatter.format(bracket.rate);
+  const from = moneyFormatter.format(lower);
+  const upper = Number.isFinite(bracket.upTo) ? moneyFormatter.format(bracket.upTo) : '';
+  return taxCopy(
+    `${rate} on income over ${from} up to ${upper || 'unlimited'}`,
+    upper ? `超过 ${from} 且不超过 ${upper} 的部分按 ${rate} 计税` : `超过 ${from} 的部分按 ${rate} 计税`,
+    `${rate} sur la part du revenu qui dépasse ${from}${upper ? ' et ne dépasse pas ' + upper : ''}`,
+  );
 }
 
 function getIncome() {
@@ -735,8 +750,6 @@ const chineseProvinceNames = {
 };
 
 function updateCalculator() {
-  const chinese = document.documentElement.dataset.translationTarget === 'zh-CN';
-  const copy = (en, zh) => chinese ? zh : en;
   const income = getIncome();
   const capitalGain = getMoneyInput('capitalGainInput');
   const taxableCapitalGain = capitalGain * CAPITAL_GAINS_INCLUSION_RATE;
@@ -761,23 +774,30 @@ function updateCalculator() {
   const federalShare = total > 0 ? (federal / total) * 100 : 0;
   const provinceShare = total > 0 ? (provincial / total) * 100 : 0;
 
-  const provinceName = chinese ? chineseProvinceNames[provinceCode] : province.name;
-  document.getElementById('resultLocation').textContent = copy(`${provinceName} estimate`, `${provinceName}税额估算`);
+  const provinceName = taxCopy(province.name, chineseProvinceNames[provinceCode]);
+  document.getElementById('resultLocation').textContent = taxCopy(
+    `${provinceName} estimate`, `${provinceName}税额估算`, `Estimation — ${provinceName}`,
+  );
   const totalOutput = document.getElementById('totalTax');
   totalOutput.textContent = moneyFormatter.format(total);
   totalOutput.style.setProperty('--amount-length', totalOutput.textContent.length);
+  const taxable = moneyFormatter.format(taxableIncome);
+  const gain = moneyFormatter.format(taxableCapitalGain);
+  const deduction = moneyFormatter.format(rrsp);
   document.getElementById('summaryText').textContent = capitalGain > 0
-    ? copy(
-      `Estimated bracket tax on ${moneyFormatter.format(taxableIncome)} of taxable income, including ${moneyFormatter.format(taxableCapitalGain)} from the entered capital gain.`,
-      `税额按 ${moneyFormatter.format(taxableIncome)} 的应税收入分档估算，其中包括 ${moneyFormatter.format(taxableCapitalGain)} 的应税资本收益。`,
+    ? taxCopy(
+      `Estimated bracket tax on ${taxable} of taxable income, including ${gain} from the entered capital gain.`,
+      `税额按 ${taxable} 的应税收入分档估算，其中包括 ${gain} 的应税资本收益。`,
+      `Impôt estimé par tranche sur un revenu imposable de ${taxable}. La partie imposable du gain en capital est de ${gain}.`,
     )
-    : copy(
-      `Estimated bracket tax on ${moneyFormatter.format(taxableIncome)} of taxable income after ${moneyFormatter.format(rrsp)} in RRSP deductions.`,
-      `扣除 ${moneyFormatter.format(rrsp)} 的 RRSP 抵扣额后，按 ${moneyFormatter.format(taxableIncome)} 的应税收入分档估算税额。`,
+    : taxCopy(
+      `Estimated bracket tax on ${taxable} of taxable income after ${deduction} in RRSP deductions.`,
+      `扣除 ${deduction} 的 RRSP 抵扣额后，按 ${taxable} 的应税收入分档估算税额。`,
+      `Impôt estimé par tranche sur un revenu imposable de ${taxable} après une déduction REER de ${deduction}.`,
     );
   document.getElementById('afterTax').textContent = moneyFormatter.format(afterTax);
-  document.getElementById('taxableIncomeValue').textContent = moneyFormatter.format(taxableIncome);
-  document.getElementById('taxableCapitalGain').textContent = moneyFormatter.format(taxableCapitalGain);
+  document.getElementById('taxableIncomeValue').textContent = taxable;
+  document.getElementById('taxableCapitalGain').textContent = gain;
   document.getElementById('capitalGainsTax').textContent = moneyFormatter.format(capitalGainsTax);
   document.getElementById('rrspSavings').textContent = moneyFormatter.format(rrspSavings);
   document.getElementById('tfsaValue').textContent = moneyFormatter.format(tfsa);
@@ -787,19 +807,74 @@ function updateCalculator() {
   document.getElementById('federalBar').style.width = `${federalShare}%`;
   document.getElementById('provincialBar').style.width = `${provinceShare}%`;
 
+  const inclusion = percentFormatter.format(CAPITAL_GAINS_INCLUSION_RATE);
   const rows = [
-    [copy('Ordinary income entered', '填报的普通收入'), copy('Before any RRSP deduction in this calculator', '扣除 RRSP 抵扣额前的金额'), moneyFormatter.format(income)],
-    [copy('Net realized capital gain', '已实现资本净收益'), copy('Gain entered after current-year capital losses', '填报的资本收益已扣除本年度资本损失'), moneyFormatter.format(capitalGain)],
-    [copy('Taxable capital gain', '应税资本收益'), copy(`${percentFormatter.format(CAPITAL_GAINS_INCLUSION_RATE)} inclusion rate`, `计入应税收入的比例为 ${percentFormatter.format(CAPITAL_GAINS_INCLUSION_RATE)}`), moneyFormatter.format(taxableCapitalGain)],
-    [copy('RRSP deduction applied', '已采用的 RRSP 抵扣额'), copy('Reduces taxable income for this estimate', '在本次估算中从应税收入中扣除'), `-${moneyFormatter.format(rrsp)}`],
-    [copy('Taxable income', '应税收入'), copy('Ordinary income plus taxable capital gain, minus RRSP deduction', '普通收入加上应税资本收益，再减去 RRSP 抵扣额'), moneyFormatter.format(taxableIncome)],
-    [copy('Federal bracket tax', '联邦分档税额'), rateRange(taxableIncome, FEDERAL_BRACKETS, chinese), moneyFormatter.format(baseFederal)],
-    province.abatement ? [copy('Quebec federal abatement', '魁北克联邦税减免'), copy('16.5% reduction to federal bracket tax', '按联邦分档税额的 16.5% 减免'), `-${moneyFormatter.format(abatement)}`] : null,
-    [copy(`${provinceName} bracket tax`, `${provinceName}分档税额`), rateRange(taxableIncome, province.brackets, chinese), moneyFormatter.format(provincial)],
-    [copy('Tax attributable to capital gain', '资本收益增加的税额'), copy('Difference from the same estimate without the entered gain', '与未计入这笔资本收益时的估算税额之差'), moneyFormatter.format(capitalGainsTax)],
-    [copy('RRSP bracket-tax reduction', 'RRSP 抵扣节省的税额'), copy('Difference between tax before and after the RRSP deduction', '采用 RRSP 抵扣额前后的税额之差'), moneyFormatter.format(rrspSavings)],
-    [copy('TFSA contribution', 'TFSA 供款'), copy('Tracked only; no current-year income-tax deduction', '仅记录供款金额，不抵扣本年度所得税'), moneyFormatter.format(tfsa)],
-    [copy('Total estimate', '预计税额合计'), copy('Federal plus provincial or territorial bracket tax', '联邦与省或地区分档所得税之和'), moneyFormatter.format(total)]
+    [
+      taxCopy('Ordinary income entered', '填报的普通收入', 'Revenu ordinaire saisi'),
+      taxCopy('Before any RRSP deduction in this calculator', '扣除 RRSP 抵扣额前的金额', 'Avant la déduction REER'),
+      moneyFormatter.format(income),
+    ],
+    [
+      taxCopy('Net realized capital gain', '已实现资本净收益'),
+      taxCopy('Gain entered after current-year capital losses', '填报的资本收益已扣除本年度资本损失', 'Gain après déduction des pertes en capital de l’année'),
+      moneyFormatter.format(capitalGain),
+    ],
+    [
+      taxCopy('Taxable capital gain', '应税资本收益'),
+      taxCopy(`${inclusion} inclusion rate`, `计入应税收入的比例为 ${inclusion}`, `Taux d’inclusion de ${inclusion}`),
+      gain,
+    ],
+    [
+      taxCopy('RRSP deduction applied', '已采用的 RRSP 抵扣额', 'Déduction REER appliquée'),
+      taxCopy('Reduces taxable income for this estimate', '在本次估算中从应税收入中扣除', 'Réduit le revenu imposable dans cette estimation'),
+      `-${deduction}`,
+    ],
+    [
+      taxCopy('Taxable income', '应税收入'),
+      taxCopy('Ordinary income plus taxable capital gain, minus RRSP deduction', '普通收入加上应税资本收益，再减去 RRSP 抵扣额',
+        'Revenu ordinaire plus le gain en capital imposable, moins la déduction REER'),
+      taxable,
+    ],
+    [
+      taxCopy('Federal bracket tax', '联邦分档税额', 'Impôt fédéral par tranche'),
+      rateRange(taxableIncome, FEDERAL_BRACKETS),
+      moneyFormatter.format(baseFederal),
+    ],
+    province.abatement ? [
+      taxCopy('Quebec federal abatement', '魁北克联邦税减免', 'Abattement fédéral du Québec'),
+      taxCopy('16.5% reduction to federal bracket tax', '按联邦分档税额的 16.5% 减免',
+        `Réduction de ${percentFormatter.format(province.abatement)} de l’impôt fédéral calculé par tranche`),
+      `-${moneyFormatter.format(abatement)}`,
+    ] : null,
+    [
+      taxCopy(`${provinceName} bracket tax`, `${provinceName}分档税额`, `Impôt par tranche — ${provinceName}`),
+      rateRange(taxableIncome, province.brackets),
+      moneyFormatter.format(provincial),
+    ],
+    [
+      taxCopy('Tax attributable to capital gain', '资本收益增加的税额', 'Impôt attribuable au gain en capital'),
+      taxCopy('Difference from the same estimate without the entered gain', '与未计入这笔资本收益时的估算税额之差',
+        'Écart par rapport à la même estimation sans le gain en capital'),
+      moneyFormatter.format(capitalGainsTax),
+    ],
+    [
+      taxCopy('RRSP bracket-tax reduction', 'RRSP 抵扣节省的税额'),
+      taxCopy('Difference between tax before and after the RRSP deduction', '采用 RRSP 抵扣额前后的税额之差',
+        'Écart entre l’impôt avant et après la déduction REER'),
+      moneyFormatter.format(rrspSavings),
+    ],
+    [
+      taxCopy('TFSA contribution', 'TFSA 供款'),
+      taxCopy('Tracked only; no current-year income-tax deduction', '仅记录供款金额，不抵扣本年度所得税',
+        'Montant inscrit à titre indicatif, sans déduction pour l’année en cours'),
+      moneyFormatter.format(tfsa),
+    ],
+    [
+      taxCopy('Total estimate', '预计税额合计', 'Impôt total estimé'),
+      taxCopy('Federal plus provincial or territorial bracket tax', '联邦与省或地区分档所得税之和',
+        'Somme de l’impôt fédéral et de l’impôt provincial ou territorial calculés par tranche'),
+      moneyFormatter.format(total),
+    ],
   ].filter(Boolean);
 
   document.getElementById('breakdownRows').innerHTML = rows.map(([layer, note, value]) => (

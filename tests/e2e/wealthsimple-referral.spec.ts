@@ -72,7 +72,13 @@ test('mobile referral fits 320px and keyboard dismissal persists across visits',
   await expect(dismiss).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(offer).toBeHidden();
-  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toBeFocused();
+  await expect(title).toHaveCSS('outline-style', 'none');
+  await page.keyboard.press('Tab');
+  const start = page.getByRole('link', { name: 'Find my starting point', exact: true });
+  await expect(start).toBeFocused();
+  await expect(start).toHaveCSS('outline-style', 'solid');
   expect(await page.evaluate((key) => localStorage.getItem(key), dismissalKey)).toBe('1');
 
   await page.reload();

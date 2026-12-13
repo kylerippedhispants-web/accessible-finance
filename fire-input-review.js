@@ -26,41 +26,49 @@ function createFireInputReview(form) {
     field.setAttribute('aria-describedby', description.join(' '));
   }
 
-  function problem(field, chinese) {
-    if (field.validity.badInput) return chinese ? '请输入数字。' : 'Enter a number.';
-    if (!field.value && field.required) return chinese ? '请填写此项。' : 'Enter a value.';
+  function problem(field, chinese, french) {
+    if (field.validity.badInput) return french ? 'Entrez un nombre.' : chinese ? '请输入数字。' : 'Enter a number.';
+    if (!field.value && field.required) return french ? 'Entrez une valeur.' : chinese ? '请填写此项。' : 'Enter a value.';
     if (!field.value) return '';
     if (field.validity.rangeUnderflow || field.validity.rangeOverflow) {
+      if (french) {
+        const min = field.min.replace('.', ',');
+        return field.max ? `Entrez une valeur entre ${min} et ${field.max.replace('.', ',')}.` : `Entrez une valeur de ${min} ou plus.`;
+      }
       if (field.max) return chinese ? `请输入 ${field.min} 到 ${field.max} 之间的数值。` : `Enter a value from ${field.min} to ${field.max}.`;
       return chinese ? `请输入大于或等于 ${field.min} 的数值。` : `Enter ${field.min} or more.`;
     }
     if (field.id.toLowerCase().includes('age') && !Number.isInteger(field.valueAsNumber)) {
-      return chinese ? '请用整数填写年龄。' : 'Enter a whole age.';
+      return french ? 'Entrez un âge en années entières.' : chinese ? '请用整数填写年龄。' : 'Enter a whole age.';
     }
     if (field.id === 'targetAge' && field.valueAsNumber < form.querySelector('#currentAge').valueAsNumber) {
-      return chinese ? '目标年龄不能低于当前年龄。' : 'Target age must be at least your current age.';
+      return french ? 'L’âge visé doit être égal ou supérieur à votre âge actuel.' : chinese ? '目标年龄不能低于当前年龄。' : 'Target age must be at least your current age.';
     }
     return '';
   }
 
-  let previousChinese;
+  let previousLanguage;
   return function reviewInputs() {
-    const chinese = document.documentElement.dataset.translationTarget === 'zh-CN';
-    if (chinese !== previousChinese) {
-      previousChinese = chinese;
+    const language = document.documentElement.dataset.translationTarget || 'en';
+    const chinese = language === 'zh-CN';
+    const french = language === 'fr';
+    if (language !== previousLanguage) {
+      previousLanguage = language;
       for (const element of [status, emptyCell, ...messages.values()]) {
-        element.classList.toggle('notranslate', chinese);
-        if (chinese) element.lang = 'zh-CN';
+        element.classList.toggle('notranslate', chinese || french);
+        if (chinese || french) element.lang = language;
         else element.removeAttribute('lang');
       }
-      status.textContent = chinese ? '请修改标出的输入项，即可查看财务独立估算和逐年预测。' :
+      status.textContent = french ? 'Corrigez les champs signalés pour afficher votre estimation et votre projection.' :
+        chinese ? '请修改标出的输入项，即可查看财务独立估算和逐年预测。' :
         'Correct the highlighted inputs to see your FIRE estimate and projection.';
-      emptyCell.textContent = chinese ? '修改标出的输入项后，这里会显示逐年预测。' :
+      emptyCell.textContent = french ? 'La projection apparaîtra après la correction des champs signalés.' :
+        chinese ? '修改标出的输入项后，这里会显示逐年预测。' :
         'The projection will appear when the highlighted inputs are corrected.';
     }
     let valid = true;
     for (const field of fields) {
-      const error = problem(field, chinese);
+      const error = problem(field, chinese, french);
       const message = messages.get(field);
       if (message.textContent !== error) message.textContent = error;
       message.hidden = !error;

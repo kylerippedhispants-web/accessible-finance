@@ -1,0 +1,64 @@
+/* Shared local typography only. The app policies do not load the main site's scripts. */
+:root {
+  --notice-bg: #f7f5f0;
+  --notice-paper: #fffefa;
+  --notice-text: #32443a;
+  --notice-ink: #142f24;
+  --notice-link: #17603e;
+  --notice-line: #d2dacf;
+  --notice-accent: #1d6b45;
+  background: var(--notice-bg);
+  color: var(--notice-text);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+body { background: var(--notice-bg); color: inherit; }
+body:not(:has(.video-frame)) {
+  max-width: 52rem;
+  margin: clamp(1rem, 4vw, 4rem) auto;
+  padding: 0 1rem;
+}
+body:not(:has(.video-frame)) main {
+  padding: clamp(1.2rem, 5vw, 3.75rem);
+  border-radius: 1rem;
+  border: 1px solid var(--notice-line);
+  border-top: .4rem solid var(--notice-accent);
+  background: var(--notice-paper);
+  font-size: clamp(1rem, 1.55vw, 1.1rem);
+  line-height: 1.75;
+}
+main h1, main h2 { color: var(--notice-ink); text-wrap: pretty; }
+main h1 { margin: 0 0 1.125rem; font: 400 clamp(2.6rem, 6vw, 4.35rem)/1.04 'Instrument Serif', Georgia, serif; }
+main h2 {
+  margin: 2rem 0 .65rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--notice-line);
+  font: 620 clamp(1.2rem, 2.35vw, 1.45rem)/1.35 'Inter', system-ui, sans-serif;
+  letter-spacing: -.02em;
+}
+main p { margin: .9em 0; }
+main strong { color: var(--notice-ink); font-weight: 650; }
+main ul { padding-left: 1.25rem; }
+main li + li { margin-top: .45rem; }
+main :is(a, li::marker) { color: var(--notice-link); }
+main a { text-underline-offset: .2em; }
+main a:focus-visible { outline: 2px solid var(--notice-link); outline-offset: 3px; }
+main .notes h2 { margin: 0 0 1rem; border: 0; padding: 0; }
+main .seek { background: var(--notice-paper); border-color: var(--notice-line); color: var(--notice-ink); font-size: 1rem; }
+main .seek time { font-size: .93rem; color: var(--notice-link); font-weight: 600; }
+main .seek:hover { background: var(--notice-bg); border-color: var(--notice-link); }
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(.video-frame)) {
+    color-scheme: dark;
+    --notice-bg: #13221c;
+    --notice-paper: #192f26;
+    --notice-text: #e4ece5;
+    --notice-ink: #fafaf1;
+    --notice-link: #d4e87a;
+    --notice-line: #496155;
+    --notice-accent: #d4e87a;
+  }
+}
+@media print {
+  body:not(:has(.video-frame)) main { padding: 0; color: black; background: white; border: none; }
+  main h2 { break-after: avoid; }
+}

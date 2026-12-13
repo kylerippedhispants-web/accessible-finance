@@ -3,6 +3,32 @@
 
   const storageKey = 'accessibleFinanceRegion';
   const validRegions = new Set(['ca', 'us']);
+  // Region-neutral pages retain the edition of the link that led here.
+  // Guides on specifically Canadian programs keep the Canadian navigation.
+  const sharedPages = new Set([
+    'about', 'apps', 'articles', 'article', 'topic', 'journal', 'start-here',
+    'contact', 'editorial-policy', 'disclaimer', 'privacy', 'glossary', 'cash-flow',
+  ]);
+  const canadianGuides = new Set([
+    'cpp-explained', 'disability-investing-canada', 'fhsa-explained', 'registered-accounts',
+    'rrsp-explained', 'tfsa-explained', 'tfsa-vs-rrsp',
+  ]);
+  function isShared(pathname) {
+    const path = pathname.replace(/^\//, '').replace(/\.html$/, '');
+    return sharedPages.has(path) || (path.startsWith('guides/') && !canadianGuides.has(path.slice(7)));
+  }
+  if (isShared(location.pathname)) document.body.setAttribute('data-region-universal', '');
+
+  const rememberedEdition = getSavedRegion();
+  window.afEdition = getCurrentRegion();
+  window.afEditionUrl = (url, edition) => {
+    if (url.origin === location.origin && isShared(url.pathname)
+        && (edition === 'us' || url.searchParams.has('edition') || rememberedEdition === 'us'
+            || /\/(apps|cash-flow)(?:\.html)?$/.test(url.pathname))) {
+      url.searchParams.set('edition', edition);
+    }
+    return url;
+  };
   const regionScriptUrl = document.currentScript?.src || '';
   const regionDetails = {
     ca: {
@@ -41,7 +67,7 @@
     if (document.body?.hasAttribute('data-region-universal')) {
       const requested = new URLSearchParams(window.location.search).get('edition');
       if (validRegions.has(requested)) return requested;
-      return getSavedRegion() || 'ca';
+      return rememberedEdition || 'ca';
     }
     return /(^|\/)us(\/|$)/i.test(path) ? 'us' : 'ca';
   }
@@ -61,14 +87,8 @@
   }
 
   function closeMobileMenu() {
-    const menu = document.getElementById('mobile-menu');
     const button = document.getElementById('hamburger');
-    if (!menu || !button) return;
-
-    menu.classList.remove('open');
-    button.classList.remove('open');
-    button.setAttribute('aria-expanded', 'false');
-    document.body.classList.remove('menu-open');
+    if (button?.getAttribute('aria-expanded') === 'true') button.click();
   }
 
   function selectRegion(region) {
@@ -208,23 +228,21 @@
   }
 
   function syncUniversalToolLinks() {
-    if (!document.body?.hasAttribute('data-region-universal')) return;
     const region = getCurrentRegion();
-    document.querySelectorAll('a[href]').forEach((link) => {
+    document.querySelectorAll('a[href]:not([href^="#"])').forEach((link) => {
       const destination = new URL(link.href, location.href);
-      if (destination.origin !== location.origin || !/\/cash-flow(?:\.html)?\/?$/.test(destination.pathname)) return;
-      destination.searchParams.set('edition', region);
-      link.href = destination.href;
+      const adjusted = window.afEditionUrl(destination, region);
+      if (adjusted.href !== link.href) link.href = adjusted.href;
     });
+    if (!document.body.hasAttribute('data-region-universal')) return;
     document.querySelectorAll('[data-region-rewards]').forEach((link) => {
       link.setAttribute('href', region === 'us' ? 'us/rewards.html' : 'earn.html');
     });
   }
 
   function initialize() {
-    const savedRegion = getSavedRegion();
-    if (!location.hash && savedRegion && savedRegion !== getCurrentRegion() && document.body.hasAttribute('data-region-home')) {
-      window.location.replace(getDestination(savedRegion));
+    if (!location.hash && rememberedEdition && rememberedEdition !== getCurrentRegion() && document.body.hasAttribute('data-region-home')) {
+      window.location.replace(getDestination(rememberedEdition));
       return;
     }
 

@@ -2,6 +2,9 @@
   const storageKey = 'accessibleFinanceLanguage';
   const selectSelector = '[data-language-select]';
   const translateCookie = 'googtrans';
+  const frenchModule = new URL('site-french-localization.js', document.currentScript.src);
+  let french;
+  let requestedLanguage;
   const languageLabels = {
     en: { code: 'EN', name: 'English', flag: 'language-flag-gb' },
     fa: { code: 'FA', name: 'Farsi', flag: 'language-flag-ir' },
@@ -81,11 +84,12 @@
     if (!custom) return;
 
     custom.querySelector('[data-language-current-code]').textContent = language.code;
-    custom.querySelector('[data-language-current-name]').textContent = language.name;
+    const french = select.value === 'fr';
+    custom.querySelector('[data-language-current-name]').textContent = french ? 'Français' : language.name;
     custom.querySelector('[data-language-current-flag]').className = `language-flag ${language.flag}`;
     custom.querySelector('[data-language-button]').setAttribute(
       'aria-label',
-      `Language: ${language.name}. Choose language`
+      french ? 'Langue actuelle, français. Choisir une langue' : `Language: ${language.name}. Choose language`
     );
 
     custom.querySelectorAll('[data-language-option]').forEach((option) => {
@@ -206,7 +210,7 @@
 
   function translationFailed() {
     clearTimeout(checkTimer);
-    if (currentLanguage === 'en') return;
+    if (currentLanguage === 'en' || (currentLanguage === 'fr' && french?.local)) return;
     document.documentElement.lang = displayedLanguage;
     if (!document.querySelector(`.goog-te-combo option[value="${currentLanguage}"]`)) widgetInitialized = false;
     if (!widgetInitialized) {
@@ -225,7 +229,7 @@
 
   function checkTranslation(retry = false) {
     clearTimeout(checkTimer);
-    if (currentLanguage === 'en') return;
+    if (currentLanguage === 'en' || (currentLanguage === 'fr' && french?.local)) return;
     const combo = document.querySelector('.goog-te-combo');
     if (combo?.querySelector(`option[value="${currentLanguage}"]`)) {
       if (retry || combo.value !== currentLanguage) {
@@ -251,7 +255,7 @@
   }
 
   window.googleTranslateElementInit = function () {
-    if (currentLanguage === 'en') return;
+    if (currentLanguage === 'en' || (currentLanguage === 'fr' && french?.local)) return;
     if (!widgetInitialized) {
       ensureTranslateElement().replaceChildren();
       new window.google.translate.TranslateElement({
@@ -309,24 +313,45 @@
     document.documentElement.lang = sourceLanguage;
   }
 
-  function applyPreference(language) {
+  async function applyPreference(language) {
     const nextLanguage = supportedLanguages.includes(language) ? language : 'en';
+    requestedLanguage = nextLanguage;
     const status = nextLanguage === 'en' ? document.getElementById('af-translation-status') : ensureStatus();
     const retry = Boolean(status?.textContent);
     if (status) status.textContent = '';
+    if (nextLanguage === 'fr' && !french) {
+      try {
+        french = await import(frenchModule.href);
+      } catch {
+        if (requestedLanguage !== 'fr') return;
+        status.lang = 'fr';
+        status.textContent = failureMessages.fr;
+        syncSelects(currentLanguage);
+        return;
+      }
+      if (requestedLanguage !== 'fr') return;
+    }
     clearTimeout(checkTimer);
     lateTranslation.disconnect();
     const changed = currentLanguage !== nextLanguage;
+    if (changed && (nextLanguage === 'fr' || currentLanguage === 'fr')) {
+      // Always apply the dictionary to English originals, including after a
+      // third-party language. Never reload a page containing calculator edits.
+      currentLanguage = 'en';
+      setTranslateCookie('en');
+      restoreEnglish();
+      french.restore();
+    }
     currentLanguage = nextLanguage;
     syncSelects(nextLanguage);
+    if (nextLanguage === 'fr' && !changed && !retry) return;
     if (document.documentElement.dataset.translationTarget !== nextLanguage) {
       document.documentElement.dataset.translationTarget = nextLanguage;
-      // These result containers render Simplified Chinese directly on every calculation.
-      // Other languages continue to use the page translation service.
+      // The calculators render these strings again after every edit.
       document.querySelectorAll('[data-calculator-copy]').forEach(element => {
-        const chinese = nextLanguage === 'zh-CN';
-        element.classList.toggle('notranslate', chinese);
-        if (chinese) {
+        const localized = nextLanguage === 'zh-CN' || (nextLanguage === 'fr' && french.local);
+        element.classList.toggle('notranslate', localized);
+        if (localized) {
           element.setAttribute('lang', nextLanguage);
           element.setAttribute('translate', 'no');
         } else {
@@ -335,8 +360,17 @@
         }
       });
       document.dispatchEvent(new CustomEvent('af:languagechange', { detail: { language: nextLanguage } }));
+      if (nextLanguage === 'fr') french.apply();
+      document.dispatchEvent(new CustomEvent('af:copyready', {
+        detail: { translate: nextLanguage === 'fr' ? french.translate : null },
+      }));
     }
 
+    if (nextLanguage === 'fr' && french.local) {
+      displayedLanguage = 'fr-CA';
+      document.documentElement.lang = displayedLanguage;
+      return;
+    }
     if (nextLanguage === 'en') {
       setTranslateCookie('en');
       restoreEnglish();

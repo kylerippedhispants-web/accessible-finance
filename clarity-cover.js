@@ -216,7 +216,7 @@
     const once = { once: true, signal: introEvents.signal };
     window.addEventListener('hashchange', finishIntro, once);
     window.addEventListener('pagehide', finishIntro, once);
-    if (offer.open) offer.addEventListener('close', playIntro, once);
+    if (offer?.open) offer.addEventListener('close', playIntro, once);
     else playIntro();
   }, { once: true });
 })();

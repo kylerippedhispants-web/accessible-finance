@@ -27,7 +27,7 @@ export function LandingPage({ onTryDemo, hasSuspendedCloudDraft = false, onExpor
 
   return (
     <div className="landing-page">
-      <a className="skip-link" href="#main-content">Skip to content</a>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="landing-nav">
         <Brand />
         <nav className="landing-site-links" aria-label="Primary navigation">

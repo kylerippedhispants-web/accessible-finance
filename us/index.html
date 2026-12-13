@@ -18,9 +18,7 @@
 <meta property="og:image" content="https://accessible-finance.com/Logo.png">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#f7f5f0">
-<link rel="icon" type="image/png" href="../Logo-256.png">
-
-
+<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/editorial-hero-768.webp 768w, /assets/editorial-hero.webp 1536w" imagesizes="(max-width: 720px) 100vw, 68vw" fetchpriority="high">
 <link rel="preload" href="/assets/fonts/instrument-serif-normal-latin.5eb09b5ac0e2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/literata-normal-latin.9adbeac5b167.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts-00b70c3ea8c7.css">
@@ -33,8 +31,10 @@
 <script src="../site-region.js?v=20260801" defer></script>
 <script src="site.js" defer></script>
 <script src="../site-shell.js?v=20260801" defer></script>
+<script src="/clarity-cover.js" defer></script>
+<script src="/clarity-flow.js" defer></script>
 </head>
-<body data-region-home>
+<body class="af-home" data-region-home>
 <a class="skip-link" href="#main-content">Skip to content</a>
 
 <nav class="site-nav">
@@ -98,207 +98,155 @@
 </div>
 
 <main id="main-content" tabindex="-1">
-  <section class="us-hero shell">
-    <div class="hero-copy">
-      <span class="eyebrow">United States edition</span>
-      <h1>U.S. money,<br><em>clearly explained.</em></h1>
-      <p>Get to know the accounts you can use, see how taxes affect your pay, and explore when retirement could fit into your plans.</p>
-      <div class="hero-actions">
-        <a class="button-primary" href="accounts.html">Explore U.S. accounts <span aria-hidden="true">&rarr;</span></a>
-        <a class="button-secondary" href="fire.html">Plan for financial freedom</a>
-      </div>
+<section class="hero af-home-hero" aria-labelledby="home-title">
+  <div class="af-hero-copy">
+    <span class="eyebrow">United States edition</span>
+    <h1 id="home-title" tabindex="-1"><span>U.S. money,</span> <span><em>clearly explained.</em></span></h1>
+    <p class="hero-sub">Follow your paycheck from taxes to everyday spending. See how much you could save and what that could mean for retirement.</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="#learning-paths">Find my starting point <svg class="hero-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+      <a class="btn-ghost" href="accounts.html">Compare accounts</a>
     </div>
-
-    <aside class="account-map" aria-labelledby="account-map-title">
-      <div class="account-map-header">
-        <span>U.S. account map</span>
-        <h2 id="account-map-title">Which account are you looking at?</h2>
-      </div>
-      <ul class="map-list">
-        <li class="map-row"><a href="accounts.html#401k">401(k)</a><span>A retirement plan offered through work.</span></li>
-        <li class="map-row"><a href="accounts.html#traditional-ira">Traditional IRA</a><span>A retirement account you open yourself.</span></li>
-        <li class="map-row"><a href="accounts.html#roth-ira">Roth IRA</a><span>After-tax contributions with tax-free qualified withdrawals.</span></li>
-        <li class="map-row"><a href="accounts.html#hsa">HSA</a><span>An account for eligible medical expenses.</span></li>
-        <li class="map-row"><a href="accounts.html#taxable-brokerage">Brokerage</a><span>A taxable account for investing outside retirement plans.</span></li>
-      </ul>
-    </aside>
-  </section>
-
-  <section class="accounts-section" id="accounts">
-    <div class="shell">
-      <div class="section-heading-row">
-        <div>
-          <span class="eyebrow">Core accounts</span>
-          <h2 class="section-title">Different wrappers for <em>different jobs</em></h2>
-        </div>
-        <p class="section-intro">The investment can be similar inside each account. What changes is who offers it, when taxes apply, and what the money is meant to do.</p>
-      </div>
-
-      <div class="account-grid account-grid-five">
-        <a class="account-card" href="accounts.html#401k">
-          <span class="account-type">Workplace retirement</span>
-          <h3>401(k)</h3>
-          <p>Start here when your employer contributes or matches part of what you save.</p>
-          <span class="card-link">Understand the 401(k) &rarr;</span>
-        </a>
-        <a class="account-card" href="accounts.html#traditional-ira">
-          <span class="account-type">Individual retirement</span>
-          <h3>Traditional IRA</h3>
-          <p>A personal retirement account that may provide a tax deduction now.</p>
-          <span class="card-link">Explore Traditional IRAs &rarr;</span>
-        </a>
-        <a class="account-card" href="accounts.html#roth-ira">
-          <span class="account-type">Tax-free retirement</span>
-          <h3>Roth IRA</h3>
-          <p>Contribute after-tax dollars today for tax-free qualified withdrawals later.</p>
-          <span class="card-link">Explore Roth IRAs &rarr;</span>
-        </a>
-        <a class="account-card" href="accounts.html#hsa">
-          <span class="account-type">Health and long term</span>
-          <h3>HSA</h3>
-          <p>Save for qualified health costs and, when eligible, invest for the future.</p>
-          <span class="card-link">Understand HSAs &rarr;</span>
-        </a>
-        <a class="account-card" href="accounts.html#taxable-brokerage">
-          <span class="account-type">Flexible investing</span>
-          <h3>Taxable brokerage</h3>
-          <p>Invest without retirement contribution limits or age-based access rules, while managing annual taxes.</p>
-          <span class="card-link">Explore taxable accounts &rarr;</span>
-        </a>
-      </div>
+  </div>
+  <nav class="af-hero-art" aria-label="Explore spending, taxes, and retirement">
+    <img src="/assets/editorial-hero.webp" srcset="/assets/editorial-hero-768.webp 768w, /assets/editorial-hero.webp 1536w" sizes="(max-width: 720px) 100vw, 68vw" width="1536" height="1024" fetchpriority="high" alt="">
+    <span class="af-ribbon-light" aria-hidden="true">
+      <svg viewBox="0 0 1536 1024" width="1536" height="1024" fill="none" focusable="false">
+        <defs>
+          <path id="af-ribbon-fold" pathLength="1" d="M608 828 C480 824 381 780 342 690 C306 604 333 518 405 469 C486 410 564 432 649 480 C727 525 793 594 840 611 C892 630 907 572 903 492 C899 391 882 258 965 175 C1115 190 1273 298 1342 446 C1396 559 1403 696 1356 763"/>
+          <radialGradient id="af-ribbon-reflection">
+            <stop stop-color="#fff8d1" stop-opacity=".8"/>
+            <stop offset=".36" stop-color="#ffefbc" stop-opacity=".38"/>
+            <stop offset="1" stop-color="#fff6d2" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <g class="af-ribbon-intro-light">
+          <use href="#af-ribbon-fold" class="af-fold-glow"/>
+          <use href="#af-ribbon-fold" class="af-fold-glint"/>
+          <ellipse class="af-fold-reflection" rx="45" ry="18" fill="url(#af-ribbon-reflection)"/>
+        </g>
+        <g class="af-ribbon-hover-light">
+          <use href="#af-ribbon-fold" class="af-fold-trail"/>
+          <use href="#af-ribbon-fold" class="af-fold-edge"/>
+          <ellipse class="af-fold-hotspot" rx="82" ry="35" fill="url(#af-ribbon-reflection)"/>
+          <use href="#af-ribbon-fold" class="af-fold-sweep"/>
+        </g>
+      </svg>
+    </span>
+    <div class="af-ribbon-topics">
+      <a class="af-ribbon-link" data-ribbon-topic="spending" href="#flow-example" aria-describedby="af-spending-preview">
+        <span class="af-ribbon-marker">
+          <strong>Spending</strong> <span class="af-ribbon-action">Try the chart</span>
+          <svg class="af-ribbon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6M7 6h11v11"/></svg>
+          <span class="af-ribbon-preview" id="af-spending-preview" aria-hidden="true"><span>Where does my pay go?</span></span>
+        </span>
+      </a>
+      <a class="af-ribbon-link" data-ribbon-topic="saving" href="#taxes" aria-describedby="af-saving-preview">
+        <span class="af-ribbon-marker">
+          <strong>Taxes</strong> <span class="af-ribbon-action">Read a pay stub</span>
+          <svg class="af-ribbon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6M7 6h11v11"/></svg>
+          <span class="af-ribbon-preview" id="af-saving-preview" aria-hidden="true"><span>What came out of my pay?</span></span>
+        </span>
+      </a>
+      <a class="af-ribbon-link" data-ribbon-topic="investing" href="fire.html#fire-planner" aria-describedby="af-investing-preview">
+        <span class="af-ribbon-marker">
+          <strong>Retirement</strong> <span class="af-ribbon-action">Try the planner</span>
+          <svg class="af-ribbon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6M7 6h11v11"/></svg>
+          <span class="af-ribbon-preview" id="af-investing-preview" aria-hidden="true"><span>When could I retire?</span></span>
+        </span>
+      </a>
     </div>
-  </section>
+  </nav>
+</section>
+<nav class="af-cover-index" aria-label="On this page">
+  <a href="#learning-paths"><svg class="cover-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2zm0 0v15M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></svg><span>Learning paths</span><svg class="index-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
+  <a href="#cash-flow-example"><svg class="cover-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4v16h18M7 16v-5m5 5V5m5 11V9"/></svg><span>Cash-flow example</span><svg class="index-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
+  <a href="#guides"><svg class="cover-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4v16m4-16v16m4-16v16m4-15 4 14"/></svg><span>Featured guides</span><svg class="index-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
+  <a href="#accounts"><svg class="cover-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 9 12 3l10 6H2zm3 3v5m5-5v5m4-5v5m5-5v5M2 21h20"/></svg><span>U.S. accounts</span><svg class="index-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
+</nav>
 
-  <section class="tax-section" id="taxes">
-    <div class="shell tax-layout">
-      <div>
-        <span class="eyebrow">Tax basics</span>
-        <h2 class="section-title">Your paycheck has <em>more than one layer</em></h2>
-        <p class="section-intro">U.S. taxes are not one single rate. Federal income tax, state rules, and payroll taxes can each affect what reaches your bank account.</p>
-        <a class="section-link" href="tax-calculator.html">Estimate 2026 federal + state tax <span aria-hidden="true">&rarr;</span></a>
-        <div class="tax-note">Educational overview only. Tax rules and personal outcomes vary, so confirm decisions with current IRS and state guidance.</div>
-      </div>
-      <div class="tax-stack">
-        <article class="tax-layer">
-          <span class="tax-layer-num">01</span>
-          <div><h3>Federal income tax</h3><p>A progressive system where different portions of taxable income can fall into different brackets.</p></div>
-        </article>
-        <article class="tax-layer">
-          <span class="tax-layer-num">02</span>
-          <div><h3>State and local tax</h3><p>Your location matters. Some states have no individual income tax, while others use flat or progressive rates.</p></div>
-        </article>
-        <article class="tax-layer">
-          <span class="tax-layer-num">03</span>
-          <div><h3>Payroll tax</h3><p>Social Security and Medicare taxes are separate from ordinary federal income tax withholding.</p></div>
-        </article>
-      </div>
-    </div>
-  </section>
+<section class="planning-journey" id="learning-paths" aria-labelledby="path">
+  <div class="planning-journey-copy">
+    <span class="eyebrow">Learning paths</span>
+    <h2 id="path">What’s on <em>your mind?</em></h2>
+    <p>Choose a question. Try the example with sample numbers or follow a guide at your own pace.</p>
+  </div>
+  <ol class="journey-steps">
+    <li><a href="#flow-example" aria-describedby="path-note-1"><span class="path-number" aria-hidden="true">01</span><span>Where does my paycheck go?</span><svg class="path-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a><p id="path-note-1">Map a month of expenses and see what’s left after savings.</p></li>
+    <li><a href="#taxes" aria-describedby="path-note-2"><span class="path-number" aria-hidden="true">02</span><span>Why is my take-home pay lower?</span><svg class="path-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a><p id="path-note-2">Identify three kinds of tax on a pay stub.</p></li>
+    <li><a href="#accounts" aria-describedby="path-note-3"><span class="path-number" aria-hidden="true">03</span><span>Which account fits my goal?</span><svg class="path-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a><p id="path-note-3">Compare options for retirement, medical costs, and other goals.</p></li>
+    <li><a href="fire.html#fire-planner" aria-describedby="path-note-4"><span class="path-number" aria-hidden="true">04</span><span>When could I retire?</span><svg class="path-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><p id="path-note-4">Try a different savings amount in the retirement planner.</p></li>
+  </ol>
+</section>
 
-  <section class="path-section" id="path">
-    <div class="shell">
-      <span class="eyebrow">A sensible order</span>
-      <h2 class="section-title">Build the foundation before <em>optimizing everything</em></h2>
-      <p class="section-intro">Financial progress is usually a sequence, not a perfect spreadsheet completed all at once.</p>
-      <div class="path-grid path-grid-four">
-        <article class="path-step">
-          <span class="step-num">01</span>
-          <h3>Stabilize the basics</h3>
-          <p>Know your cash flow, build an emergency reserve, and make a plan for high-cost debt.</p>
-        </article>
-        <article class="path-step">
-          <span class="step-num">02</span>
-          <h3>Capture available benefits</h3>
-          <p>Understand your workplace plan, especially any employer match and the investment choices inside it.</p>
-        </article>
-        <article class="path-step">
-          <span class="step-num">03</span>
-          <h3>Use tax space thoughtfully</h3>
-          <p>Choose among a 401(k), IRA, Roth IRA, and HSA based on eligibility, taxes, access, and the goal.</p>
-        </article>
-        <article class="path-step">
-          <span class="step-num">04</span>
-          <h3>Invest with a purpose</h3>
-          <p>Match the account, asset mix, costs, and time horizon to the job the money is meant to do.</p>
-        </article>
-      </div>
-    </div>
-  </section>
+<section class="us-dispatch" id="newsletter" aria-labelledby="dispatch-title">
+  <img class="dispatch-photo" src="/assets/editorial-dispatch.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="">
+  <div>
+    <span class="eyebrow">The Dispatch</span>
+    <h2 id="dispatch-title">One money idea, <em>explained clearly.</em></h2>
+    <p>Get occasional guides and practical exercises in your inbox. Unsubscribe anytime.</p>
+  </div>
+  <a href="https://accessiblefinance.substack.com/subscribe" data-open-newsletter>Get the newsletter <span aria-hidden="true">↗</span></a>
+</section>
 
-  <section class="tax-section" id="independence">
-    <div class="shell tax-layout">
-      <div>
-        <span class="eyebrow">Financial independence</span>
-        <h2 class="section-title">FIRE is about <em>options</em>, not one retirement age</h2>
-        <p class="section-intro">Financial Independence, Retire Early focuses on widening the gap between income and spending, investing that gap consistently, and building enough flexibility to choose how you spend your time.</p>
-        <a class="section-link" href="fire.html">Build your FIRE plan <span aria-hidden="true">&rarr;</span></a>
-      </div>
-      <div class="tax-stack">
-        <article class="tax-layer">
-          <span class="tax-layer-num">01</span>
-          <div><h3>Know your annual spending</h3><p>Your spending level shapes how much invested wealth may be needed to support it.</p></div>
-        </article>
-        <article class="tax-layer">
-          <span class="tax-layer-num">02</span>
-          <div><h3>Raise the savings rate sustainably</h3><p>A durable plan leaves room for the life you are living now, not only the future version.</p></div>
-        </article>
-        <article class="tax-layer">
-          <span class="tax-layer-num">03</span>
-          <div><h3>Plan across account types</h3><p>Retirement accounts and flexible taxable investments can play different roles before and after traditional retirement age.</p></div>
-        </article>
-      </div>
-    </div>
-  </section>
+<!-- US_CASH_FLOW -->
 
-  <section class="tool-section" aria-labelledby="tool-title">
-    <div class="shell">
-      <div class="section-heading-row">
-        <div>
-          <span class="eyebrow">Keep going</span>
-          <h2 class="section-title" id="tool-title">Turn the concepts into <em>clear next steps</em></h2>
-        </div>
-        <p class="section-intro">Start with the question in front of you. Each guide keeps the assumptions visible and the language plain.</p>
-      </div>
-      <div class="tool-grid">
-        <a class="tool-card" href="accounts.html">
-          <span class="tool-index">01</span>
-          <h3>Choose an account</h3>
-          <p>Compare workplace, individual, Roth, health, and taxable accounts by the job each one does.</p>
-          <span class="card-link">Open the account guide &rarr;</span>
-        </a>
-        <a class="tool-card" href="tax-calculator.html">
-          <span class="tool-index">02</span>
-          <h3>Estimate federal + state tax</h3>
-          <p>See how filing status, location, deductions, and pre-tax contributions shape a 2026 estimate.</p>
-          <span class="card-link">Open the tax calculator &rarr;</span>
-        </a>
-        <a class="tool-card" href="fire.html">
-          <span class="tool-index">03</span>
-          <h3>Map financial independence</h3>
-          <p>Estimate a FIRE number, project progress, and plan for the years before traditional retirement.</p>
-          <span class="card-link">Open the FIRE guide &rarr;</span>
-        </a>
-        <a class="tool-card" href="rewards.html">
-          <span class="tool-index">04</span>
-          <h3>Compare rewards</h3>
-          <p>Work out what a cash-back offer is worth and check which offers apply in the U.S.</p>
-          <span class="card-link">View U.S. rewards &rarr;</span>
-        </a>
-      </div>
+<section class="us-featured" id="guides" aria-labelledby="guide-title">
+  <span class="eyebrow">Featured guides</span>
+  <h2 class="section-title" id="guide-title">Making sense of <em>work benefits</em></h2>
+  <div class="us-featured-grid">
+    <a class="us-featured-main" href="fire.html#bridge-years" id="independence">
+      <img src="/assets/editorial-time.webp" alt="" width="1254" height="1254" loading="lazy" decoding="async">
+      <h3>What changes when you retire early?</h3>
+      <p>Look beyond the account balance. Map out when you can access your money, what health coverage may cost, and when benefits could begin.</p>
+      <span class="us-read">Explore the years between work and retirement <span aria-hidden="true">↗</span></span>
+    </a>
+    <div class="us-featured-list">
+      <a href="accounts.html#401k">
+        <span class="eyebrow">Workplace retirement</span>
+        <h3>How does a 401(k) match work?</h3>
+        <p>Find out how an employer match works and what to check before changing jobs.</p>
+        <span class="us-read">Read the 401(k) guide <span aria-hidden="true">↗</span></span>
+      </a>
+      <a href="accounts.html#hsa">
+        <span class="eyebrow">Health care</span>
+        <h3>Can I use a health savings account?</h3>
+        <p>Check eligibility, see which costs may qualify, and learn what happens to unused money.</p>
+        <span class="us-read">Read the HSA guide <span aria-hidden="true">↗</span></span>
+      </a>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="newsletter-section" id="newsletter">
-    <div class="shell">
-      <div class="newsletter-band">
-        <div>
-          <span class="label">The Dispatch</span>
-          <h2>One money idea, explained clearly.</h2>
-        </div>
-        <a href="https://accessiblefinance.substack.com/subscribe" data-open-newsletter>Subscribe</a>
-      </div>
-    </div>
-  </section>
+<section class="us-reference" id="accounts" aria-labelledby="account-title">
+  <div>
+    <span class="eyebrow">U.S. accounts</span>
+    <h2 class="section-title" id="account-title">One goal, <em>several options.</em></h2>
+    <p>The same investment can fit inside different accounts. Compare who can open each one, how taxes work, and when you can use the money.</p>
+    <a class="us-action" href="accounts.html#compare-title">Compare all five accounts <span aria-hidden="true">↗</span></a>
+  </div>
+  <ul class="us-accounts">
+    <li><a href="accounts.html#401k"><strong>401(k)</strong> <span>A retirement plan offered through work.</span> <span aria-hidden="true">↗</span></a></li>
+    <li><a href="accounts.html#traditional-ira"><strong>Traditional IRA</strong> <span>A personal retirement account that may provide a tax deduction now.</span> <span aria-hidden="true">↗</span></a></li>
+    <li><a href="accounts.html#roth-ira"><strong>Roth IRA</strong> <span>After-tax contributions with tax-free qualified withdrawals.</span> <span aria-hidden="true">↗</span></a></li>
+    <li><a href="accounts.html#hsa"><strong>HSA</strong> <span>An account for eligible medical expenses.</span> <span aria-hidden="true">↗</span></a></li>
+    <li><a href="accounts.html#taxable-brokerage"><strong>Brokerage</strong> <span>A taxable account for investing outside retirement plans.</span> <span aria-hidden="true">↗</span></a></li>
+  </ul>
+</section>
+
+<section class="us-reference" id="taxes" aria-labelledby="tool-title">
+  <div>
+    <span class="eyebrow">Tax basics</span>
+    <h2 class="section-title" id="tool-title">Read your <em>pay stub.</em></h2>
+    <p>Compare your gross pay with the amount you received. Look for tax withholding, then check for other deductions like health insurance or retirement contributions.</p>
+    <a class="us-action" href="tax-calculator.html">Estimate federal + state tax <span aria-hidden="true">↗</span></a>
+  </div>
+  <dl class="us-deductions">
+    <div><dt>Federal income tax</dt><dd>A progressive system where different portions of taxable income can fall into different brackets.</dd></div>
+    <div><dt>State and local tax</dt><dd>Your location matters. Some states have no individual income tax, while others use flat or progressive rates.</dd></div>
+    <div><dt>Payroll tax</dt><dd>Social Security and Medicare taxes are separate from ordinary federal income tax withholding.</dd></div>
+  </dl>
+</section>
 </main>
 
 <footer class="site-footer">
@@ -316,7 +264,7 @@
           <li><a href="../cash-flow.html?edition=us">Cash Flow</a></li>
           <li><a href="rewards.html" data-region-rewards>Rewards <span aria-hidden="true">&#x1F4B8;</span></a></li>
           <li><a href="fire.html">FIRE guide</a></li>
-
+          <li><a href="fire.html#fire-planner" data-planner-link>Planner</a></li>
         </ul>
       </div>
       <div class="footer-col">

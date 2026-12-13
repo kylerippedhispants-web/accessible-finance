@@ -93,14 +93,33 @@
 .app-art:is(:hover, :focus-visible) .app-enlarge { background: var(--af-deep); color: var(--af-white); }
 .apps-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.75rem); }
 .apps-feature + .apps-pair { margin-top: clamp(1.5rem, 3vw, 2.75rem); }
-.app-card .app-art { aspect-ratio: 1.6; border-radius: .75rem; }
+.app-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--af-white);
+  border: 1px solid #d1d8cb;
+  border-radius: 1rem;
+  box-shadow: 0 .35rem 1rem #142f2405;
+}
+.app-card .app-art { aspect-ratio: 1.6; border-radius: 1rem 1rem 0 0; }
+.app-card:focus-within { border-color: var(--af-green); }
+.app-card .app-copy { display: flex; flex: 1; flex-direction: column; }
+.app-card .app-copy > p:not(.app-platform) { margin-bottom: 1.25rem; }
+.app-card .app-links { margin-top: auto; }
+.af-apps .app-links a, .af-apps .apps-section-heading a { font-size: .975rem; }
+.af-apps .app-links .app-store-link { border-radius: .6rem; padding: .75rem 1rem; }
+html.af-clarity .af-apps .app-links .app-store-link:focus-visible { outline-color: var(--af-green); }
+html.af-clarity .af-apps .apps-feature .app-links a:focus-visible { outline-color: var(--af-lime); }
+.apps-section-heading { border-top-color: #a8b3a5; padding-block: 1.35rem; }
+.apps-intro > p { color: #35463d; }
 .app-card .app-art img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
 .app-card .app-art-watch {
   background: radial-gradient(ellipse at center, #728e76, #abc2aa 57%, #d3dfcc);
 }
 .app-card .app-art-watch img { width: 51%; height: auto; max-height: 90%; border-radius: 50%; }
 .app-art-game { background: #40545a; }
-.app-card .app-copy { padding-block: 1.2rem .25rem; }
+.app-card .app-copy { padding: clamp(1.25rem, 2.2vw, 2.15rem); }
 .app-card h3 { font-size: clamp(2.25rem, 3.5vw, 3.25rem); line-height: 1.08; letter-spacing: -.025em; }
 .apps-projects { margin-top: var(--af-section); }
 .af-apps article[id] { scroll-margin-block-start: .8rem; }

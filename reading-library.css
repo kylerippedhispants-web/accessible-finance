@@ -1,0 +1,111 @@
+/* Compact local learning controls sit outside article text and calculator forms. */
+.af-learning, .af-weekly, .af-path-check, .af-path-count {
+  color: var(--af-deep);
+  font: 550 .925rem/1.45 var(--af-sans);
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+}
+.af-learning:not([hidden]), .af-weekly {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25rem 1.25rem;
+}
+.af-learning > *, .af-weekly > * { min-inline-size: 0; max-inline-size: 100%; }
+.af-learning > details[open] { flex-basis: 100%; }
+.af-learning > details > summary {
+  display: list-item;
+  width: fit-content;
+  min-height: 44px;
+  padding-block: .7rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.af-learning summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+.af-learning label, .af-path-check:not([hidden]) {
+  display: flex;
+  gap: .625rem;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+}
+.af-path-check:not([hidden]) { color: var(--af-green); width: fit-content; }
+.af-learning input, .af-path-check input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--af-green);
+}
+.af-path-count { display: inline-block; margin-inline-start: .75rem; }
+.af-path-count[hidden], .af-learning[hidden], .af-learning button[hidden], .af-path-check[hidden] { display: none; }
+main > .af-learning {
+  padding: .5rem max(var(--af-gutter), (100% - var(--af-width)) / 2);
+  border-bottom: 1px solid var(--af-line);
+  background: var(--af-paper);
+}
+.learning-masthead + .af-learning, .filters-wrap > .af-learning {
+  padding-block: .5rem;
+  border-bottom: 1px solid var(--af-line);
+}
+#main-content .af-learning-panel {
+  max-width: 46rem;
+  padding: .625rem 1.1rem;
+  margin-bottom: .625rem;
+  background: var(--af-white);
+  color: var(--af-deep);
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius);
+}
+#main-content .af-learning-panel p {
+  color: var(--af-muted);
+  margin: 0 0 .6rem;
+  font: 400 .925rem/1.5 var(--af-sans);
+}
+.af-learning-items > div { border-top: 1px solid var(--af-line); padding-block-start: .8rem; }
+.af-learning-items > div > strong { display: block; font-weight: 650; }
+#main-content .af-learning a, #main-content .af-weekly a, #main-content .af-learning button {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-block: .4rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  font: 600 .925rem/1.5 var(--af-sans);
+  color: var(--af-green);
+}
+#main-content .af-learning button {
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+  cursor: pointer;
+}
+#main-content .af-learning button[hidden], .af-learning-status:empty, .af-learning-shortcut:empty { display: none; }
+.af-learning-shortcut { flex: 1 1 19rem; }
+.af-learning-status { flex-basis: 100%; }
+.article-head .af-learning { color: var(--af-lime); }
+.guide-tools .af-save-guide { margin-inline-start: auto; }
+.guide-tools .af-save-guide::before {
+  content: '';
+  width: .78rem;
+  height: 1rem;
+  background: currentColor;
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 74%,0 100%,0 0,13% 12%,13% 79%,50% 60%,87% 79%,87% 12%,13% 12%);
+}
+.guide-tools .af-save-guide[aria-pressed="true"]::before { clip-path: polygon(0 0,100% 0,100% 100%,50% 74%,0 100%); }
+.article-head .guide-tools .af-save-guide:not(:hover) { color: var(--af-lime); }
+.guide-tools .af-save-guide:hover { color: var(--af-deep); }
+.af-weekly { padding-block: .375rem; border-bottom: 1px solid var(--af-line); }
+.af-weekly > strong { font-weight: 650; }
+#articles .af-weekly { padding-block: .75rem; margin-block-end: var(--space-16); border-block: 1px solid var(--af-line); }
+#guides .af-weekly { margin-block-start: var(--space-16); background: var(--af-paper); padding-inline: 1rem; }
+@media (max-width: 44rem) {
+  .guide-tools .af-save-guide { margin-inline-start: 0; }
+  .guide-tools > :is(.crumb, .eyebrow) { flex-basis: 100%; }
+  .guide-tools:has(.af-save-guide) { justify-content: start; column-gap: .6rem; }
+  .guide-tools :is(.af-save-guide, .reader-toggle) { padding-inline: .6rem; }
+  .filters-wrap > :is(.af-learning, .af-weekly) { margin-inline-end: var(--editorial-gutter); }
+}
+@media print {
+  .af-learning, .guide-tools .af-save-guide, .af-weekly, .af-path-check, .af-path-count { display: none !important; }
+}

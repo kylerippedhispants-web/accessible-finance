@@ -109,7 +109,10 @@ nav.site-nav { position: sticky; top: 0; z-index: 100; background: rgba(247,245,
 .story-head .eyebrow { justify-content: center; }
 .timeline { --timeline-axis: 148px; position: relative; }
 .timeline::before { content: ''; position: absolute; left: var(--timeline-axis); top: 12px; bottom: 12px; width: 1px; background: var(--border); transform: translateX(-50%); }
-.tl-item { display: grid; grid-template-columns: 120px 1fr; gap: 56px; align-items: start; padding: 24px 0 56px; position: relative; }
+.tl-item { display: grid; grid-template-columns: calc(var(--timeline-axis) - 28px) 1fr; gap: 56px; align-items: start; padding: 24px 0 56px; position: relative; }
+@media (min-width: 769px) {
+  html:lang(fr) .timeline { --timeline-axis: 176px; }
+}
 .tl-item:last-child { padding-bottom: 0; }
 .tl-year { font-family: var(--serif); font-size: 36px; font-weight: 400; color: var(--green); letter-spacing: -0.02em; text-align: right; }
 .tl-item::before { content: ''; position: absolute; left: var(--timeline-axis); top: 36px; width: 11px; height: 11px; border-radius: 50%; background: var(--gold); border: 3px solid var(--bg); transform: translateX(-50%); z-index: 1; }
@@ -166,7 +169,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 .footer-brand img { width: 36px; height: 36px; border-radius: 8px; }
 .footer-brand .name { font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--bg); }
 .footer-brand p { font-family: var(--body); font-style: normal; font-size: 16px; line-height: 1.65; max-width: 360px; color: rgba(247,245,240,0.55); }
-.footer-col h4 { font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 24px; }
+.footer-col h2 { font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 24px; }
 .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .footer-col a { font-family: var(--body); font-size: 15px; color: rgba(247,245,240,0.78); transition: color 0.2s; }
 .footer-col a:hover { color: var(--gold-soft); }
@@ -322,7 +325,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
   <div class="values-inner">
     <div class="values-head reveal">
       <span class="eyebrow">What we believe</span>
-      <h2 class="section-title">Six principles that <em>shape every word</em>.</h2>
+      <h2 class="section-title">Six principles that <em>shape every word.</em></h2>
       <p class="section-sub">The editorial standards we use when preparing guides and tools.</p>
     </div>
     <div class="values-grid">
@@ -363,7 +366,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 <section class="story" aria-labelledby="publication-title">
   <div class="story-head reveal">
     <span class="eyebrow">What you will find here</span>
-    <h2 id="publication-title" class="section-title">Education you can<br><em>put into context.</em></h2>
+    <h2 id="publication-title" class="section-title">Education you can <br><em>put into context.</em></h2>
   </div>
   <div class="timeline">
     <div class="tl-item reveal"><div class="tl-year">Learn</div><div class="tl-content"><h3>Guides with a clear starting point</h3><p>Read a short explanation, follow a worked example, and use a checklist. Open the extra detail when you want to explore further. Sources stay attached to the guide.</p></div></div>
@@ -388,17 +391,17 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
   </div>
   <div class="who-grid">
     <article class="who-card reveal">
-      <div class="icon">N</div>
+      <svg class="audience-icon" aria-hidden="true" viewBox="0 0 32 32"><path d="M16 9c-4-3-9-4-13-3v19c4-1 9 0 13 3 4-3 9-4 13-3V6c-4-1-9 0-13 3zm0 0v19M8 12l4 1m-4 4 4 1m8-5 4-1m-4 6 4-1"/></svg>
       <h3>Neurodivergent folks</h3>
       <p>ADHD, autism, dyslexia, and other cognitive differences can make dense financial writing especially frustrating. We write in short, clear steps with minimal jargon and no wall-of-text layouts.</p>
     </article>
     <article class="who-card sage reveal d2">
-      <div class="icon">A</div>
+      <svg class="audience-icon" aria-hidden="true" viewBox="0 0 32 32"><path d="M4 8h13m7 0h4M4 16h3m7 0h14M4 24h13m7 0h4"/><circle cx="20.5" cy="8" r="3.5"/><circle cx="10.5" cy="16" r="3.5"/><circle cx="20.5" cy="24" r="3.5"/></svg>
       <h3>People with disabilities</h3>
       <p>Disability often means irregular income, unexpected expenses, and complex benefit interactions. We take these realities seriously — rather than assuming a standard financial situation.</p>
     </article>
     <article class="who-card green reveal d3">
-      <div class="icon">B</div>
+      <svg class="audience-icon" aria-hidden="true" viewBox="0 0 32 32"><path d="M25 11V5L7 8a4 4 0 0 0-3 4v12a3 3 0 0 0 3 3h20V11H6m21 5h-5a3 3 0 0 0 0 6h5zm-5 3h.5"/></svg>
       <h3>Beginners &amp; low-income earners</h3>
       <p>Financial literacy shouldn't require money to access. Our guides and tools are free to use. And we never assume you're starting from a position of wealth or financial privilege.</p>
     </article>
@@ -412,7 +415,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
     </div>
     <div class="founder-content reveal d2">
       <span class="eyebrow">Independent Publisher</span>
-      <h2>Building the publication we <em>wished existed</em>.</h2>
+      <h2>Building the publication we <em>wished existed.</em></h2>
         <div class="name">Accessible Finance</div>
         <p>Accessible Finance is an independent educational publication. It brings plain-language guides and illustrative tools together in one place, without requiring a finance background.</p>
         <p>The site is written for a range of starting points, including <strong>neurodivergent people, people with disabilities, newcomers, and anyone learning the basics</strong>. Different income patterns, access needs, and priorities deserve room in the explanation.</p>
@@ -423,7 +426,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
 
 <section class="cta reveal">
   <span class="eyebrow" style="justify-content:center;">Start where you are</span>
-  <h2>Ready to <em>start learning</em>?</h2>
+  <h2>Ready to <em>start learning?</em></h2>
   <p>Explore our library of free guides — from the basics of how markets work to advanced portfolio thinking.</p>
   <div class="cta-actions">
     <a href="start-here.html" class="btn-primary">Choose a starting point
@@ -448,7 +451,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         <p>"True understanding is not a destination, but a way of traveling." Free investing education, supported by minimal ads that help cover upkeep.</p>
       </div>
       <div class="footer-col">
-        <h4>Learn</h4>
+        <h2>Learn</h2>
         <ul>
           <li><a href="topic.html">Fundamentals</a></li>
           <li><a href="articles.html?cat=assets">Asset Classes</a></li>
@@ -460,7 +463,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Guides</h4>
+        <h2>Guides</h2>
         <ul>
           <li><a href="articles.html">All Guides</a></li>
           <li><a href="articles.html?cat=beginner">Beginner</a></li>
@@ -472,7 +475,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Company</h4>
+        <h2>Company</h2>
         <ul>
           <li><a href="about.html">About</a></li>
           <li><a href="editorial-policy.html">Editorial standards</a></li>
@@ -495,7 +498,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
   <div class="nl-modal">
     <button class="nl-close" id="nlClose" type="button" aria-label="Close newsletter signup">&#x2715;</button>
     <div class="nl-label">The Dispatch</div>
-    <div class="nl-title" id="nlTitle">One investing idea,<br><em>explained clearly.</em></div>
+    <div class="nl-title" id="nlTitle">One investing idea, <br><em>explained clearly.</em></div>
     <p class="nl-sub">New guides and practical notes, sent occasionally. No spam or sales pitch.</p>
     <iframe data-src="https://accessiblefinance.substack.com/embed" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" scrolling="no" title="Accessible Finance newsletter signup"></iframe>
     <p class="fine">Email is managed by Substack. Unsubscribe anytime.</p>

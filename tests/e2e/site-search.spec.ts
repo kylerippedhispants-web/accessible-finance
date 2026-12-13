@@ -33,7 +33,7 @@ test('homepage search takes a question directly to the matching definition', asy
   const definition = dialog.getByRole('link', { name: 'Market Capitalization Glossary definition' });
   await definition.press('Enter');
   await expect(dialog).toBeHidden();
-  await expect(page).toHaveURL(/#term-market-capitalization$/);
+  await expect(page).toHaveURL(/glossary\.html#term-market-capitalization$/);
   await expect(page.locator('#term-market-capitalization')).toBeFocused();
 });
 

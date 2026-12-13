@@ -1037,10 +1037,11 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
     const clearFilters = document.getElementById('clearGuideFilters');
     const searchInput = document.getElementById('guideSearch');
     const resultCount = document.getElementById('guideResults');
-    const searchableText = new Map([...cards, ...(featured ? [featured] : [])].map(card => [
-      card,
-      Array.from(card.querySelectorAll('h2, h3, .ex')).map(part => part.textContent).join(' ').toLowerCase(),
-    ]));
+    const normalizeSearch = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+    const cardText = card => Array.from(card.querySelectorAll('h2, h3, .ex')).map(part => part.textContent).join(' ');
+    const englishText = new Map([...cards, ...(featured ? [featured] : [])].map(card => [card, normalizeSearch(cardText(card))]));
+    let searchableText = englishText;
+    let french = false;
     // Keep old ?cat=beginner links working. Combined views use ?cat=…&level=….
     const params = new URLSearchParams(location.search);
     const category = params.get('cat');
@@ -1083,7 +1084,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
     function applyView() {
       markSelection(topicBtns, topic);
       markSelection(levelBtns, level);
-      searchWords = searchInput.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      searchWords = normalizeSearch(searchInput.value).split(/\s+/).filter(Boolean);
       let shown = 0;
       let totalMatching = 0;
       cards.forEach(c => {
@@ -1099,9 +1100,15 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       if (featuredWrap) featuredWrap.hidden = !featuredMatches;
       const totalGuides = totalMatching + (featuredMatches ? 1 : 0);
       const shownGuides = shown + (featuredMatches ? 1 : 0);
-      resultCount.textContent = totalGuides
-        ? `Showing ${shownGuides} of ${totalGuides} ${totalGuides === 1 ? 'guide' : 'guides'}.`
-        : 'No guides match. Try another search or clear the filters.';
+      if (french) {
+        resultCount.textContent = totalGuides
+          ? `${shownGuides} guide${shownGuides === 1 ? '' : 's'} sur ${totalGuides}.`
+          : 'Aucun guide trouvé. Modifiez votre recherche ou effacez les filtres.';
+      } else {
+        resultCount.textContent = totalGuides
+          ? `Showing ${shownGuides} of ${totalGuides} ${totalGuides === 1 ? 'guide' : 'guides'}.`
+          : 'No guides match. Try another search or clear the filters.';
+      }
       emptyState.classList.toggle('show', totalGuides === 0);
       loadBtn.style.display = totalMatching > visibleCount ? '' : 'none';
     }
@@ -1121,6 +1128,14 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
       filterChanged();
     });
     searchInput.addEventListener('input', filterChanged);
+    document.addEventListener('af:copyready', () => {
+      french = document.documentElement.dataset.translationTarget === 'fr';
+      // Readers may know either the English or French account acronym.
+      searchableText = french
+        ? new Map(Array.from(englishText, ([card, text]) => [card, text + ' ' + normalizeSearch(cardText(card))]))
+        : englishText;
+      applyView();
+    });
 
     document.getElementById('guideSearchForm').addEventListener('submit', event => {
       event.preventDefault();

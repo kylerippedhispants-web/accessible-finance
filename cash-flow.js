@@ -1,7 +1,9 @@
 (function () {
   'use strict';
 
-  const storageKey = 'accessibleFinanceCashFlowV1';
+  const legacyKey = 'accessibleFinanceCashFlowV1';
+  const currency = currentEdition() === 'us' ? 'USD' : 'CAD';
+  const storageKey = legacyKey + ':' + currency;
   const maximumRows = 12;
   const expenseColors = ['#c8822a', '#3f7f66', '#526d96', '#8f6f55', '#7b8172', '#a45f52', '#607f87', '#9a7d3f', '#736b8e', '#6c7461', '#a06472', '#657c54'];
   const defaultPlan = {
@@ -69,7 +71,7 @@
   ].map(([node, chinese]) => ({ node, chinese, english: node.textContent }));
 
   function cloneDefaults() {
-    return JSON.parse(JSON.stringify(defaultPlan));
+    return { ...JSON.parse(JSON.stringify(defaultPlan)), currency };
   }
 
   function currentEdition() {
@@ -97,25 +99,25 @@
     };
   }
 
-  function loadState() {
-    const fallback = cloneDefaults();
-    fallback.currency = currentEdition() === 'us' ? 'USD' : 'CAD';
-
+  function loadSavedPlan() {
     try {
-      const saved = JSON.parse(window.localStorage.getItem(storageKey));
-      if (!saved || !Array.isArray(saved.income) || !Array.isArray(saved.expenses)) return fallback;
+      // Older browsers may have a single plan. Only load it in its original
+      // currency, never silently reinterpret CAD as USD (or vice versa).
+      const saved = JSON.parse(window.localStorage.getItem(storageKey) ?? window.localStorage.getItem(legacyKey));
+      if ((saved?.currency || 'CAD') !== currency || !Array.isArray(saved?.income) || !Array.isArray(saved.expenses)) return null;
       return {
         period: saved.period === 'annual' ? 'annual' : 'monthly',
-        currency: currentEdition() === 'us' ? 'USD' : 'CAD',
+        currency,
         income: saved.income.slice(0, maximumRows).map((row, index) => validRow(row, 'income', index)),
         expenses: saved.expenses.slice(0, maximumRows).map((row, index) => validRow(row, 'expense', index)),
       };
     } catch {
-      return fallback;
+      return null;
     }
   }
 
-  let state = loadState();
+  let savedPlan = loadSavedPlan();
+  let state = savedPlan || cloneDefaults();
   let moneyLanguage = document.documentElement.dataset.translationTarget || 'en';
   const sampleNames = {
     'income-salary': '税后工资', 'income-side': '副业收入', 'income-other': '其他收入',
@@ -189,10 +191,12 @@
   }
 
   function saveState() {
+    const warning = document.getElementById('budget-storage-warning');
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(state));
+      warning.hidden = true;
     } catch {
-      // The planner remains fully usable when storage is blocked.
+      warning.hidden = false;
     }
   }
 
@@ -219,10 +223,12 @@
   }
 
   function locale() {
+    if (moneyLanguage === 'fr') return 'fr-CA';
     return moneyLanguage === 'en' ? (state.currency === 'USD' ? 'en-US' : 'en-CA') : moneyLanguage;
   }
 
-  function text(english, chinese) {
+  function text(english, chinese, french) {
+    if (moneyLanguage === 'fr') return french ?? window.afFrench?.[english] ?? english;
     return moneyLanguage === 'zh-CN' ? chinese : english;
   }
 
@@ -233,14 +239,12 @@
   }
 
   function formatMoney(value, options) {
-    const absolute = Math.abs(value);
-    const showCents = absolute > 0 && absolute < 100;
     return new Intl.NumberFormat(locale(), {
       style: 'currency',
       currency: state.currency,
       currencyDisplay: moneyLanguage === 'en' ? 'symbol' : 'code',
-      maximumFractionDigits: showCents ? 2 : 0,
-      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+      minimumFractionDigits: Math.round(value * 100) % 100 === 0 ? 0 : 2,
       ...(options || {}),
     }).format(value);
   }
@@ -271,7 +275,7 @@
         <div class="amount-wrap">
           <span class="amount-symbol notranslate" translate="no" aria-hidden="true">$</span>
           <label class="sr-only" for="${type}-amount-${index}"></label>
-          <input class="flow-amount" id="${type}-amount-${index}" type="number" inputmode="decimal" min="0" step="10" value="${row.amount || ''}" data-type="${type}" data-field="amount" data-id="${escapeHtml(row.id)}">
+          <input class="flow-amount" id="${type}-amount-${index}" type="number" inputmode="decimal" min="0" step="0.01" value="${row.amount ?? ''}" data-type="${type}" data-field="amount" data-id="${escapeHtml(row.id)}">
         </div>
         <button class="remove-row" type="button" data-remove="${type}" data-id="${escapeHtml(row.id)}">&times;</button>
         ${type === 'expenses' ? `<label class="flow-kind-label" for="${type}-kind-${index}"><span></span>
@@ -291,7 +295,8 @@
       const input = element.querySelector('.flow-name');
       const name = displayName(row, type);
       if (input.value !== name) input.value = name;
-      const label = text(`${group} category ${index + 1} name`, `第 ${index + 1} 个${group}类别的名称`);
+      const category = type === 'income' ? 'catégorie de revenus' : 'catégorie de dépenses';
+      const label = text(`${group} category ${index + 1} name`, `第 ${index + 1} 个${group}类别的名称`, `Nom de la ${category} ${index + 1}`);
       element.querySelector('label').textContent = label;
       input.setAttribute('aria-label', label);
       const kind = element.querySelector('.flow-kind-label');
@@ -300,7 +305,7 @@
         for (const option of kind.querySelectorAll('option')) option.textContent = kindLabel(option.value);
       }
       element.querySelector('.remove-row').title = text('Remove category', '删除类别');
-      updateNamedControls(input, name.trim() || text(`${group} category ${index + 1}`, `${group}类别 ${index + 1}`));
+      updateNamedControls(input, name.trim() || text(`${group} category ${index + 1}`, `${group}类别 ${index + 1}`, `${category} ${index + 1}`));
     });
   }
 
@@ -313,11 +318,11 @@
   function updateNamedControls(input, name) {
     const row = input.closest('.flow-row');
     input.classList.toggle('flow-name-long', input.value.trim().length > 16);
-    const amountLabel = text(`${name} amount`, `${name}金额`);
+    const amountLabel = text(`${name} amount`, `${name}金额`, `Montant pour « ${name} »`);
     row.querySelector('.amount-wrap label').textContent = amountLabel;
     row.querySelector('.flow-amount').setAttribute('aria-label', amountLabel);
-    row.querySelector('.flow-kind')?.setAttribute('aria-label', text(`${name} type`, `${name}类型`));
-    row.querySelector('.remove-row').setAttribute('aria-label', text(`Remove ${name}`, `删除${name}`));
+    row.querySelector('.flow-kind')?.setAttribute('aria-label', text(`${name} type`, `${name}类型`, `Type pour « ${name} »`));
+    row.querySelector('.remove-row').setAttribute('aria-label', text(`Remove ${name}`, `删除${name}`, `Retirer « ${name} »`));
   }
 
   function renderRows(type, focusId) {
@@ -327,7 +332,7 @@
     rowLabels(type);
     const addButton = type === 'income' ? elements.addIncome : elements.addExpense;
     addButton.disabled = rows.length >= maximumRows;
-    addButton.title = rows.length >= maximumRows ? text(`Maximum ${maximumRows} categories`, `最多可添加 ${maximumRows} 个类别`) : '';
+    addButton.title = rows.length >= maximumRows ? text(`Maximum ${maximumRows} categories`, `最多可添加 ${maximumRows} 个类别`, `Maximum de ${maximumRows} catégories`) : '';
 
     if (focusId) {
       window.requestAnimationFrame(() => {
@@ -377,7 +382,7 @@
     const nextRow = state[key][Math.min(removedIndex, state[key].length - 1)];
     renderRows(type, nextRow?.id);
     if (!nextRow) (key === 'income' ? elements.addIncome : elements.addExpense).focus();
-    if (elements.notice) elements.notice.textContent = text(`${removedName} removed.`, `已删除“${removedName}”。`);
+    if (elements.notice) elements.notice.textContent = text(`${removedName} removed.`, `已删除“${removedName}”。`, `Catégorie « ${removedName} » retirée.`);
     updateOutputs();
   }
 
@@ -414,7 +419,7 @@
         <div class="breakdown-row">
           <span class="breakdown-name" title="${escapeHtml(row.name)}">${escapeHtml(row.name)}</span>
           <span class="breakdown-track"><span class="breakdown-fill" style="width:${Math.min(100, share).toFixed(2)}%;background:${expenseColors[index % expenseColors.length]}"></span></span>
-          <span class="breakdown-value notranslate" translate="no">${share.toFixed(0)}% &middot; ${escapeHtml(formatMoney(row.amount))}</span>
+          <span class="breakdown-value notranslate" translate="no">${formatPercent(share)} &middot; ${escapeHtml(formatMoney(row.amount))}</span>
         </div>`;
     }).join('');
   }
@@ -517,7 +522,7 @@
       .attr('stroke', (link) => nodeColor(link.target))
       .attr('stroke-width', (link) => Math.max(1, link.width))
       .append('title')
-      .text((link) => text(`${link.source.name} to ${link.target.name}: ${formatMoney(link.value)}`, `${link.source.name} → ${link.target.name}：${formatMoney(link.value)}`));
+      .text((link) => text(`${link.source.name} to ${link.target.name}: ${formatMoney(link.value)}`, `${link.source.name} → ${link.target.name}：${formatMoney(link.value)}`, `${link.source.name} → ${link.target.name} : ${formatMoney(link.value)}`));
 
     const nodeLayer = chart.append('g').attr('class', 'sankey-nodes');
     const node = nodeLayer.selectAll('g')
@@ -560,14 +565,18 @@
     lastChartWidth = width;
   }
 
+  function formatPercent(value, digits = 0) {
+    return moneyLanguage === 'fr' ? value.toFixed(digits).replace('.', ',') + ' %' : value.toFixed(digits) + '%';
+  }
+
   function updateInsights(activeExpenses, incomeTotal, expenseTotal, balance) {
     const savingsAmount = activeExpenses
       .filter((row) => row.kind === 'saving')
       .reduce((sum, row) => sum + row.amount, 0);
     const savingsRate = incomeTotal > 0 ? (savingsAmount / incomeTotal) * 100 : 0;
-    elements.savingsRate.textContent = `${savingsRate.toFixed(savingsRate >= 10 ? 0 : 1)}%`;
+    elements.savingsRate.textContent = formatPercent(savingsRate, savingsRate >= 10 ? 0 : 1);
     if (savingsAmount > 0) {
-      elements.savingsNote.replaceChildren(moneyPart(savingsAmount), text(' is assigned to Saving / investing. Debt payments are excluded.', ' 已计入储蓄和投资，还债金额另计。'));
+      elements.savingsNote.replaceChildren(moneyPart(savingsAmount), text(' is assigned to Saving / investing. Debt payments are excluded.', ' 已计入储蓄和投资，还债金额另计。', ' pour l’épargne et les placements, sans compter le remboursement des dettes.'));
     } else {
       elements.savingsNote.textContent = text('Choose Saving / investing in a category’s Type menu to include it here.', '在支出类别的“类型”菜单中选择“储蓄和投资”，该金额就会计入这里。');
     }
@@ -576,24 +585,24 @@
     elements.largestExpense.textContent = largest?.name || text('None', '无');
     if (largest) {
       const share = Math.round(largest.amount / expenseTotal * 100);
-      elements.largestExpenseNote.replaceChildren(moneyPart(largest.amount), text(` (${share}% of total expenses)`, `，占总支出的 ${share}%`));
+      elements.largestExpenseNote.replaceChildren(moneyPart(largest.amount), text(` (${share}% of total expenses)`, `，占总支出的 ${share}%`, ` (${formatPercent(share)} des sorties d’argent)`));
     } else {
       elements.largestExpenseNote.textContent = text('Add outflows to compare categories.', '输入支出后，即可比较各类别的金额。');
     }
 
     if (balance > 0.005) {
       elements.cashPosition.textContent = text('Surplus', '结余');
-      elements.cashPositionNote.replaceChildren(moneyPart(balance), text(' is not yet assigned to an expense or savings goal.', ' 尚未分配给支出项目或储蓄目标。'));
+      elements.cashPositionNote.replaceChildren(moneyPart(balance), text(' is not yet assigned to an expense or savings goal.', ' 尚未分配给支出项目或储蓄目标。', ' restent à répartir entre dépenses et épargne.'));
     } else if (balance < -0.005) {
       elements.cashPosition.textContent = text('Funding shortfall', '资金缺口');
-      elements.cashPositionNote.replaceChildren(moneyPart(Math.abs(balance)), text(' would need reserves, borrowing, more income, or lower expenses.', ' 的缺口可通过动用储备金、借款、增加收入或减少支出来弥补。'));
+      elements.cashPositionNote.replaceChildren(moneyPart(Math.abs(balance)), text(' would need reserves, borrowing, more income, or lower expenses.', ' 的缺口可通过动用储备金、借款、增加收入或减少支出来弥补。', ' à couvrir en réduisant vos dépenses, en augmentant vos revenus, en utilisant vos réserves ou en empruntant.'));
     } else {
       elements.cashPosition.textContent = text('Balanced', '收支平衡');
       elements.cashPositionNote.textContent = text('Entered income and expenses are equal.', '输入的收入与支出相等。');
     }
   }
 
-  function updateOutputs() {
+  function updateOutputs(persist = true) {
     const activeIncome = state.income
       .map((row) => ({ ...row, amount: numeric(row.amount), name: displayName(row, 'income').trim() || text('Income', '收入') }))
       .filter((row) => row.amount > 0);
@@ -642,7 +651,12 @@
     updateInsights(activeExpenses, incomeTotal, expenseTotal, balance);
     const incomingNames = activeIncome.map((row) => row.name).join(text(', ', '、'));
     const outgoingNames = activeExpenses.map((row) => row.name).join(text(', ', '、'));
-    if (moneyLanguage === 'zh-CN') {
+    if (moneyLanguage === 'fr') {
+      const income = incomingNames ? `Revenus de ${formatMoney(incomeTotal)} (${incomingNames}).` : 'Aucun revenu saisi.';
+      const expenses = outgoingNames ? `Sorties de ${formatMoney(expenseTotal)} (${outgoingNames}).` : 'Aucune sortie saisie.';
+      const result = balance >= 0 ? 'Excédent' : 'Déficit';
+      elements.chartDescription.textContent = `${income} ${expenses} ${result} de ${formatMoney(Math.abs(balance))}. Le tableau indique tous les montants.`;
+    } else if (moneyLanguage === 'zh-CN') {
       const income = incomingNames ? `收入来自${incomingNames}，共 ${formatMoney(incomeTotal)}。` : '尚未输入收入。';
       const expenses = outgoingNames ? `资金流向${outgoingNames}，共 ${formatMoney(expenseTotal)}。` : '尚未输入支出。';
       const result = balance >= 0 ? '结余' : '资金缺口';
@@ -652,7 +666,7 @@
     }
     latestChartData = [activeIncome, activeExpenses, incomeTotal, expenseTotal];
     renderChartIfVisible();
-    saveState();
+    if (persist) saveState();
   }
 
   elements.incomeRows.addEventListener('input', handleRowInput);
@@ -668,7 +682,6 @@
   elements.form.addEventListener('submit', (event) => event.preventDefault());
   elements.reset.addEventListener('click', () => {
     state = cloneDefaults();
-    state.currency = currentEdition() === 'us' ? 'USD' : 'CAD';
     document.querySelector('input[name="period"][value="monthly"]').checked = true;
     renderAllRows();
     updateOutputs();
@@ -717,21 +730,128 @@
     }, { rootMargin: '120px' });
     observer.observe(mapDetails);
   }
+  // Consume the one-use payload even if it fails validation. No transaction
+  // amounts, labels or account details are put in a URL or browser history.
+  function takeTransfer() {
+    const key = 'afCashFlowTransferV1';
+    try {
+      const payload = window.sessionStorage.getItem(key);
+      window.sessionStorage.removeItem(key);
+      const request = JSON.parse(payload);
+      const now = Date.now();
+      const validCents = cents => Number.isSafeInteger(cents) && cents >= 0 && cents <= Number.MAX_SAFE_INTEGER / 4;
+      if (request?.currency !== currency || !Number.isSafeInteger(request.createdAt)
+          || request.createdAt > now || now - request.createdAt > 300000
+          || !validCents(request.income) || !validCents(request.savings)
+          || !Array.isArray(request.expenses) || request.expenses.length >= maximumRows) return null;
+      let spending = 0;
+      for (const row of request.expenses) {
+        if (!validCents(row?.cents) || typeof row.name !== 'string' || !row.name.trim() || row.name.length > 48) return null;
+        spending += row.cents;
+      }
+      if (!validCents(spending)) return null;
+      return { ...request, spending };
+    } catch {
+      return null;
+    }
+  }
+
+  const review = document.getElementById('review-budget');
+  const workspace = document.querySelector('.cash-workspace');
+  const result = document.getElementById('budget-transfer-result');
+  const reviewRequested = window.location.hash === '#review-budget';
+  let transfer = reviewRequested ? takeTransfer() : null;
+  let outcome = reviewRequested && !transfer ? 'unavailable' : '';
+
+  function renderTransfer() {
+    if (transfer) {
+      review.hidden = false;
+      workspace.hidden = true;
+      for (const field of ['income', 'spending', 'savings']) {
+        document.getElementById('review-' + field).textContent = formatMoney(transfer[field] / 100, { currencyDisplay: 'code' });
+      }
+      document.getElementById('review-budget-note').textContent = savedPlan
+        ? text(`You have a saved ${currency} budget in this browser. Replacing it removes its existing entries. Cancel to keep it.`,
+          `本浏览器中已有一份 ${currency} 预算。替换将删除其中的项目。选择取消即可保留现有预算。`,
+          `Vous avez un budget en ${currency} dans ce navigateur. Si vous le remplacez, vous perdrez les données actuelles. Annulez pour le conserver.`)
+        : text('Use these monthly amounts in the full tool. Your budget will be saved in this browser if storage is available.',
+          '在完整工具中使用这些月度金额。若浏览器允许，预算会保存在本浏览器中。',
+          'Utilisez ces montants mensuels dans l’outil complet. Le navigateur enregistrera ce budget si le stockage est disponible.');
+      document.getElementById('use-budget').textContent = savedPlan
+        ? text('Replace saved budget', '替换已保存的预算', 'Remplacer le budget enregistré')
+        : text('Use these numbers', '使用这些金额', 'Utiliser ces montants');
+    } else if (outcome) {
+      review.hidden = true;
+      workspace.hidden = false;
+      result.hidden = false;
+      result.textContent = outcome === 'unavailable'
+        ? text('These numbers are no longer available. Return to the homepage example to try again.', '这些金额已失效。请返回首页示例重试。', 'Ces montants ne sont plus disponibles. Retournez à l’exemple de la page d’accueil pour réessayer.')
+        : outcome === 'accepted'
+          ? text('Your monthly numbers are ready. The amount set aside counts as savings.', '已载入每月金额。预留的金额已计入储蓄。', 'Vos montants mensuels sont prêts. La somme mise de côté compte comme épargne.')
+          : text('Transfer cancelled. Your budget is unchanged.', '已取消传送，预算未更改。', 'Transfert annulé. Votre budget reste inchangé.');
+    }
+  }
+
+  function finishTransfer(accept) {
+    if (!transfer) return;
+    if (accept) {
+      state = {
+        period: 'monthly', currency,
+        income: [{ id: 'income-salary', name: 'Take-home pay', amount: transfer.income / 100 }],
+        expenses: [
+          ...transfer.expenses.map((row, index) => ({
+            id: 'homepage-' + index, name: row.name, amount: row.cents / 100, kind: 'spending',
+          })),
+          { id: 'expense-savings', name: 'Savings & investing', amount: transfer.savings / 100, kind: 'saving' },
+        ],
+      };
+      document.querySelector('input[name="period"][value="monthly"]').checked = true;
+      renderAllRows();
+      updateOutputs();
+    }
+    transfer = null;
+    outcome = accept ? 'accepted' : 'cancelled';
+    renderTransfer();
+    result.focus({ preventScroll: true });
+    result.scrollIntoView({ block: 'start' });
+  }
+
+  if (reviewRequested) {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search + '#cash-flow-planner');
+    document.getElementById('use-budget').addEventListener('click', () => finishTransfer(true));
+    document.getElementById('cancel-budget').addEventListener('click', () => finishTransfer(false));
+    review.addEventListener('keydown', event => {
+      if (event.key === 'Escape') finishTransfer(false);
+    });
+    window.addEventListener('storage', event => {
+      if (!transfer || (event.key && event.key !== storageKey && event.key !== legacyKey)) return;
+      savedPlan = loadSavedPlan();
+      state = savedPlan || cloneDefaults();
+      document.querySelector(`input[name="period"][value="${state.period}"]`).checked = true;
+      renderAllRows();
+      refreshMoney();
+    });
+    window.requestAnimationFrame(() => {
+      const target = transfer ? review : result;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'start' });
+    });
+  }
+
   function refreshMoney() {
     document.querySelectorAll('[data-example-money]').forEach(element => {
       element.textContent = formatMoney(Number(element.dataset.exampleMoney));
     });
-    updateOutputs();
+    // Viewing examples, changing language and reviewing a transfer are read-only.
+    updateOutputs(false);
+    renderTransfer();
   }
   document.addEventListener('af:languagechange', event => {
     if (moneyLanguage === event.detail.language) return;
-    const wasChinese = moneyLanguage === 'zh-CN';
     moneyLanguage = event.detail.language;
-    if (wasChinese || moneyLanguage === 'zh-CN') {
-      renderLanguage();
-      rowLabels('income');
-      rowLabels('expenses');
-    }
+    renderLanguage();
+    rowLabels('income');
+    rowLabels('expenses');
     refreshMoney();
   });
   function renderLanguage() {

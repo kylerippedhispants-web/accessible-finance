@@ -127,7 +127,7 @@
       <p>Enter the money coming in and what you plan to spend, repay, or save. The map shows which amounts take up the most room and what is still available.</p>
       <div class="hero-actions">
         <a class="button-primary" href="#cash-flow-planner">Map my cash flow</a>
-        <span class="privacy-note"><span class="privacy-mark" aria-hidden="true">&#10003;</span> Stored on this device</span>
+        <span class="privacy-note"><span class="privacy-mark" aria-hidden="true">&#10003;</span> Saved in this browser when storage is available</span>
       </div>
     </div>
     <figure class="cash-flow-example">
@@ -151,6 +151,22 @@
         </div>
         <p>Enter your take-home income and expenses in <bdi class="notranslate" translate="no" id="cashFlowCurrency">CAD</bdi>. Change any label or amount to match your life.</p>
       </div>
+
+      <section id="review-budget" aria-labelledby="review-budget-title" tabindex="-1" hidden>
+        <h3 id="review-budget-title">Continue with your homepage numbers?</h3>
+        <dl>
+          <div><dt>Monthly income</dt><dd id="review-income" translate="no"></dd></div>
+          <div><dt>Monthly spending</dt><dd id="review-spending" translate="no"></dd></div>
+          <div><dt>Planned savings</dt><dd id="review-savings" translate="no"></dd></div>
+        </dl>
+        <p id="review-budget-note" data-calculator-copy></p>
+        <div class="review-budget-actions">
+          <button type="button" id="use-budget" data-calculator-copy>Use these numbers</button>
+          <button type="button" id="cancel-budget">Cancel</button>
+        </div>
+      </section>
+      <p id="budget-transfer-result" tabindex="-1" role="status" data-calculator-copy hidden></p>
+      <p id="budget-storage-warning" role="status" hidden>This browser could not save your budget. Keep this page open to keep working with your changes.</p>
 
       <div class="cash-workspace">
         <form class="cash-controls" id="cashFlowForm" novalidate>
@@ -249,7 +265,7 @@
 
       <aside class="planner-note" aria-label="Privacy and scope">
         <span class="planner-note-mark" aria-hidden="true">&#10003;</span>
-        <p><strong>Private by default.</strong> This planner does not connect to financial accounts; entries are stored in this browser on this device. <span>It is an educational budgeting estimate, so include irregular costs, taxes, and annual bills before treating the surplus as spendable.</span></p>
+        <p><strong>Private by default.</strong> This planner does not connect to financial accounts. When browser storage is available, it saves a separate budget for each edition on this device. <span>It is an educational budgeting estimate, so include irregular costs, taxes, and annual bills before treating the surplus as spendable.</span></p>
       </aside>
     </div>
   </section>

@@ -1,0 +1,40 @@
+/* The U.S. headline uses the publication's serif face with a restrained second line. */
+html.af-clarity.site-us .af-home #home-title {
+  --type-title: clamp(3.15rem, 5.95vw, 5.5rem);
+  font-family: var(--af-serif);
+  font-weight: 400;
+}
+html.af-clarity.site-us .af-home #home-title em { font-size: .96em; }
+html.af-clarity.site-us:lang(fr) .af-home #home-title { --type-title: clamp(2.85rem,5vw,4.7rem); }
+html.af-clarity.site-us:lang(fr) .af-home #home-title > span:first-child { text-wrap: balance; }
+@container home-layout (width <= 52rem) {
+  html.af-clarity.site-us .af-home #home-title { --type-title: clamp(2.5rem, 12vw, 5.4rem); }
+  html.af-clarity.site-us:lang(fr) .af-home #home-title { --type-title: clamp(2.35rem, 10vw, 4.7rem); }
+}
+.us-reference .us-action { margin-top: 1.5rem; }
+.us-accounts { list-style: none; margin: 0; padding: 0; }
+.us-accounts li, .us-deductions > div { border-top: 1px solid #bfcfc0; }
+.us-accounts li:last-child, .us-deductions > div:last-child { border-bottom: 1px solid #bfcfc0; }
+.us-accounts a {
+  display: grid;
+  grid-template-columns: minmax(8rem, .85fr) minmax(0, 1.65fr) auto;
+  align-items: center;
+  gap: 1.1rem;
+  padding-block: 1.35rem;
+  font: 400 1rem/1.6 var(--af-sans);
+  color: var(--home-ink);
+  text-decoration: none;
+}
+.us-accounts strong, .us-deductions dt {
+  color: var(--home-forest);
+  font: 615 clamp(1.15rem, 1.58vw, 1.45rem)/1.3 var(--af-sans);
+  letter-spacing: -.02em !important;
+}
+.us-accounts a > span:last-child { color: var(--af-green); font-size: 1.2rem; }
+.us-deductions > div { padding-block: 1.35rem; }
+.us-deductions dd { margin: .55rem 0 0; color: var(--home-ink); font: 400 1rem/1.65 var(--af-sans); }
+@container home-layout (width <= 35rem) {
+  .us-accounts a { grid-template-columns: minmax(0,1fr) auto; gap: .45rem .75rem; }
+  .us-accounts a > span:last-child { grid-area: 1 / 2; }
+  .us-accounts a > span:first-of-type { grid-area: 2 / 1; }
+}

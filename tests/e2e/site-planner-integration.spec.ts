@@ -148,12 +148,13 @@ for (const path of ['/fire.html', '/cash-flow.html', '/guides/budgeting-without-
   });
 }
 
-test('the US edition identifies the planner as Canadian and links outside the US folder', async ({ page, baseURL }) => {
+test('the US edition opens the U.S. FIRE planner from the header', async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/us/');
-  const plannerLink = page.locator('.nav-links').getByRole('link', { name: 'Canadian Planner', exact: true });
-  await expect(plannerLink).toHaveAttribute('href', new URL('/planner/', baseURL!).href);
+  const plannerLink = page.locator('.nav-links').getByRole('link', { name: 'Planner', exact: true });
+  const destination = new URL('/us/fire.html#fire-planner', baseURL!).href;
+  await expect(plannerLink).toHaveAttribute('href', destination);
   await plannerLink.click();
-  await expect(page).toHaveURL(new URL('/planner/', baseURL!).href);
-  await expect(page.getByText('Free Canadian financial planner', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(destination);
+  await expect(page.locator('#fire-planner')).toBeInViewport();
 });

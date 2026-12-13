@@ -1,0 +1,147 @@
+/* Keep controls in the document flow, beside the guide category when space allows. */
+.guide-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-16);
+}
+.article-head .guide-tools .crumb { padding-block-end: 0; }
+.guide-tools, .article-body { overflow-wrap: anywhere; }
+.guide-visual > dl {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-20);
+  margin: 0;
+  color: var(--af-deep);
+  font: 500 var(--type-compact)/var(--line-compact) var(--af-sans);
+}
+.guide-visual > dl > div {
+  padding: var(--space-16);
+  background: var(--af-white);
+  border-inline-start: 4px solid var(--af-green);
+  border-radius: var(--af-radius);
+}
+.guide-visual > dl dt { font-weight: 650; }
+.guide-visual > dl dd { margin: 0; }
+.guide-visual > dl dd strong {
+  display: block;
+  margin-block: .25rem;
+  font: 400 max(2rem, var(--type-compact))/1.15 var(--af-serif);
+  font-variant-numeric: tabular-nums;
+}
+.guide-visual > dl dd span { font-weight: 400; }
+@media (min-width: 750px) {
+  .guide-visual > dl > div { display: grid; grid-template-columns: 2fr 3fr; gap: var(--space-16); align-items: center; }
+}
+.guide-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  padding-inline: .8rem;
+  border: 1px solid currentColor;
+  border-radius: var(--af-radius);
+  color: var(--af-deep);
+  background: transparent;
+  font: 600 var(--type-control)/1.4 var(--af-sans);
+  cursor: pointer;
+}
+.article-head .reader-toggle { color: var(--af-lime); }
+/* Invert both colours together so the label stays readable while opening. */
+.guide-tools .reader-toggle { transition: none; }
+.reader-toggle span[aria-hidden] { font: 400 1.5rem/1 var(--af-serif); white-space: nowrap; }
+.reader-toggle::after {
+  content: '';
+  width: .4rem;
+  height: .4rem;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: translateY(-2px) rotate(45deg);
+}
+.reader-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+.guide-tools button:is(:hover, [aria-expanded="true"]) {
+  background: var(--af-lime);
+  color: var(--af-deep);
+  border-color: var(--af-lime);
+}
+html.af-clarity .article-head .reader-toggle:focus-visible { outline-color: var(--af-lime); }
+#reader-options:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-12);
+  flex-basis: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(.5rem, 3.5vw, 1rem);
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius);
+  color: var(--af-ink);
+  background: var(--af-white);
+  font: 500 1rem/1.5 var(--af-sans);
+}
+#reader-options fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 0 var(--space-12);
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid var(--af-line);
+  padding: 0 0 .4rem;
+  margin: 0 0 .5rem;
+}
+#reader-options legend { font-weight: 650; }
+#reader-options label {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+#reader-options input { width: 1.125rem; height: 1.125rem; accent-color: var(--af-green); cursor: pointer; }
+#reader-options button {
+  margin-inline-start: auto;
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+@media print {
+  .reader-toggle, #reader-options:not([hidden]) { display: none; }
+}
+
+/* Apply preferences to guide copy only. Navigation, illustrations and controls retain their scale. */
+main[data-reader-size="large"] { --reader-text: 1.3rem; }
+main[data-reader-size="extra"] { --reader-text: 1.5rem; }
+#main-content:is([data-reader-size="large"], [data-reader-size="extra"]) {
+  --type-body: var(--reader-text);
+  --type-compact: var(--reader-text);
+  --type-lead: calc(var(--reader-text) + .125rem);
+}
+#main-content:is([data-reader-size="large"], [data-reader-size="extra"]) :is(
+  .detail-copy p, .limit-card p, .decision-section p, .visual-values dd span, .source-note
+) { font-size: var(--reader-text); }
+#main-content.reader-spacing :is(p, li, .decision-step-copy strong, .example-steps strong, summary, dt, dd, td, th, .decision-map-cell) {
+  line-height: 2;
+}
+@media screen {
+  #main-content.reader-contrast {
+    --ink: #000;
+    --ink2: #000;
+    --ink3: #000;
+    --green: #003522;
+    --editorial-deep: #000;
+    --editorial-muted: #000;
+    --editorial-green: #003522;
+  }
+  #main-content.reader-contrast .article-head {
+    --field-forest: #000;
+    --field-light: #fff;
+    --field-secondary: #fff;
+  }
+  #main-content.reader-contrast :is(.article-body p, .visual-values, .brief-item p, .limit-card p, .detail-copy p) { color: #000; }
+  #main-content.reader-contrast .decision-section :is(p, h3) { color: #fff; }
+}
