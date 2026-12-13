@@ -2,8 +2,10 @@
   'use strict';
 
   const legacyKey = 'accessibleFinanceCashFlowV1';
-  const currency = currentEdition() === 'us' ? 'USD' : 'CAD';
-  const storageKey = legacyKey + ':' + currency;
+  const edition = currentEdition();
+  const currency = edition === 'us' ? 'USD' : 'CAD';
+  const storageKey = 'accessibleFinanceCashFlowV2:' + edition;
+  const previousEditionKey = legacyKey + ':' + currency;
   const maximumRows = 12;
   const expenseColors = ['#c8822a', '#3f7f66', '#526d96', '#8f6f55', '#7b8172', '#a45f52', '#607f87', '#9a7d3f', '#736b8e', '#6c7461', '#a06472', '#657c54'];
   const defaultPlan = {
@@ -36,6 +38,9 @@
     addExpense: document.getElementById('addExpense'),
     reset: document.getElementById('resetPlan'),
     notice: document.getElementById('cashFlowNotice'),
+    recovery: document.getElementById('cashFlowRecovery'),
+    copyOlder: document.getElementById('cashFlowRecover'),
+    warning: document.getElementById('budget-storage-warning'),
     chart: document.getElementById('sankeyChart'),
     chartFrame: document.getElementById('sankeyFrame'),
     chartEmpty: document.getElementById('chartEmpty'),
@@ -99,15 +104,29 @@
     };
   }
 
-  function loadSavedPlan() {
+  function readStored(key) {
     try {
-      // Older browsers may have a single plan. Only load it in its original
-      // currency, never silently reinterpret CAD as USD (or vice versa).
-      const saved = JSON.parse(window.localStorage.getItem(storageKey) ?? window.localStorage.getItem(legacyKey));
-      if ((saved?.currency || 'CAD') !== currency || !Array.isArray(saved?.income) || !Array.isArray(saved.expenses)) return null;
+      return window.localStorage.getItem(key);
+    } catch {
+      return undefined;
+    }
+  }
+
+  function readEdition() {
+    // A previous release already saved plans under :CAD and :USD. Only
+    // fall back to that edition's key, never to the shared budget.
+    const raw = readStored(storageKey);
+    return raw === null ? readStored(previousEditionKey) : raw;
+  }
+
+  function parsePlan(raw, expectedCurrency) {
+    try {
+      const saved = JSON.parse(raw);
+      if (!Array.isArray(saved?.income) || !Array.isArray(saved.expenses)) return null;
+      if (expectedCurrency && saved.currency !== expectedCurrency) return null;
       return {
         period: saved.period === 'annual' ? 'annual' : 'monthly',
-        currency,
+        currency: expectedCurrency,
         income: saved.income.slice(0, maximumRows).map((row, index) => validRow(row, 'income', index)),
         expenses: saved.expenses.slice(0, maximumRows).map((row, index) => validRow(row, 'expense', index)),
       };
@@ -116,7 +135,9 @@
     }
   }
 
-  let savedPlan = loadSavedPlan();
+  let storedEdition = readEdition();
+  let savedPlan = parsePlan(storedEdition, currency);
+  let olderPlan = parsePlan(readStored(legacyKey));
   let state = savedPlan || cloneDefaults();
   let moneyLanguage = document.documentElement.dataset.translationTarget || 'en';
   const sampleNames = {
@@ -190,15 +211,94 @@
     else if (chartLoadState === 'idle') loadChartLibraries();
   }
 
-  function saveState() {
-    const warning = document.getElementById('budget-storage-warning');
+  function saveState(next = state) {
+    // A stale tab, an unreadable save or a failed write must never let a
+    // recovery action replace the user's work.
+    elements.copyOlder.hidden = true;
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify(state));
-      warning.hidden = true;
+      const latest = readEdition();
+      if (latest === undefined) throw new Error('Storage unavailable');
+      if (latest !== storedEdition || (latest !== null && !savedPlan)) {
+        elements.warning.textContent = text(
+          'This edition has a different saved budget. Reload to check it. Your changes here were not saved.',
+          '此版本已有另一份预算。请重新加载查看。此页面上的更改未保存。',
+          'Un autre budget est enregistré pour cette édition. Rechargez la page pour le consulter. Vos modifications n’ont pas été enregistrées.');
+        elements.warning.hidden = false;
+        return false;
+      }
+      const serialized = JSON.stringify(next);
+      window.localStorage.setItem(storageKey, serialized);
+      storedEdition = serialized;
+      savedPlan = next;
+      elements.warning.hidden = true;
+      return true;
     } catch {
-      warning.hidden = false;
+      elements.warning.textContent = text(
+        'This browser could not save your budget. Keep this page open to keep working with your changes.',
+        '浏览器无法保存预算。请保持此页面打开，以便继续编辑。',
+        'Ce navigateur n’a pas pu enregistrer votre budget. Gardez cette page ouverte pour continuer à le modifier.');
+      elements.warning.hidden = false;
+      return false;
     }
   }
+
+  function renderRecovery() {
+    elements.recovery.hidden = !olderPlan;
+    if (!olderPlan) return;
+    // The last edition to open the shared save could have changed its
+    // currency label. Show the original numbers without assigning a currency.
+    const period = olderPlan.period === 'annual'
+      ? text('Annual', '年度', 'Annuel') : text('Monthly', '每月', 'Mensuel');
+    elements.recovery.querySelector('summary').textContent =
+      text('View older budget', '查看旧预算', 'Voir l’ancien budget') + ' · ' + period;
+    document.getElementById('cashFlowRecoveryCopy').textContent = text(
+      'The original currency is unknown. These amounts are unchanged. Viewing them leaves your current budget intact.',
+      '原币种未知。金额未经换算。查看旧预算不会更改当前预算。',
+      'La devise d’origine est inconnue. Les montants sont inchangés. La consultation ne modifie pas votre budget actuel.');
+    const rows = document.getElementById('cashFlowOlderRows');
+    rows.replaceChildren();
+    const amount = new Intl.NumberFormat(locale(), { maximumFractionDigits: 20 });
+    for (const [label, items] of [
+      [text('Money in', '收入', 'Revenus'), olderPlan.income],
+      [text('Money out', '支出', 'Sorties'), olderPlan.expenses],
+    ]) {
+      const title = document.createElement('strong');
+      title.textContent = label;
+      const list = document.createElement('dl');
+      for (const row of items) {
+        const name = document.createElement('dt');
+        name.textContent = row.name || label;
+        const value = document.createElement('dd');
+        value.textContent = amount.format(row.amount);
+        list.append(name, value);
+      }
+      rows.append(title, list);
+    }
+    elements.copyOlder.hidden = storedEdition !== null || !elements.warning.hidden;
+    elements.copyOlder.textContent = text(
+      `Copy older budget into ${currency} without conversion`,
+      `将旧预算复制到 ${currency} 版本，不换算金额`,
+      `Copier l’ancien budget en ${currency} sans conversion`);
+  }
+
+  elements.copyOlder.addEventListener('click', () => {
+    if (!olderPlan || storedEdition !== null || elements.copyOlder.hidden) return;
+    const copy = { ...JSON.parse(JSON.stringify(olderPlan)), currency };
+    if (!saveState(copy)) return;
+    state = copy;
+    document.querySelector(`input[name="period"][value="${state.period}"]`).checked = true;
+    renderAllRows();
+    updateOutputs(false);
+    elements.recovery.open = false;
+    (elements.incomeRows.querySelector('input') || elements.addIncome).focus();
+    elements.notice.textContent = text('Older budget copied. No amounts were converted.', '已复制旧预算，金额未换算。', 'Ancien budget copié sans conversion des montants.');
+  });
+
+  window.addEventListener('storage', event => {
+    if (event.key && event.key !== legacyKey) return;
+    olderPlan = parsePlan(readStored(legacyKey));
+    renderRecovery();
+  });
 
   function escapeHtml(value) {
     return String(value)
@@ -824,8 +924,10 @@
       if (event.key === 'Escape') finishTransfer(false);
     });
     window.addEventListener('storage', event => {
-      if (!transfer || (event.key && event.key !== storageKey && event.key !== legacyKey)) return;
-      savedPlan = loadSavedPlan();
+      if (!transfer || (event.key && event.key !== storageKey && event.key !== previousEditionKey)) return;
+      storedEdition = readEdition();
+      savedPlan = parsePlan(storedEdition, currency);
+      renderRecovery();
       state = savedPlan || cloneDefaults();
       document.querySelector(`input[name="period"][value="${state.period}"]`).checked = true;
       renderAllRows();
@@ -855,6 +957,7 @@
     refreshMoney();
   });
   function renderLanguage() {
+    renderRecovery();
     for (const { node, english, chinese } of mapMessages) node.textContent = text(english, chinese);
     elements.notice.textContent = '';
   }

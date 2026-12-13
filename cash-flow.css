@@ -102,6 +102,26 @@
   overflow-wrap: anywhere;
 }
 #budget-storage-warning { border-inline-start-color: #9f3f38; }
+#cashFlowRecovery {
+  grid-column: 1 / -1;
+  margin-block: 1rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--tool-line);
+  border-radius: var(--tool-radius);
+  background: var(--tool-surface);
+  overflow-wrap: anywhere;
+}
+#cashFlowRecovery[open] { padding-block-end: 1rem; }
+#cashFlowOlderRows dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: .25rem 1rem;
+  margin: .35rem 0 .75rem;
+  font: 400 1rem/1.5 var(--sans);
+}
+#cashFlowOlderRows dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+#cashFlowRecover { max-width: 100%; white-space: normal; }
+#cashFlowRecover[hidden], #cashFlowRecovery[hidden] { display: none; }
 #review-budget h3 { font: 400 clamp(1.8rem, 3vw, 2.5rem)/1.1 var(--serif); }
 #review-budget dl {
   display: grid;

@@ -35,6 +35,41 @@ for (const [edition, currency, home] of [['ca', 'CAD', '/'], ['us', 'USD', '/us/
   });
 }
 
+test('an older budget stays readable without replacing either edition after edits and a reset', async ({ page }) => {
+  await page.goto('/cash-flow?edition=ca');
+  const original = JSON.stringify({
+    currency: 'USD', period: 'annual', income: [{ name: 'Example wages', amount: 60789.45 }],
+    expenses: [{ name: 'Example rent', amount: 16321.05 }],
+  });
+  await page.evaluate(plan => localStorage.setItem('accessibleFinanceCashFlowV1', plan), original);
+  await page.reload();
+  const first = page.locator('#income-amount-0');
+  const view = page.getByText('View older budget', { exact: false });
+  const snapshot = () => page.evaluate(() => Object.fromEntries(
+    Object.entries(localStorage).filter(([key]) => key.startsWith('accessibleFinanceCashFlow')),
+  ));
+  await expect(first).toHaveValue('4500');
+  await first.fill('5021.25');
+  await expect(view).toBeVisible();
+  await page.goto('/cash-flow?edition=us');
+  await expect(first).toHaveValue('4500');
+  await page.locator('#resetPlan').click();
+  await expect(view).toBeVisible();
+  const before = await snapshot();
+  expect(before.accessibleFinanceCashFlowV1).toBe(original);
+  for (const [edition, value] of [['ca', '5021.25'], ['us', '4500']]) {
+    await page.goto('/cash-flow?edition=' + edition);
+    await view.press('Enter');
+    await expect(page.locator('#cashFlowRecovery')).toContainText('Annual');
+    await expect(page.getByText('60,789.45', { exact: true })).toBeVisible();
+    await expect(page.getByText('16,321.05', { exact: true })).toBeVisible();
+    await expect(page.locator('#cashFlowRecover')).toBeHidden();
+    await expect(first).toHaveValue(value);
+    expect(await snapshot()).toEqual(before);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
 test('review leaves an existing budget unchanged until explicit replacement', async ({ page }) => {
   await page.goto('/cash-flow.html?edition=ca');
   await page.locator('#income-amount-0').fill('5656');
