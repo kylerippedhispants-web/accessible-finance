@@ -27,8 +27,8 @@ function estimateManitoba(income: number) {
 describe('2026 Manitoba bracket tax before credits', () => {
   it.each([
     [47000, '24.8%'],
-    [47001, '26.8%'],
-    [100000, '33.3%'],
+    [47001, '26.75%'],
+    [100000, '33.25%'],
     [100001, '37.9%'],
   ] as const)('shows the combined marginal rate at $%i', (income, rate) => {
     const page = estimateManitoba(income);

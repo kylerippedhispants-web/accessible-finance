@@ -455,7 +455,7 @@ footer.site-footer { background: var(--ink); color: var(--bg); padding: 100px 40
             <tbody id="breakdownRows" data-calculator-copy></tbody>
           </table>
         </div>
-        <p class="source-note">Sources: <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html" target="_blank" rel="noopener noreferrer">CRA 2026 federal and provincial/territorial brackets</a>, <a href="https://budget.canada.ca/2025/report-rapport/anx1-en.html" target="_blank" rel="noopener noreferrer">Budget 2025 cancellation of the proposed capital-gains inclusion-rate increase</a>, <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses.html" target="_blank" rel="noopener noreferrer">CRA capital-gain calculation guidance</a>, <a href="https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/" target="_blank" rel="noopener noreferrer">Revenu Quebec 2026 rates</a>, <a href="https://www.canada.ca/en/department-finance/programs/federal-transfers/quebec-abatement.html" target="_blank" rel="noopener noreferrer">Quebec abatement</a>, and <a href="https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html" target="_blank" rel="noopener noreferrer">CRA RRSP and TFSA dollar limits</a>.</p>
+        <p class="source-note">Sources: <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html" target="_blank" rel="noopener noreferrer">CRA 2026 federal and provincial/territorial brackets</a>, <a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4032-payroll-deductions-tables/t4032mb-jan/t4032mb-january-general-information.html" target="_blank" rel="noopener noreferrer">Manitoba (2026)</a>, <a href="https://budget.canada.ca/2025/report-rapport/anx1-en.html" target="_blank" rel="noopener noreferrer">Budget 2025 cancellation of the proposed capital-gains inclusion-rate increase</a>, <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses.html" target="_blank" rel="noopener noreferrer">CRA capital-gain calculation guidance</a>, <a href="https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/" target="_blank" rel="noopener noreferrer">Revenu Quebec 2026 rates</a>, <a href="https://www.canada.ca/en/department-finance/programs/federal-transfers/quebec-abatement.html" target="_blank" rel="noopener noreferrer">Quebec abatement</a>, and <a href="https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html" target="_blank" rel="noopener noreferrer">CRA RRSP and TFSA dollar limits</a>.</p>
       </section>
     </div>
   </section>
@@ -666,14 +666,17 @@ function formatForLanguage(language) {
     currencyDisplay: language === 'en' ? 'symbol' : 'code',
   });
 }
-function percentForLanguage(language) {
+function percentForLanguage(language, maximumFractionDigits = 1) {
   return new Intl.NumberFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
-    style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1,
+    style: 'percent', minimumFractionDigits: 1, maximumFractionDigits,
   });
 }
 let calculatorLanguage = 'en';
 let moneyFormatter = formatForLanguage(calculatorLanguage);
 let percentFormatter = percentForLanguage(calculatorLanguage);
+// Statutory rates use up to two decimals. Quebec's federal abatement
+// can bring the combined marginal rate to four (e.g. 36.1175%).
+let rateFormatter = percentForLanguage(calculatorLanguage, 4);
 function taxCopy(en, zh, fr) {
   if (calculatorLanguage === 'zh-CN') return zh;
   if (calculatorLanguage === 'fr') return fr ?? window.afFrench?.[en] ?? en;
@@ -683,6 +686,7 @@ document.addEventListener('af:languagechange', ({ detail: { language } }) => {
   calculatorLanguage = language;
   moneyFormatter = formatForLanguage(language);
   percentFormatter = percentForLanguage(language);
+  rateFormatter = percentForLanguage(language, 4);
   document.querySelector('#taxForm [type="submit"]').textContent = taxCopy('Estimate', '估算', 'Estimer');
   document.querySelectorAll('[data-cad-example]').forEach(example => {
     example.textContent = language === 'fr'
@@ -692,12 +696,19 @@ document.addEventListener('af:languagechange', ({ detail: { language } }) => {
   updateCalculator();
 });
 
-function bracketTax(income, brackets) {
+// Keep half-cents from the capital gain inclusion and rates in basis points.
+// Adding in integer units avoids turning an exact $0.50 into $0.499999…
+// before the final whole-dollar display.
+const INCOME_SCALE = 1000;
+const RATE_SCALE = 10000;
+const TAX_SCALE = INCOME_SCALE * RATE_SCALE;
+
+function bracketTaxUnits(income, brackets) {
   let lower = 0;
   let tax = 0;
   brackets.forEach((bracket) => {
     const taxableSlice = Math.max(0, Math.min(income, bracket.upTo) - lower);
-    tax += taxableSlice * bracket.rate;
+    tax += Math.round(taxableSlice * INCOME_SCALE) * Math.round(bracket.rate * RATE_SCALE);
     lower = bracket.upTo;
   });
   return tax;
@@ -715,11 +726,11 @@ function rateRange(income, brackets) {
     if (item === bracket) break;
     lower = item.upTo;
   }
-  const rate = percentFormatter.format(bracket.rate);
+  const rate = rateFormatter.format(bracket.rate);
   const from = moneyFormatter.format(lower);
   const upper = Number.isFinite(bracket.upTo) ? moneyFormatter.format(bracket.upTo) : '';
   return taxCopy(
-    `${rate} on income over ${from} up to ${upper || 'unlimited'}`,
+    `${rate} on income over ${from}${upper ? ' up to ' + upper : ''}`,
     upper ? `超过 ${from} 且不超过 ${upper} 的部分按 ${rate} 计税` : `超过 ${from} 的部分按 ${rate} 计税`,
     `${rate} sur la part du revenu qui dépasse ${from}${upper ? ' et ne dépasse pas ' + upper : ''}`,
   );
@@ -736,12 +747,17 @@ function getMoneyInput(id) {
 }
 
 function calculateTax(income, province) {
-  const baseFederal = bracketTax(income, FEDERAL_BRACKETS);
-  const abatement = province.abatement ? baseFederal * province.abatement : 0;
-  const federal = Math.max(0, baseFederal - abatement);
-  const provincial = bracketTax(income, province.brackets);
-  const total = federal + provincial;
-  return { baseFederal, abatement, federal, provincial, total };
+  const baseFederal = bracketTaxUnits(income, FEDERAL_BRACKETS);
+  const abatement = baseFederal * (province.abatement || 0);
+  const federal = baseFederal - abatement;
+  const provincial = bracketTaxUnits(income, province.brackets);
+  return {
+    baseFederal: baseFederal / TAX_SCALE,
+    abatement: abatement / TAX_SCALE,
+    federal: federal / TAX_SCALE,
+    provincial: provincial / TAX_SCALE,
+    total: (federal + provincial) / TAX_SCALE,
+  };
 }
 
 const chineseProvinceNames = {
@@ -803,7 +819,7 @@ function updateCalculator() {
   document.getElementById('rrspSavings').textContent = moneyFormatter.format(rrspSavings);
   document.getElementById('tfsaValue').textContent = moneyFormatter.format(tfsa);
   document.getElementById('averageRate').textContent = percentFormatter.format(average);
-  document.getElementById('marginalRate').textContent = percentFormatter.format(marginal);
+  document.getElementById('marginalRate').textContent = rateFormatter.format(marginal);
   document.getElementById('abatementValue').textContent = province.abatement ? `-${moneyFormatter.format(abatement)}` : moneyFormatter.format(0);
   document.getElementById('federalBar').style.width = `${federalShare}%`;
   document.getElementById('provincialBar').style.width = `${provinceShare}%`;
