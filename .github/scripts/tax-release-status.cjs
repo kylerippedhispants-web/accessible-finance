@@ -9,21 +9,35 @@ function calculator(html) {
   return script[0];
 }
 
-const fromGit = sha => calculator(execFileSync('git', ['show', sha + ':tax-calculator.html'], { encoding: 'utf8' }));
-const previous = fromGit('b6d1d5284197539fb206af54c7c92b28e519429b');
-const release = fromGit('258e59ddb8bb7483c0cf8ec27cdd1a43127b636a');
-assert.notEqual(release, previous);
+function revision(sha) {
+  const read = path => execFileSync('git', ['show', sha + ':' + path], { encoding: 'utf8' }).replaceAll('\r', '').trim();
+  return { tax: calculator(read('tax-calculator.html')), cover: read('clarity-home-editorial.css') };
+}
 
-async function check() {
-  const response = await fetch('https://accessible-finance.com/tax-calculator', {
+const previous = revision('b6d1d5284197539fb206af54c7c92b28e519429b');
+const release = revision('8e9bb8a0a445662f63e97be2329e84af8c66ce17');
+assert.notEqual(release.tax, previous.tax);
+assert.notEqual(release.cover, previous.cover);
+
+async function fetchText(path) {
+  const response = await fetch('https://accessible-finance.com' + path, {
     headers: { 'Cache-Control': 'no-cache' },
     signal: AbortSignal.timeout(15000),
   });
   assert.equal(response.status, 200);
-  const live = calculator(await response.text());
-  if (live === release) return 'current';
-  if (live === previous) return 'previous';
-  throw new Error('Unrecognized public calculator. Check the deployed revision before proceeding.');
+  return (await response.text()).replaceAll('\r', '').trim();
+}
+
+async function check() {
+  // Canada inlines the cover stylesheet. The US homepage links it separately.
+  const [taxPage, home, css] = await Promise.all([
+    fetchText('/tax-calculator'), fetchText('/'), fetchText('/clarity-home-editorial.css'),
+  ]);
+  const tax = calculator(taxPage);
+  assert.ok([release.tax, previous.tax].includes(tax), 'Unrecognized public calculator');
+  assert.ok([release.cover, previous.cover].includes(css), 'Unrecognized public cover stylesheet');
+  assert.ok(home.includes(release.cover) || home.includes(previous.cover), 'Unrecognized Canadian cover');
+  return tax === release.tax && css === release.cover && home.includes(release.cover) ? 'current' : 'previous';
 }
 
 async function main() {
@@ -36,7 +50,7 @@ async function main() {
         console.log(version);
         return;
       }
-      console.error('Waiting for Netlify to publish the updated calculator.');
+      console.error('Waiting for Netlify to publish the calculator and mobile ribbon fixes.');
     } catch (error) {
       if (Date.now() >= deadline) throw error;
       console.error(error.message);

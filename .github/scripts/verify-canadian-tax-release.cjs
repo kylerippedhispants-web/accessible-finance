@@ -113,6 +113,46 @@ async function verify(page, base) {
   assert.ok(await fits(), 'French mobile layout overflow');
 }
 
+async function verifyMobileRibbon(page, base) {
+  for (const [path, target] of [
+    ['/', /\/start-here(?:\.html)?#investing$/],
+    ['/us/index.html', /\/us\/fire(?:\.html)?#fire-planner$/],
+  ]) {
+    const response = await page.goto(base + path, { waitUntil: 'domcontentloaded' });
+    assert.equal(response.status(), 200);
+    const links = page.locator('.af-ribbon-link');
+    assert.equal(await links.count(), 3, path);
+    const highlights = await links.evaluateAll(items => items.map(link => {
+      const style = getComputedStyle(link);
+      return [style.backgroundColor, style.getPropertyValue('-webkit-tap-highlight-color')];
+    }));
+    for (const [background, highlight] of highlights) {
+      assert.equal(background, 'rgba(0, 0, 0, 0)', 'Ribbon column background on ' + path);
+      assert.equal(highlight, 'rgba(0, 0, 0, 0)', 'Full-height tap highlight on ' + path);
+    }
+    await page.locator('[data-ribbon-topic="investing"] .af-ribbon-marker').tap();
+    await page.waitForURL(target);
+    assert.equal(new URL(page.url()).origin, base);
+    console.log('PASS: transparent mobile ribbon links and Investing navigation on ' + path);
+  }
+}
+
+async function checkPage(browser, base, options, check) {
+  const context = await browser.newContext({ locale: 'en-CA', serviceWorkers: 'block', ...options });
+  try {
+    await context.addInitScript(() => localStorage.setItem('af-wealthsimple-referral-dismissed', '1'));
+    await context.route('**/*', route => new URL(route.request().url()).origin === base
+      ? route.continue() : route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await check(page, base);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+}
+
 async function run() {
   const channel = process.platform === 'win32' && process.env.PLAYWRIGHT_CHANNEL === 'msedge' ? 'msedge' : undefined;
   const browser = await chromium.launch({ channel });
@@ -130,15 +170,8 @@ async function run() {
       });
       base = 'http://127.0.0.1:4249';
     }
-    const context = await browser.newContext({ locale: 'en-CA', serviceWorkers: 'block' });
-    await context.addInitScript(() => localStorage.setItem('af-wealthsimple-referral-dismissed', '1'));
-    await context.route('**/*', route => new URL(route.request().url()).origin === base
-      ? route.continue() : route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
-    const page = await context.newPage();
-    const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    await verify(page, base);
-    assert.deepEqual(errors, []);
+    await checkPage(browser, base, { hasTouch: true, isMobile: true, viewport: { width: 414, height: 930 } }, verifyMobileRibbon);
+    await checkPage(browser, base, {}, verify);
     console.log('PASS: 430 fictional cases, 13 jurisdictions, English and French, desktop and mobile.');
   } finally {
     if (server) server.kill();
