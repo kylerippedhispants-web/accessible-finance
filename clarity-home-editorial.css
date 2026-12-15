@@ -219,7 +219,7 @@ html.af-clarity .af-home .af-hero-art {
     animation: af-cover-pin 400ms var(--af-ease) var(--pin-arrival);
   }
   .af-ribbon-arrow { transition: translate var(--af-fast) var(--af-ease); }
-  .af-ribbon-link:is(:hover, :focus-visible) .af-ribbon-arrow { translate: 2px -2px; }
+  .af-ribbon-link:is([data-ribbon-engaged], :focus-visible, :active) .af-ribbon-arrow { translate: 2px -2px; }
 }
 @keyframes af-cover-rule { from { transform: scaleX(.12); } to { transform: none; } }
 @keyframes af-cover-line {
@@ -306,6 +306,8 @@ html.af-clarity .af-home .af-hero-art {
 .af-ribbon-link {
   --pin-top: 55%;
   --pin-arrival: calc(var(--light-travel) * .16);
+  /* Each hit area spans the photo's height. Show the press on its label only. */
+  -webkit-tap-highlight-color: transparent;
   position: relative;
   display: grid;
   grid-template-rows: var(--pin-top) 1fr;
@@ -376,9 +378,16 @@ html.af-clarity .af-home .af-hero-art {
   --marker-width: min(100%, 12.5rem);
 }
 .af-ribbon-arrow { grid-column: 2; grid-row: 1; align-self: center; }
-.af-ribbon-link:is(:hover, :focus-visible, :active, [data-ribbon-engaged]) .af-ribbon-marker {
+.af-ribbon-link:is(:focus-visible, :active, [data-ribbon-engaged]) .af-ribbon-marker {
   background: var(--home-forest);
   color: var(--home-cream);
+}
+.af-ribbon-link:active .af-ribbon-marker { transition-duration: 0s; }
+@media (hover: hover) and (pointer: fine) {
+  .af-ribbon-link:hover .af-ribbon-marker {
+    background: var(--home-forest);
+    color: var(--home-cream);
+  }
 }
 html.af-clarity .af-ribbon-link:focus-visible { outline: none; }
 .af-ribbon-link:focus-visible .af-ribbon-marker {

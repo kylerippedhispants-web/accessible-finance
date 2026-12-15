@@ -199,6 +199,27 @@ test('following a section link skips the intro even when scrolling back to the c
 test.describe('touchscreen', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
+  for (const [path, destination] of [
+    ['/', /\/start-here(?:\.html)?#investing$/],
+    ['/us/index.html', /\/us\/fire(?:\.html)?#fire-planner$/],
+  ] as const) {
+    test('ribbon taps leave the photo clear on ' + path, async ({ page }) => {
+      await page.goto(path);
+      const links = page.locator('.af-ribbon-link');
+      await expect(links).toHaveCount(3);
+      const tapHighlight = await page.evaluate(() => CSS.supports('-webkit-tap-highlight-color', 'transparent'));
+      for (const link of await links.all()) {
+        await expect(link).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+        if (tapHighlight) {
+          await expect(link).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)');
+          await expect(link.locator('.af-ribbon-marker')).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)');
+        }
+      }
+      await page.locator('[data-ribbon-topic="investing"] .af-ribbon-marker').tap();
+      await expect(page).toHaveURL(destination);
+    });
+  }
+
   test('a short viewport plays the artwork when it scrolls into view', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 360 });
     await page.goto('/');
