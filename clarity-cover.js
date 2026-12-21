@@ -1,222 +1,174 @@
 (() => {
-  const hero = document.querySelector('.af-home-hero');
-  const art = hero.querySelector('.af-hero-art');
-  const image = art.querySelector(':scope > img');
-  const fold = art.querySelector('#af-ribbon-fold');
-  const sweep = art.querySelector('.af-fold-sweep');
-  const offer = document.getElementById('wealthsimple-referral');
+  'use strict';
+
+  const cover = document.querySelector('.af-cover-index');
+  const hero = cover.querySelector('.af-home-hero');
+  const header = document.querySelector('.site-nav');
+  const menu = cover.querySelector('.af-jump');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-  const hover = matchMedia('(any-hover: hover) and (any-pointer: fine)');
-  // Fractions of the photographed edge: lower loop, upright fold, upper arch.
-  const folds = { spending: [.02, .43], saving: [.43, .69], investing: [.69, .98] };
-  let frame = 0;
-  let lens;
-  let pointerInside = false;
-  let activeLink;
-  let sweepAnimation;
-  let foldLength = 0;
-  let pointerX = 0;
-  let pointerY = 0;
-  const introEvents = new AbortController();
-  let artVisibility;
+  const gallery = cover.querySelector('.af-gallery');
+  const photos = cover.querySelector('.af-frames');
+  const heading = cover.querySelector('#home-title');
+  const stories = [...cover.querySelectorAll('.af-story')];
+  const notice = cover.querySelector('.af-cover-notice');
+  const frames = ['coast', 'surf', 'summit'];
+  const first = photos.querySelector('img');
+  let current = 0;
+  let requested = 0;
+  let gesture;
 
-  function finishIntro() {
-    artVisibility?.disconnect();
-    introEvents.abort();
+  function syncHeader() {
+    header.classList.toggle('af-at-top', window.scrollY < 6);
   }
+  syncHeader();
+  window.addEventListener('scroll', syncHeader, { passive: true });
 
-  async function playIntro() {
-    const { signal } = introEvents;
-    if (!motion.matches || location.hash || signal.aborted) return;
-    if (document.hidden) {
-      document.addEventListener('visibilitychange', playIntro, { once: true, signal });
-      return;
-    }
-    hero.classList.add('af-hero-enter');
-
-    // The reflection belongs to the photograph. Let text and links paint first.
-    try {
-      await image.decode();
-    } catch {
-      finishIntro();
-      return;
-    }
-    if (signal.aborted) return;
-    let inView = false;
-    function revealArtwork() {
-      if (!inView || document.hidden || signal.aborted) return;
-      art.classList.add('af-art-enter');
-      finishIntro();
-    }
-    artVisibility = new IntersectionObserver(([entry]) => {
-      inView = entry.intersectionRatio >= .25;
-      revealArtwork();
-    }, { threshold: .25 });
-    artVisibility.observe(art);
-    document.addEventListener('visibilitychange', revealArtwork, { signal });
-  }
-
-  function showTopic(link, fraction = .5) {
-    const changed = link !== activeLink;
-    if (changed) {
-      sweepAnimation?.cancel();
-      activeLink?.removeAttribute('data-ribbon-engaged');
-      activeLink = link;
-      link?.setAttribute('data-ribbon-engaged', '');
-    }
-    if (!link || !motion.matches) {
-      delete art.dataset.ribbonActive;
-      return;
-    }
-    const topic = link.dataset.ribbonTopic;
-    const [start, end] = folds[topic];
-    if (changed) {
-      sweepAnimation = sweep.animate([
-        { strokeDashoffset: String(-start), opacity: 0 },
-        { opacity: 1, offset: .18 },
-        { opacity: .9, offset: .65 },
-        { strokeDashoffset: String(-end), opacity: 0 },
-      ], { duration: 1100, iterations: 2, easing: 'ease-in-out' });
-    }
-    if (art.dataset.ribbonActive !== topic) art.dataset.ribbonActive = topic;
-    const position = start + (end - start) * fraction;
-    art.style.setProperty('--ribbon-position', position.toFixed(4));
-    return position;
-  }
-
-  function clearPointer(nextLink) {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    pointerInside = false;
-    art.classList.remove('af-art-following');
-    showTopic(nextLink);
-  }
-
-  function resetPointer() {
-    clearPointer(null);
-  }
-
-  function releasePointer() {
-    clearPointer(document.hasFocus() ? art.querySelector('[data-ribbon-topic]:focus-visible') : null);
-  }
-
-  function paintPointer() {
-    frame = 0;
-    const rect = art.getBoundingClientRect();
-    const x = pointerX - rect.left;
-    const y = pointerY - rect.top;
-    const target = document.elementFromPoint(pointerX, pointerY);
-    if (!art.contains(target) || !rect.width || !rect.height) {
-      releasePointer();
-      return;
-    }
-    const pointerLink = target.closest('[data-ribbon-topic]');
-    const overMarker = Boolean(target.closest('.af-ribbon-marker'));
-    let position;
-    if (pointerLink) {
-      const bounds = pointerLink.getBoundingClientRect();
-      const along = (pointerX - bounds.left) / bounds.width;
-      const height = 1 - y / rect.height;
-      position = showTopic(pointerLink, Math.max(0, Math.min(1, along * .8 + height * .2)));
-    } else {
-      showTopic(null);
-    }
-    if (!motion.matches) return;
-    if (!lens) {
-      lens = document.createElement('span');
-      lens.className = 'af-ribbon-loupe';
-      lens.setAttribute('aria-hidden', 'true');
-      // Reuse the responsive image so the magnified crop also follows changes in viewport size.
-      const detail = image.cloneNode(false);
-      detail.removeAttribute('fetchpriority');
-      const glass = document.createElement('span');
-      glass.className = 'af-loupe-scene';
-      glass.append(detail);
-      lens.append(glass);
-      image.after(lens);
-    }
-    let sampleX = x;
-    let sampleY = y;
-    if (position !== undefined) {
-      // Inspect the lit fold even when the pointer is over the space inside a loop.
-      foldLength ||= fold.getTotalLength();
-      const point = fold.getPointAtLength(position * foldLength);
-      const source = fold.ownerSVGElement.viewBox.baseVal;
-      const scale = Math.max(rect.width / source.width, rect.height / source.height);
-      const [alignX, alignY] = getComputedStyle(image).objectPosition.split(' ').map(percent => parseFloat(percent) / 100);
-      sampleX = point.x * scale + (rect.width - source.width * scale) * alignX;
-      sampleY = point.y * scale + (rect.height - source.height * scale) * alignY;
-    }
-    art.style.setProperty('--sample-x', -sampleX + 'px');
-    art.style.setProperty('--sample-y', -sampleY + 'px');
-    lens.style.setProperty('--scene-width', rect.width + 'px');
-    lens.style.setProperty('--scene-height', rect.height + 'px');
-    // Give the expanded topic card some space around the cursor.
-    const offsetY = overMarker ? (y < rect.height / 2 ? 1 : -1) * Math.min(76, rect.height * .17) : 0;
-    art.style.setProperty('--lens-x', x + 'px');
-    art.style.setProperty('--lens-y', y + offsetY + 'px');
-    const dx = 2 * x / rect.width - 1;
-    const dy = 2 * y / rect.height - 1;
-    art.style.setProperty('--drift-x', (-dx * 2.2).toFixed(2) + '%');
-    art.style.setProperty('--drift-y', (-dy * 1.8).toFixed(2) + '%');
-    art.style.setProperty('--ribbon-tilt', `${dy.toFixed(3)} ${(-dx).toFixed(3)} 0 ${(Math.hypot(dx, dy) * 3.5).toFixed(2)}deg`);
-    art.classList.add('af-art-following');
-  }
-
-  function trackPointer(event) {
-    if (!hover.matches || event.pointerType !== 'mouse') return;
-    pointerInside = true;
-    pointerX = event.clientX;
-    pointerY = event.clientY;
-    if (!frame) frame = requestAnimationFrame(paintPointer);
-  }
-
-  function refreshPointer() {
-    // Scrolling can move a different link under a stationary mouse.
-    if (pointerInside && !frame) frame = requestAnimationFrame(paintPointer);
-  }
-
-  function updateMotion() {
-    if (!motion.matches) {
-      finishIntro();
-      hero.classList.remove('af-hero-enter');
-      art.classList.remove('af-art-enter');
-    }
-    resetPointer();
-  }
-
-  motion.addEventListener('change', updateMotion);
-  hover.addEventListener('change', resetPointer);
-  art.addEventListener('pointermove', trackPointer, { passive: true });
-  art.addEventListener('pointerenter', trackPointer, { passive: true });
-  art.addEventListener('pointerleave', releasePointer);
-  art.addEventListener('pointercancel', resetPointer);
-  art.addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'mouse') resetPointer();
-  });
-  art.addEventListener('focusin', event => {
-    if (event.target.matches('[data-ribbon-topic]:focus-visible')) {
-      resetPointer();
-      showTopic(event.target);
-    }
-  });
-  art.addEventListener('focusout', resetPointer);
-  hero.addEventListener('keydown', () => {
-    if (art.classList.contains('af-art-following')) resetPointer();
-  });
-  window.addEventListener('blur', resetPointer);
-  window.addEventListener('scroll', refreshPointer, { passive: true });
-  window.addEventListener('resize', refreshPointer);
-  document.addEventListener('visibilitychange', resetPointer);
-
-  // The first-visit dialog resolves on DOMContentLoaded. Give the cover its
-  // entrance when the visitor can see it, and respect deep links into the page.
+  // Hold the one-time entrance until the first-visit dialog is out of the way.
   document.addEventListener('DOMContentLoaded', () => {
-    if (location.hash || !motion.matches) return;
-    const once = { once: true, signal: introEvents.signal };
-    window.addEventListener('hashchange', finishIntro, once);
-    window.addEventListener('pagehide', finishIntro, once);
-    if (offer?.open) offer.addEventListener('close', playIntro, once);
-    else playIntro();
+    const play = () => {
+      if (motion.matches && !location.hash && window.scrollY < 6) hero.classList.add('af-hero-enter');
+    };
+    const offer = document.getElementById('wealthsimple-referral');
+    if (offer?.open) offer.addEventListener('close', play, { once: true });
+    else play();
   }, { once: true });
+
+  // A page jump stays available with a native disclosure, even without JS.
+  const closeMenu = () => { menu.open = false; };
+  document.addEventListener('pointerdown', event => {
+    if (menu.open && !menu.contains(event.target)) closeMenu();
+  });
+  menu.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+  menu.addEventListener('focusout', event => {
+    if (event.relatedTarget && !menu.contains(event.relatedTarget)) closeMenu();
+  });
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.open) {
+      closeMenu();
+      menu.querySelector('summary').focus();
+    }
+  });
+  for (const link of cover.querySelectorAll('.af-ribbon-link')) {
+    link.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') link.setAttribute('data-intent', '');
+    });
+    link.addEventListener('pointerleave', () => link.removeAttribute('data-intent'));
+  }
+
+  // Load only the selected photograph. Keep the previous story fully usable
+  // throughout the download, including on a slow connection or a failed request.
+  const images = [first];
+  async function prepare(index) {
+    if (!images[index]) {
+      const img = new Image(first.width, first.height);
+      img.alt = '';
+      img.sizes = first.sizes;
+      img.srcset = first.srcset.replaceAll('cover-coast-', 'cover-' + frames[index] + '-');
+      img.src = first.src.replace('cover-coast-', 'cover-' + frames[index] + '-');
+      images[index] = img;
+    }
+    const photo = images[index];
+    await photo.decode();
+    return photo;
+  }
+
+  function stopMotion() {
+    hero.classList.remove('af-hero-enter');
+    for (const animation of hero.getAnimations({ subtree: true })) animation.cancel();
+    for (const img of images) img?.classList.remove('is-exiting');
+  }
+  motion.addEventListener('change', stopMotion);
+
+  function display(index, next, direction) {
+    stopMotion();
+    const old = images[current];
+    if (!next.isConnected) photos.append(next);
+    old.classList.remove('is-current');
+    next.classList.add('is-current');
+
+    // Keep real text nodes (and their translations) on every switch.
+    stories[current].prepend(heading.querySelector('[data-ending]'));
+    stories[current].hidden = true;
+    const ending = stories[index].querySelector('[data-ending]');
+    heading.append(ending);
+    stories[index].hidden = false;
+    current = index;
+    cover.dataset.frame = String(index);
+    cover.style.setProperty('--progress', (index + 1) / frames.length);
+    cover.querySelector('[data-current]').textContent = String(index + 1).padStart(2, '0');
+
+    if (motion.matches) {
+      old.classList.add('is-exiting');
+      const easing = 'cubic-bezier(.2,.78,.17,1)';
+      const reveal = direction > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)';
+      const animation = next.animate([
+        { clipPath: reveal, transform: 'scale(1.045)' },
+        { clipPath: 'inset(0 0 0 0)', transform: 'scale(1)' },
+      ], { duration: 850, easing });
+      animation.onfinish = () => old.classList.remove('is-exiting');
+      ending.animate([
+        { opacity: 0, transform: 'translateY(' + direction * .28 + 'em)', clipPath: 'inset(-20% -10% 38%)' },
+        { opacity: 1, transform: 'none', clipPath: 'inset(-20% -10% -40%)' },
+      ], { duration: 520, easing });
+      stories[index].animate([{ opacity: 0, transform: 'translateY(9px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 420, delay: 95, easing, fill: 'backwards' });
+    }
+  }
+
+  async function step(direction) {
+    requested = (requested + direction + frames.length) % frames.length;
+    const index = requested;
+    notice.textContent = '';
+    if (index === current) {
+      gallery.removeAttribute('aria-busy');
+      return;
+    }
+    gallery.setAttribute('aria-busy', 'true');
+    let next;
+    try {
+      next = await prepare(index);
+    } catch {
+      images[index] = null;
+      if (requested === index) {
+        requested = current;
+        gallery.removeAttribute('aria-busy');
+        notice.textContent = document.documentElement.lang.startsWith('fr')
+          ? 'Impossible de charger cette photo. Réessayez.' : 'Could not load this photo. Please try again.';
+      }
+      return;
+    }
+    if (requested !== index || current === index) return;
+    display(index, next, direction);
+    gallery.removeAttribute('aria-busy');
+  }
+
+  gallery.addEventListener('click', event => {
+    const button = event.target.closest('[data-step]');
+    if (button) step(Number(button.dataset.step));
+  });
+  gallery.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    step(event.key === 'ArrowRight' ? 1 : -1);
+  });
+  gallery.hidden = false;
+
+  // Horizontal swipes change the scene. Vertical swipes and pinch zoom stay native.
+  hero.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.pointerType !== 'touch' || event.target.closest('a,button')) {
+      gesture = null;
+      return;
+    }
+    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  hero.addEventListener('pointercancel', () => { gesture = null; });
+  hero.addEventListener('pointerup', event => {
+    if (gesture?.id !== event.pointerId) return;
+    const dx = event.clientX - gesture.x;
+    const dy = event.clientY - gesture.y;
+    gesture = null;
+    if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.75) step(dx < 0 ? 1 : -1);
+  });
 })();

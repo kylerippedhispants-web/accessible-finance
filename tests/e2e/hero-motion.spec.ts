@@ -17,67 +17,101 @@ test.beforeEach(async ({ context, baseURL, page }) => {
   });
 });
 
-test('the returning visitor sees the entrance and the ribbon follows and releases the pointer', async ({ page }) => {
+test('the first scene is immediate and later photos load only on request', async ({ page }) => {
+  const photos: string[] = [];
+  page.on('request', request => {
+    if (/\/assets\/cover-(coast|surf|summit)-/.test(request.url())) photos.push(request.url());
+  });
   await page.goto('/');
+  const heading = page.locator('#home-title');
+  const next = page.getByRole('button', { name: 'Next goal' });
   await expect(page.locator('.af-home-hero')).toHaveAttribute('data-observed-entrance', 'true');
-  const art = page.locator('.af-hero-art');
-  const image = art.locator(':scope > img');
-  await page.mouse.move(2, 2);
-  const restingPosition = await image.evaluate((node) => getComputedStyle(node).translate);
-  await art.locator('.af-ribbon-marker').last().hover();
-  await expect(art).toHaveClass(/\baf-art-following\b/);
-  const loupe = art.locator('.af-ribbon-loupe');
-  await expect(loupe).toHaveCSS('pointer-events', 'none');
-  await expect.poll(() => loupe.evaluate((node) => Number(getComputedStyle(node).opacity))).toBeGreaterThan(0);
-  await expect.poll(() => image.evaluate((node) => getComputedStyle(node).translate)).not.toBe(restingPosition);
-  await page.mouse.move(2, 2);
-  await expect(art).not.toHaveClass(/\baf-art-following\b/);
-  await expect.poll(() => image.evaluate((node) => getComputedStyle(node).translate)).toBe(restingPosition);
+  await expect(heading).toHaveText('Make room for living.');
+  expect(photos).toHaveLength(1);
+  expect(photos[0]).toContain('/cover-coast-');
 
-  await art.locator('.af-ribbon-marker').last().hover();
-  await expect(art).toHaveClass(/\baf-art-following\b/);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(art).not.toHaveClass(/\baf-art-following\b/);
-  await expect(art).not.toHaveAttribute('data-ribbon-active', /.+/);
-  await expect.poll(() => image.evaluate((node) => node.getAnimations().length)).toBe(0);
+  await next.press('Enter');
+  await expect(heading).toHaveAccessibleName('Make room for a break.');
+  await expect(next).toBeFocused();
+  await expect(page.locator('.af-frames img.is-current')).toHaveAttribute('src', /cover-surf-/);
+  await expect(page.locator('.af-home-hero').getByRole('link', { name: 'Plan my spending' })).toHaveAttribute('href', /cash-flow\.html\?edition=ca/);
+  await next.press('ArrowRight');
+  await expect(heading).toHaveText('Make room to grow.');
+  await expect(page.locator('.af-frames img.is-current')).toHaveAttribute('src', /cover-summit-/);
+  await expect(page.locator('.af-home-hero').getByRole('link', { name: 'Try the planner' })).toHaveAttribute('href', /fire\.html#fire-calculator$/);
+  await next.press('Space');
+  await expect(heading).toHaveText('Make room for living.');
+  await next.press('ArrowLeft');
+  await expect(heading).toHaveText('Make room to grow.');
+  await expect(page.locator('.af-frames .is-exiting')).toHaveCount(0);
+  await expect(page.locator('.af-frames .is-current')).toHaveCount(1);
+  expect(photos).toHaveLength(3);
 });
 
-test('moving across the ribbon reveals each destination and steers the highlight within a topic', async ({ page }) => {
+test('a late image response cannot replace a more recent choice', async ({ page }) => {
+  let release!: () => void;
+  const waiting = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/cover-surf-*.webp', async route => {
+    await waiting;
+    await route.continue();
+  });
   await page.goto('/');
-  const art = page.locator('.af-hero-art');
-  const light = art.locator('.af-ribbon-hover-light');
-  const spending = art.locator('[data-ribbon-topic="spending"]');
-  const box = await spending.boundingBox();
-  if (!box) throw new Error('Missing spending link bounds');
-  const y = box.y + box.height * .65;
-  const progress = () => art.evaluate(element =>
-    Number.parseFloat(getComputedStyle(element).getPropertyValue('--ribbon-position')));
-  await page.mouse.move(box.x + box.width * .2, y);
-  await expect(art).toHaveAttribute('data-ribbon-active', 'spending');
-  await expect.poll(() => light.evaluate(element => Number(getComputedStyle(element).opacity))).toBeGreaterThan(0);
-  const start = await progress();
-  await page.mouse.move(box.x + box.width * .8, y);
-  await expect.poll(async () => Math.abs(await progress() - start)).toBeGreaterThan(.002);
-  await expect(art).toHaveAttribute('data-ribbon-active', 'spending');
-
-  for (const topic of ['spending', 'saving', 'investing']) {
-    const link = art.locator(`[data-ribbon-topic="${topic}"]`);
-    await link.locator('strong').hover();
-    await expect(art).toHaveAttribute('data-ribbon-active', topic);
-    await expect(link.locator('.af-ribbon-preview')).toBeVisible();
-    await expect(link.locator('.af-ribbon-preview')).toHaveText(/\S/);
+  const next = page.getByRole('button', { name: 'Next goal' });
+  const request = page.waitForRequest(/cover-surf-/);
+  try {
+    await next.click();
+    await request;
+    await expect(page.locator('#home-title')).toHaveText('Make room for living.');
+    await next.click();
+    await expect(page.locator('#home-title')).toHaveText('Make room to grow.');
+  } finally {
+    release();
   }
-  await page.mouse.move(2, 2);
-  await expect(art).not.toHaveAttribute('data-ribbon-active', /.+/);
-  await expect.poll(() => light.evaluate(element => Number(getComputedStyle(element).opacity))).toBe(0);
-
-  await spending.hover();
-  await expect(art).toHaveAttribute('data-ribbon-active', 'spending');
-  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-  await expect(art).not.toHaveAttribute('data-ribbon-active', /.+/);
+  await (await request).response();
+  await expect(page.locator('.af-frames .is-exiting')).toHaveCount(0);
+  await expect(page.locator('#home-title')).toHaveText('Make room to grow.');
 });
 
-test('tabbing previews each ribbon topic and Enter follows the focused link', async ({ page }) => {
+test('a failed scene leaves the current links usable and supports retry', async ({ page }) => {
+  const route = '**/cover-surf-*.webp';
+  await page.route(route, intercepted => intercepted.abort());
+  await page.goto('/');
+  const next = page.getByRole('button', { name: 'Next goal' });
+  await next.click();
+  await expect(page.locator('.af-cover-notice')).toContainText('Please try again');
+  await expect(page.getByRole('link', { name: 'Find my starting point' })).toBeVisible();
+  await page.unroute(route);
+  await next.click();
+  await expect(page.locator('#home-title')).toHaveText('Make room for a break.');
+});
+
+test('a mouse previews a topic without changing the scene or starting navigation', async ({ page }) => {
+  await page.goto('/');
+  for (const link of await page.locator('.af-ribbon-link').all()) {
+    await link.hover();
+    await expect(link.locator('.af-ribbon-preview')).toHaveCSS('opacity', '1');
+    await expect(link.locator('.af-ribbon-action')).toHaveCSS('opacity', '0');
+    await page.mouse.move(2, 2);
+    await expect(link.locator('.af-ribbon-action')).toHaveCSS('opacity', '1');
+  }
+  await expect(page.locator('#home-title')).toHaveText('Make room for living.');
+});
+
+test('the page shortcuts support Escape and close after a jump', async ({ page }) => {
+  await page.goto('/');
+  const jump = page.locator('.af-jump summary');
+  await jump.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.af-jump a').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(jump).toBeFocused();
+  await jump.press('Enter');
+  await page.locator('.af-jump a[href="#glossary"]').press('Enter');
+  await expect(page.locator('#glossary')).toBeInViewport();
+  await expect(page.locator('.af-jump-list')).toBeHidden();
+});
+
+test('tabbing previews each topic and Enter follows the focused link', async ({ page }) => {
   await page.goto('/');
   const art = page.locator('.af-hero-art');
   await page.getByRole('link', { name: 'Browse the guides', exact: true }).first().focus();
@@ -85,7 +119,7 @@ test('tabbing previews each ribbon topic and Enter follows the focused link', as
     const link = art.locator(`[data-ribbon-topic="${topic}"]`);
     await page.keyboard.press('Tab');
     await expect(link).toBeFocused();
-    await expect(art).toHaveAttribute('data-ribbon-active', topic);
+    await expect(link.locator('.af-ribbon-preview')).toHaveCSS('opacity', '1');
     await expect(link.locator('.af-ribbon-preview')).toBeVisible();
     await expect(link).toHaveAccessibleDescription(await link.locator('.af-ribbon-preview').innerText());
   }
@@ -98,13 +132,14 @@ test('reduced motion keeps keyboard navigation available with a stationary hero'
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const hero = page.locator('.af-home-hero');
-  const art = hero.locator('.af-hero-art');
-  const image = art.locator(':scope > img');
-  const restingPosition = await image.evaluate((node) => getComputedStyle(node).translate);
-  await art.locator('.af-ribbon-marker').last().hover();
-  await expect(art).not.toHaveClass(/\baf-art-following\b/);
-  await expect(art).not.toHaveClass(/\baf-art-enter\b/);
-  await expect(image).toHaveCSS('translate', restingPosition);
+  const art = page.locator('.af-hero-art');
+  const next = page.getByRole('button', { name: 'Next goal' });
+  await next.click();
+  await expect(page.locator('#home-title')).toHaveText('Make room for a break.');
+  await expect(page.locator('.af-frames .is-exiting')).toHaveCount(0);
+  await expect(page.locator('.af-frames .is-current')).toHaveCSS('transform', 'none');
+  await page.getByRole('button', { name: 'Previous goal' }).click();
+  await expect(page.locator('#home-title')).toHaveText('Make room for living.');
   await expect(hero).not.toHaveAttribute('data-observed-entrance', 'true');
   await hero.getByRole('link', { name: 'Browse the guides' }).focus();
   await page.keyboard.press('Tab');
@@ -113,32 +148,8 @@ test('reduced motion keeps keyboard navigation available with a stationary hero'
   await expect(page.locator('#af-flow-title')).toBeInViewport();
 });
 
-test('the moving reflection follows the photograph crop on both sides of the layout change', async ({ page }) => {
-  await page.goto('/');
-  const art = page.locator('.af-hero-art');
-  await expect(art).toHaveClass(/af-art-enter/);
-  for (const width of [390, 833, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    const cropError = await art.evaluate(element => {
-      const photo = element.querySelector('img')!;
-      const frame = photo.getBoundingClientRect();
-      const trace = element.querySelector('.af-ribbon-light svg')!.getBoundingClientRect();
-      const scale = Math.max(frame.width / photo.naturalWidth, frame.height / photo.naturalHeight);
-      const cropWidth = photo.naturalWidth * scale;
-      const cropHeight = photo.naturalHeight * scale;
-      const [x, y] = getComputedStyle(photo).objectPosition.split(' ').map(value => parseFloat(value) / 100);
-      return Math.max(
-        Math.abs(trace.x - (frame.x + (frame.width - cropWidth) * x)),
-        Math.abs(trace.y - (frame.y + (frame.height - cropHeight) * y)),
-        Math.abs(trace.width - cropWidth), Math.abs(trace.height - cropHeight),
-      );
-    });
-    expect(cropError, `ribbon reflection at ${width}px`).toBeLessThan(1.5);
-  }
-});
-
 for (const path of ['/', '/us/index.html']) {
-  test('the two-line headline clears the paragraph and interactive ribbon on ' + path, async ({ page }) => {
+  test('the two-line headline clears the paragraph and topic links on ' + path, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
@@ -168,7 +179,7 @@ for (const path of ['/', '/us/index.html']) {
 test('text and links are ready while the photograph is loading', async ({ page }) => {
   let releaseImage!: () => void;
   const gate = new Promise<void>(resolve => { releaseImage = resolve; });
-  await page.route('**/editorial-hero*.webp', async route => {
+  await page.route('**/cover-coast-*.webp', async route => {
     await gate;
     await route.continue();
   });
@@ -176,14 +187,14 @@ test('text and links are ready while the photograph is loading', async ({ page }
   try {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.af-home-hero')).toHaveAttribute('data-observed-entrance', 'true');
-    await expect(art).not.toHaveClass(/\baf-art-enter\b/);
+    await expect(page.locator('.af-frames .is-current')).toBeAttached();
     const link = art.getByRole('link', { name: /Spending/ });
     await link.focus();
     await expect(link).toBeFocused();
   } finally {
     releaseImage();
   }
-  await expect(art).toHaveClass(/\baf-art-enter\b/);
+  await expect.poll(() => page.locator('.af-frames .is-current').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 });
 
 test('following a section link skips the intro even when scrolling back to the cover', async ({ page }) => {
@@ -193,7 +204,6 @@ test('following a section link skips the intro even when scrolling back to the c
   await art.scrollIntoViewIfNeeded();
   await expect(art).toBeInViewport();
   await expect(page.locator('.af-home-hero')).not.toHaveClass(/\baf-hero-enter\b/);
-  await expect(art).not.toHaveClass(/\baf-art-enter\b/);
 });
 
 test.describe('touchscreen', () => {
@@ -203,7 +213,7 @@ test.describe('touchscreen', () => {
     ['/', /\/start-here(?:\.html)?#investing$/],
     ['/us/index.html', /\/us\/fire(?:\.html)?#fire-planner$/],
   ] as const) {
-    test('ribbon taps leave the photo clear on ' + path, async ({ page }) => {
+    test('topic taps leave the photo clear on ' + path, async ({ page }) => {
       await page.goto(path);
       const links = page.locator('.af-ribbon-link');
       await expect(links).toHaveCount(3);
@@ -220,28 +230,52 @@ test.describe('touchscreen', () => {
     });
   }
 
-  test('a short viewport plays the artwork when it scrolls into view', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 360 });
+  test('an intentional horizontal swipe changes the goal, while scrolling leaves it alone', async ({ page }) => {
     await page.goto('/');
-    const art = page.locator('.af-hero-art');
-    await expect(art).not.toBeInViewport();
-    await expect(art).not.toHaveClass(/\baf-art-enter\b/);
-    await art.scrollIntoViewIfNeeded();
-    await expect(art).toHaveClass(/\baf-art-enter\b/);
+    const client = await page.context().newCDPSession(page);
+    async function swipe(dx: number, dy: number) {
+      await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 210, y: 400 }] });
+      for (let i = 1; i <= 5; i++) {
+        await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 210 + i * dx / 5, y: 400 + i * dy / 5 }] });
+      }
+      await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+    await swipe(-130, 10);
+    await expect(page.locator('#home-title')).toHaveText('Make room for a break.');
+    await swipe(120, 5);
+    await expect(page.locator('#home-title')).toHaveText('Make room for living.');
+    await swipe(5, -120);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await expect(page.locator('#home-title')).toHaveText('Make room for living.');
   });
 
-  test('the first tap opens a ribbon topic without activating the lens', async ({ page }) => {
+  for (const path of ['/', '/us/index.html']) {
+    test('French goals keep the controls stationary and the correct edition on ' + path, async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('accessibleFinanceLanguage', 'fr'));
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveAttribute('lang', 'fr-CA');
+      await page.evaluate(() => document.fonts.ready);
+      const next = page.getByRole('button', { name: 'Objectif suivant' });
+      const position = () => next.evaluate(node => Math.round(node.getBoundingClientRect().top));
+      const origin = await position();
+      await next.tap();
+      await expect(page.locator('#home-title')).toHaveText('Faites place au repos.');
+      expect(await position()).toBe(origin);
+      const destination = page.locator('.af-home-hero').getByRole('link', { name: 'Faire mon budget' });
+      await expect(destination).toHaveAttribute('href', new RegExp('edition=' + (path === '/' ? 'ca' : 'us') + '$'));
+      await next.tap();
+      await expect(page.locator('#home-title')).toHaveText('Faites place à l’avenir.');
+      expect(await position()).toBe(origin);
+      await next.tap();
+      await expect(page.locator('#home-title')).toHaveText('Faites place à la vie.');
+      expect(await position()).toBe(origin);
+    });
+  }
+
+  test('the first tap on Spending opens the chart', async ({ page }) => {
     await page.goto('/');
-    const art = page.locator('.af-hero-art');
-    await art.getByRole('link', { name: /Spending/ }).locator('strong').tap();
+    await page.locator('.af-hero-art').getByRole('link', { name: /Spending/ }).locator('strong').tap();
     await expect(page.locator('#af-flow-title')).toBeInViewport();
-    await expect(art).not.toHaveClass(/\baf-art-following\b/);
-    await expect(art).not.toHaveAttribute('data-ribbon-active', /.+/);
-    const activeLenses = await art.locator('.af-ribbon-loupe').evaluateAll((lenses) => lenses.filter((lens) => {
-      const style = getComputedStyle(lens);
-      return style.display !== 'none' && style.visibility === 'visible' && Number(style.opacity) > 0;
-    }).length);
-    expect(activeLenses).toBe(0);
   });
 });
 
@@ -254,12 +288,11 @@ test.describe('first visit', () => {
     const offer = page.getByRole('dialog', { name: 'New to Wealthsimple?' });
     await expect(offer).toBeVisible();
     await expect(hero).not.toHaveClass(/\baf-hero-enter\b/);
-    await expect(hero.locator('.af-hero-art')).not.toHaveClass(/\baf-art-enter\b/);
     await expect(hero).not.toHaveAttribute('data-observed-entrance', 'true');
     await offer.getByRole('button', { name: 'Continue to Accessible Finance' }).click();
     await expect(offer).toBeHidden();
     await expect(hero).toHaveAttribute('data-observed-entrance', 'true');
-    await expect(hero.locator('.af-hero-art')).toHaveClass(/\baf-art-enter\b/);
+    await expect(hero.locator('.af-frames img.is-current')).toBeVisible();
     await expect(hero.getByRole('heading', { level: 1 })).toBeFocused();
   });
 });

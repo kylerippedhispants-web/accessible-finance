@@ -62,7 +62,7 @@ for (const width of [320, 768, 1440]) {
       expect(typography, path).toMatchObject({
         loadedFamilies: ['Instrument Serif', 'Inter'],
         body: 'Inter',
-        heading: path === '/' ? 'Inter' : 'Instrument Serif',
+        heading: path === '/' || path === '/us/' ? 'Inter' : 'Instrument Serif',
         fitsViewport: true,
       });
       expect(typography.bodySize, path).toBeGreaterThanOrEqual(16);

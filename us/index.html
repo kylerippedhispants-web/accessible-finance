@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://accessible-finance.com/Logo.png">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#f7f5f0">
-<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/editorial-hero-768.webp 768w, /assets/editorial-hero.webp 1536w" imagesizes="(max-width: 720px) 100vw, 68vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/cover-coast-924.webp 924w, /assets/cover-coast-1344.webp 1344w, /assets/cover-coast-1816.webp 1816w" imagesizes="(max-width: 760px) 160vw, 100vw" fetchpriority="high">
 <link rel="preload" href="/assets/fonts/instrument-serif-normal-latin.5eb09b5ac0e2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/literata-normal-latin.9adbeac5b167.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts-00b70c3ea8c7.css">
@@ -39,7 +39,7 @@
 
 <nav class="site-nav">
   <a href="index.html" class="nav-logo" aria-label="Accessible Finance U.S. home">
-    <img src="../Logo-256.png" alt="" width="256" height="256" decoding="async">
+    <svg class="af-symbol" width="36" height="32" viewBox="0 0 36 32" fill="currentColor" aria-hidden="true"><path d="M0 30 13.4 2H21L7.6 30Zm11 0L24.4 2H32L18.6 30Zm11.05-3.9 4.18-8.7L32.3 30h-8.42Z"/></svg>
     <span class="wordmark">Accessible Finance</span>
   </a>
   <div class="nav-links">
@@ -98,44 +98,43 @@
 </div>
 
 <main id="main-content" tabindex="-1">
-<section class="hero af-home-hero" aria-labelledby="home-title">
-  <div class="af-hero-copy">
-    <span class="eyebrow">United States edition</span>
-    <h1 id="home-title" tabindex="-1"><span>U.S. money,</span> <span><em>clearly explained.</em></span></h1>
-    <p class="hero-sub">Follow your paycheck from taxes to everyday spending. See how much you could save and what that could mean for retirement.</p>
-    <div class="hero-actions">
-      <a class="btn-primary" href="#learning-paths">Find my starting point <svg class="hero-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-      <a class="btn-ghost" href="accounts.html">Compare accounts</a>
+<div class="af-cover-index">
+  <section class="hero af-home-hero" aria-labelledby="home-title">
+    <div class="af-hero-copy">
+      <h1 id="home-title" tabindex="-1" aria-live="polite" aria-atomic="true"><span>Make room</span> <span data-ending>for living.</span></h1>
+      <div class="af-story">
+        <p class="hero-sub">Free guides and tools for your paycheck, taxes and retirement. See what works for you.</p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#learning-paths">Find my starting point <svg class="hero-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="btn-ghost" href="accounts.html">Compare accounts</a>
+        </div>
+      </div>
+      <div class="af-story" hidden>
+        <span data-ending>for a break.</span>
+        <p class="hero-sub">See what’s left after bills and taxes, then decide how much to set aside for time off.</p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="../cash-flow.html?edition=us">Plan my spending <svg class="hero-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="btn-ghost" href="#taxes">Read a pay stub</a>
+        </div>
+      </div>
+      <div class="af-story" hidden>
+        <span data-ending>to grow.</span>
+        <p class="hero-sub">Find out how a small, regular contribution could change when you’re ready to retire.</p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="fire.html#fire-planner">Try the planner <svg class="hero-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="btn-ghost" href="accounts.html">Compare accounts</a>
+        </div>
+      </div>
     </div>
-  </div>
+    <div class="af-frames" aria-hidden="true">
+      <img class="is-current" src="/assets/cover-coast-1816.webp" srcset="/assets/cover-coast-924.webp 924w, /assets/cover-coast-1344.webp 1344w, /assets/cover-coast-1816.webp 1816w" sizes="(max-width: 760px) 160vw, 100vw" width="1816" height="866" fetchpriority="high" alt="">
+    </div>
+  </section>
   <nav class="af-hero-art" aria-label="Explore spending, taxes, and retirement">
-    <img src="/assets/editorial-hero.webp" srcset="/assets/editorial-hero-768.webp 768w, /assets/editorial-hero.webp 1536w" sizes="(max-width: 720px) 100vw, 68vw" width="1536" height="1024" fetchpriority="high" alt="">
-    <span class="af-ribbon-light" aria-hidden="true">
-      <svg viewBox="0 0 1536 1024" width="1536" height="1024" fill="none" focusable="false">
-        <defs>
-          <path id="af-ribbon-fold" pathLength="1" d="M608 828 C480 824 381 780 342 690 C306 604 333 518 405 469 C486 410 564 432 649 480 C727 525 793 594 840 611 C892 630 907 572 903 492 C899 391 882 258 965 175 C1115 190 1273 298 1342 446 C1396 559 1403 696 1356 763"/>
-          <radialGradient id="af-ribbon-reflection">
-            <stop stop-color="#fff8d1" stop-opacity=".8"/>
-            <stop offset=".36" stop-color="#ffefbc" stop-opacity=".38"/>
-            <stop offset="1" stop-color="#fff6d2" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <g class="af-ribbon-intro-light">
-          <use href="#af-ribbon-fold" class="af-fold-glow"/>
-          <use href="#af-ribbon-fold" class="af-fold-glint"/>
-          <ellipse class="af-fold-reflection" rx="45" ry="18" fill="url(#af-ribbon-reflection)"/>
-        </g>
-        <g class="af-ribbon-hover-light">
-          <use href="#af-ribbon-fold" class="af-fold-trail"/>
-          <use href="#af-ribbon-fold" class="af-fold-edge"/>
-          <ellipse class="af-fold-hotspot" rx="82" ry="35" fill="url(#af-ribbon-reflection)"/>
-          <use href="#af-ribbon-fold" class="af-fold-sweep"/>
-        </g>
-      </svg>
-    </span>
     <div class="af-ribbon-topics">
       <a class="af-ribbon-link" data-ribbon-topic="spending" href="#flow-example" aria-describedby="af-spending-preview">
         <span class="af-ribbon-marker">
+          <svg class="af-topic-icon" aria-hidden="true" width="56" height="56" viewBox="0 0 56 56" fill="none"><g class="af-flow-glyph" fill="currentColor"><rect x="5" y="13" width="45" height="30" rx="5" transform="rotate(-14 28 28)"/><g transform="rotate(9 28 28)"><rect x="6" y="16" width="46" height="31" rx="5" stroke="#fff" stroke-width="2.5"/><path d="M7.5 25h43" stroke="#fff" stroke-width="4"/><rect x="12" y="37" width="10" height="3" rx="1.5" fill="#fff"/></g></g></svg>
           <strong>Spending</strong> <span class="af-ribbon-action">Try the chart</span>
           <svg class="af-ribbon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6M7 6h11v11"/></svg>
           <span class="af-ribbon-preview" id="af-spending-preview" aria-hidden="true"><span>Where does my pay go?</span></span>
@@ -143,6 +142,7 @@
       </a>
       <a class="af-ribbon-link" data-ribbon-topic="saving" href="#taxes" aria-describedby="af-saving-preview">
         <span class="af-ribbon-marker">
+          <svg class="af-topic-icon" aria-hidden="true" width="56" height="56" viewBox="0 0 56 56" fill="none"><g stroke="currentColor" stroke-width="4"><circle cx="14" cy="15" r="8"/><circle cx="42" cy="41" r="8"/><path d="M8 48 48 8"/></g></svg>
           <strong>Taxes</strong> <span class="af-ribbon-action">Read a pay stub</span>
           <svg class="af-ribbon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6M7 6h11v11"/></svg>
           <span class="af-ribbon-preview" id="af-saving-preview" aria-hidden="true"><span>What came out of my pay?</span></span>
@@ -150,6 +150,7 @@
       </a>
       <a class="af-ribbon-link" data-ribbon-topic="investing" href="fire.html#fire-planner" aria-describedby="af-investing-preview">
         <span class="af-ribbon-marker">
+          <svg class="af-topic-icon" aria-hidden="true" width="56" height="56" viewBox="0 0 56 56" fill="none"><g class="af-growth-glyph" fill="currentColor"><path d="M5 49V35l12-6v20z"/><path d="M22 49V23l12-6v32z"/><path d="M39 49V11l12-6v44z"/></g></svg>
           <strong>Retirement</strong> <span class="af-ribbon-action">Try the planner</span>
           <svg class="af-ribbon-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6M7 6h11v11"/></svg>
           <span class="af-ribbon-preview" id="af-investing-preview" aria-hidden="true"><span>When could I retire?</span></span>
@@ -157,13 +158,24 @@
       </a>
     </div>
   </nav>
-</section>
-<nav class="af-cover-index" aria-label="On this page">
+  <div class="af-gallery-tools">
+    <details class="af-jump">
+      <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg> On this page</summary>
+      <nav class="af-jump-list" aria-label="On this page">
   <a href="#learning-paths"><svg class="cover-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2zm0 0v15M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></svg><span>Learning paths</span><svg class="index-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
   <a href="#cash-flow-example"><svg class="cover-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4v16h18M7 16v-5m5 5V5m5 11V9"/></svg><span>Cash-flow example</span><svg class="index-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
   <a href="#guides"><svg class="cover-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4v16m4-16v16m4-16v16m4-15 4 14"/></svg><span>Featured guides</span><svg class="index-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
   <a href="#accounts"><svg class="cover-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 9 12 3l10 6H2zm3 3v5m5-5v5m4-5v5m5-5v5M2 21h20"/></svg><span>U.S. accounts</span><svg class="index-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
 </nav>
+    </details>
+    <div class="af-gallery" role="group" aria-label="Money goals" hidden>
+      <span class="af-position" aria-hidden="true"><span data-current>01</span><span class="af-line"></span>03</span>
+      <button type="button" aria-label="Previous goal" data-step="-1"><svg class="hero-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      <button type="button" aria-label="Next goal" data-step="1"><svg class="hero-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </div>
+    <span class="sr-only af-cover-notice" role="status"></span>
+  </div>
+</div>
 
 <section class="planning-journey" id="learning-paths" aria-labelledby="path">
   <div class="planning-journey-copy">
