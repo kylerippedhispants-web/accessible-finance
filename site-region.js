@@ -135,7 +135,7 @@
       </button>
       <div class="region-menu" id="${menuId}" role="listbox" aria-label="Choose edition">
         ${Object.entries(regionDetails).map(([region, details]) => `
-          <button class="region-option" type="button" role="option" data-region-option="${region}" aria-selected="${region === getCurrentRegion()}">
+          <button class="region-option" type="button" role="option" tabindex="-1" data-region-option="${region}" aria-selected="${region === getCurrentRegion()}">
             <span class="region-flag ${details.flagClass}" aria-hidden="true"></span>
             <span class="region-option-name">${details.name}</span>
             <span class="region-option-code">${details.code}</span>
@@ -147,29 +147,32 @@
     const button = switcher.querySelector('[data-region-trigger]');
     const options = Array.from(switcher.querySelectorAll('[data-region-option]'));
 
-    function openMenu(focusOption) {
+    function openMenu() {
       closeRegionMenus(false);
       switcher.classList.add('open');
       button.setAttribute('aria-expanded', 'true');
-      if (focusOption) {
-        (options.find((option) => option.getAttribute('aria-selected') === 'true') || options[0])?.focus();
-      }
+      const selected = options.find(option => option.getAttribute('aria-selected') === 'true') || options[0];
+      selected?.focus({ preventScroll: true });
+      selected?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
 
     button.addEventListener('click', () => {
       if (switcher.classList.contains('open')) closeRegionMenus(false);
-      else openMenu(false);
+      else openMenu();
     });
     button.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowDown') {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
-        openMenu(true);
+        openMenu();
       }
+    });
+    switcher.addEventListener('keydown', event => {
+      if (event.key === 'Tab' && switcher.classList.contains('open')) closeRegionMenus(true);
     });
 
     options.forEach((option, index) => {
       option.addEventListener('click', () => {
-        closeRegionMenus(false);
+        closeRegionMenus(true);
         selectRegion(option.dataset.regionOption);
       });
       option.addEventListener('keydown', (event) => {

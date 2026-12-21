@@ -134,11 +134,23 @@
     const button = custom.querySelector('[data-language-button]');
     const options = Array.from(custom.querySelectorAll('[data-language-option]'));
 
+    function focusOption(option, opening = false) {
+      option.focus({ preventScroll: true });
+      const drawer = opening && custom.closest('dialog.mobile-menu');
+      const available = drawer && drawer.clientHeight - drawer.querySelector('.menu-bar').offsetHeight - 16;
+      // Prefer the complete list on open. Arrow keys only move the focused
+      // choice into view, including on very short screens.
+      const target = drawer && custom.offsetHeight <= available ? custom : option;
+      target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+
     function openMenu() {
       closeLanguageMenus(false);
       custom.classList.add('open');
       button.setAttribute('aria-expanded', 'true');
-      (options.find((option) => option.getAttribute('aria-selected') === 'true') || options[0])?.focus();
+      custom.querySelector('.language-menu').scrollTop = 0;
+      const selected = options.find((option) => option.getAttribute('aria-selected') === 'true') || options[0];
+      focusOption(selected, true);
     }
 
     button.addEventListener('click', (event) => {
@@ -165,10 +177,10 @@
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
           event.preventDefault();
           const direction = event.key === 'ArrowDown' ? 1 : -1;
-          options[(index + direction + options.length) % options.length].focus();
+          focusOption(options[(index + direction + options.length) % options.length]);
         } else if (event.key === 'Home' || event.key === 'End') {
           event.preventDefault();
-          options[event.key === 'Home' ? 0 : options.length - 1].focus();
+          focusOption(options[event.key === 'Home' ? 0 : options.length - 1]);
         }
       });
     });
@@ -227,6 +239,13 @@
     }
   }
 
+  // The first line stays fixed as readers change goals. A translation
+  // widget may also replace both lines with a single text node.
+  function translationSample(element) {
+    if (element.id === 'home-title') return element.firstElementChild?.textContent ?? element.textContent;
+    return element.textContent;
+  }
+
   function checkTranslation(retry = false) {
     clearTimeout(checkTimer);
     if (currentLanguage === 'en' || (currentLanguage === 'fr' && french?.local)) return;
@@ -239,7 +258,7 @@
       // The widget sets its translated class even when its text request fails.
       // Confirm a change to the page copy before switching the reading language.
       const hasTranslatedText = !originalText.size ||
-        Array.from(originalText).some(([element, before]) => element.textContent !== before);
+        Array.from(originalText).some(([element, before]) => translationSample(element) !== before);
       if (document.documentElement.matches('.translated-ltr, .translated-rtl') &&
           (displayedLanguage === currentLanguage || hasTranslatedText)) {
         displayedLanguage = currentLanguage;
@@ -379,9 +398,9 @@
 
     if (changed) {
       const samples = Array.from(document.querySelectorAll('main h1, main p')).filter(element =>
-        !element.closest('[translate="no"], .notranslate, [aria-live]') && element.textContent.trim().length > 8
+        !element.closest('[translate="no"], .notranslate, [aria-live]:not(#home-title)') && translationSample(element).trim().length > 8
       ).slice(0, 6);
-      originalText = new Map(samples.map(element => [element, element.textContent]));
+      originalText = new Map(samples.map(element => [element, translationSample(element)]));
     }
     setTranslateCookie(nextLanguage);
     requestTranslation(retry);

@@ -39,6 +39,20 @@ test.beforeEach(async ({ context, baseURL }) => {
   });
 });
 
+test('switching goals after the widget rewrites the heading preserves the selected language and restores English', async ({ page }) => {
+  await page.goto('/');
+  await selectHeaderLanguage(page, chinese);
+  const title = page.locator('#home-title');
+  await expect(title).toHaveText('简体中文');
+  await page.locator('[data-step="1"]').click();
+  await expect(page.locator('.af-cover-index')).toHaveAttribute('data-frame', '1');
+  await expect(title).toHaveText('简体中文');
+  await selectHeaderLanguage(page, 'en');
+  await expect(title).toHaveText('Make room for a break.');
+  await page.locator('[data-step="-1"]').click();
+  await expect(title).toHaveText('Make room for living.');
+});
+
 test('Chinese selected from the desktop header is applied by the widget and follows the reader to a guide', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');

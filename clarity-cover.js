@@ -10,6 +10,8 @@
   const gallery = cover.querySelector('.af-gallery');
   const photos = cover.querySelector('.af-frames');
   const heading = cover.querySelector('#home-title');
+  const openingLine = heading.firstElementChild;
+  const endings = [...hero.querySelectorAll('[data-ending]')];
   const stories = [...cover.querySelectorAll('.af-story')];
   const notice = cover.querySelector('.af-cover-notice');
   const frames = ['coast', 'surf', 'summit'];
@@ -19,8 +21,24 @@
   let gesture;
   let pointerFrame;
 
+  // Some translation widgets replace the entire heading. Leave their
+  // translation intact, then reattach the original lines for local languages.
+  function restoreLines() {
+    const language = document.documentElement.dataset.translationTarget;
+    if ((language === 'en' || language === 'fr') && !heading.contains(openingLine)) {
+      heading.replaceChildren(openingLine, ' ', endings[current]);
+    }
+  }
+  document.addEventListener('af:languagechange', restoreLines);
+  new MutationObserver(restoreLines).observe(heading, { childList: true });
+
+  function dragDirection(dx, dy) {
+    return Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.75 ? -Math.sign(dx) : 0;
+  }
+
   function syncHeader() {
     header.classList.toggle('af-at-top', window.scrollY < 6);
+    if (menu.open) positionMenu();
   }
   syncHeader();
   window.addEventListener('scroll', syncHeader, { passive: true });
@@ -29,7 +47,7 @@
   // Only a real mouse should activate this on hybrid touchscreens.
   function followPointer(event) {
     if (event.pointerType !== 'mouse' || !mouse.matches || !motion.matches) return;
-    if (event.target.closest('a, button') || menu.open) {
+    if (event.target.closest('a, button') || menu.open || header.querySelector('[open], [aria-expanded="true"]')) {
       releasePhoto();
       return;
     }
@@ -38,8 +56,18 @@
       const rect = hero.getBoundingClientRect();
       const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
       const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-      photos.style.setProperty('--pan-x', (0.5 - x) * 4.6 + '%');
-      photos.style.setProperty('--pan-y', (0.5 - y) * 4.6 + '%');
+      // Follow the grab directly during a drag, and pan toward the pointer
+      // otherwise. Keep the face in frame on narrow windows.
+      const travel = rect.width < 1024 ? 4 : 8;
+      let pan = (0.5 - x) * travel;
+      if (gesture?.id === event.pointerId) {
+        const dx = event.clientX - gesture.x;
+        const start = (0.5 - (gesture.x - rect.left) / rect.width) * travel;
+        pan = Math.max(-travel / 2, Math.min(travel / 2, start + dx / rect.width * 40));
+        gallery.dataset.drag = String(dragDirection(dx, event.clientY - gesture.y));
+      }
+      photos.style.setProperty('--pan-x', pan + '%');
+      photos.style.setProperty('--pan-y', (0.5 - y) * 7.6 + '%');
       photos.style.setProperty('--light-x', x * 100 + '%');
       photos.style.setProperty('--light-y', y * 100 + '%');
       photos.classList.add('is-following');
@@ -53,6 +81,7 @@
 
   function cancelGesture() {
     gesture = null;
+    delete gallery.dataset.drag;
     hero.classList.remove('is-dragging');
     releasePhoto();
   }
@@ -77,7 +106,25 @@
     else play();
   }, { once: true });
 
-  // A page jump stays available with a native disclosure, even without JS.
+  // Keep the quick links in the visible space above or below their trigger.
+  function positionMenu() {
+    const bounds = menu.querySelector('summary').getBoundingClientRect();
+    const above = bounds.top - header.getBoundingClientRect().bottom - 18;
+    const below = window.innerHeight - bounds.bottom - 18;
+    const list = menu.querySelector('nav');
+    const opensDown = above < list.scrollHeight + 2 && below > above;
+    menu.toggleAttribute('data-below', opensDown);
+    list.style.maxHeight = Math.max(44, Math.floor(opensDown ? below : above)) + 'px';
+  }
+  // Position before the first paint, including keyboard activation.
+  new MutationObserver(() => {
+    if (menu.open) {
+      releasePhoto();
+      positionMenu();
+    }
+  }).observe(menu, { attributes: true, attributeFilter: ['open'] });
+  window.addEventListener('resize', () => { if (menu.open) positionMenu(); });
+  document.addEventListener('af:copyready', () => { if (menu.open) positionMenu(); });
   const closeMenu = () => { menu.open = false; };
   document.addEventListener('pointerdown', event => {
     if (menu.open && !menu.contains(event.target)) closeMenu();
@@ -120,7 +167,9 @@
 
   function stopMotion() {
     hero.classList.remove('af-hero-enter');
-    for (const animation of hero.getAnimations({ subtree: true })) animation.cancel();
+    for (const animation of hero.getAnimations({ subtree: true })) {
+      if (animation.effect?.target !== photos) animation.cancel();
+    }
     for (const img of images) img?.classList.remove('is-exiting');
   }
   motion.addEventListener('change', () => {
@@ -136,10 +185,11 @@
     next.classList.add('is-current');
 
     // Keep real text nodes (and their translations) on every switch.
-    stories[current].prepend(heading.querySelector('[data-ending]'));
+    const hasLines = heading.contains(openingLine);
+    if (hasLines) stories[current].prepend(endings[current]);
     stories[current].hidden = true;
-    const ending = stories[index].querySelector('[data-ending]');
-    heading.append(ending);
+    const ending = endings[index];
+    if (hasLines) heading.append(ending);
     stories[index].hidden = false;
     current = index;
     cover.dataset.frame = String(index);
@@ -155,7 +205,7 @@
         { clipPath: 'inset(0 0 0 0)', transform: 'scale(1)' },
       ], { duration: 850, easing });
       animation.onfinish = () => old.classList.remove('is-exiting');
-      ending.animate([
+      if (hasLines) ending.animate([
         { opacity: 0, transform: 'translateY(' + direction * .28 + 'em)', clipPath: 'inset(-20% -10% 38%)' },
         { opacity: 1, transform: 'none', clipPath: 'inset(-20% -10% -40%)' },
       ], { duration: 520, easing });
@@ -227,6 +277,7 @@
     const dx = event.clientX - gesture.x;
     const dy = event.clientY - gesture.y;
     cancelGesture();
-    if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.75) step(dx < 0 ? 1 : -1);
+    const direction = dragDirection(dx, dy);
+    if (direction) step(direction);
   });
 })();

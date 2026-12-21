@@ -42,11 +42,28 @@ test('search preserves edition and returns focus after Escape', async ({ page })
   const trigger = page.getByRole('button', { name: 'Search Accessible Finance' });
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: 'Search Accessible Finance' });
+  await expect(dialog.getByRole('searchbox')).toHaveAttribute('placeholder', 'What is a Roth IRA?');
   await dialog.getByRole('searchbox').fill('income tax');
   await expect(dialog.getByRole('link', { name: /U.S. income tax estimate/ })).toBeVisible();
   await expect(dialog.getByRole('link', { name: 'Canadian income tax estimate', exact: false })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
+});
+
+test('the French US search keeps the field and close control in reach on a zoomed phone', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('accessibleFinanceLanguage', 'fr'));
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/us/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr-CA');
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  await page.locator('.af-search-trigger').click();
+  const dialog = page.locator('#af-search');
+  const input = dialog.getByRole('searchbox');
+  await expect(input).toHaveAttribute('placeholder', 'Roth IRA');
+  await expect(input).toBeInViewport({ ratio: 1 });
+  await expect(dialog.getByRole('button', { name: 'Fermer la recherche' })).toBeInViewport({ ratio: 1 });
+  await input.fill('Roth IRA');
+  await expect(dialog.locator('a[href*="us/accounts"]').first()).toBeVisible();
 });
 
 test('search opens an app on its showcase page in the current edition', async ({ page }) => {

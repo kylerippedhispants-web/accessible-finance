@@ -85,6 +85,7 @@ html footer.shared-footer .footer-col a:is(:hover, [aria-current="page"]) { colo
 html footer.shared-footer a:focus-visible { outline-color: #cce1ce; }
 html footer.shared-footer .footer-bottom {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--space-24);
@@ -95,7 +96,7 @@ html footer.shared-footer .footer-bottom {
 }
 html footer.shared-footer .footer-bottom > * { min-width: 0; margin: 0; }
 html footer.shared-footer .footer-bottom a { color: #d8d3ca; }
-html footer.shared-footer .footer-copy { white-space: normal; }
+html footer.shared-footer .footer-copy { white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 1000px) {
   html footer.shared-footer .footer-top { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-32); }
   html footer.shared-footer .footer-brand { grid-column: 1 / -1; }
@@ -185,6 +186,7 @@ html :where(main, section, h1, h2, h3, [id]) { scroll-margin-block-start: var(--
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: translateY(-.12em) rotate(45deg);
+  transition: transform var(--motion-fast) var(--motion-ease);
 }
 .nav-group[open] > summary::after { transform: translateY(.12em) rotate(225deg); }
 .nav-group.has-current-page > summary {
@@ -195,7 +197,7 @@ html :where(main, section, h1, h2, h3, [id]) { scroll-margin-block-start: var(--
 }
 .nav-links .nav-group-links {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 6px);
   left: -16px;
   min-width: 245px;
   padding: 8px;
@@ -219,7 +221,7 @@ html .nav-group-links a:hover, html .nav-group-links a[aria-current="page"] {
 }
 html .nav-links > a { font-size: var(--type-control); line-height: var(--line-label); text-transform: none; padding-block: var(--space-12); min-height: 44px; }
 .mobile-menu .nav-group { width: 100%; border-bottom: 1px solid #1a18161a; }
-.mobile-menu .nav-group > summary { padding-block: var(--space-12); }
+.mobile-menu .nav-group > summary { padding-block: var(--space-12); justify-content: space-between; }
 .mobile-menu .nav-group-links { padding: 0 0 var(--space-12) var(--space-8); }
 html :where(.eyebrow, .card-tag, .article-tag, .article-category, .source-note, .hero-card-label, .hero-chart-axis, .hero-stat-label, .chart-label, .field-hint, .updated, .table-scroll-hint) {
   font-family: var(--sans, sans-serif);
@@ -469,21 +471,31 @@ html dialog.mobile-menu[open] {
   max-height: none;
   color: var(--ink);
   background: var(--bg, #f7f5f0);
-  padding: 0 var(--page-gutter) calc(var(--space-32) + env(safe-area-inset-bottom));
+  --menu-bar-height: calc(64px + env(safe-area-inset-top));
+  padding: 0 max(var(--page-gutter), (100% - 38rem) / 2) calc(var(--space-32) + env(safe-area-inset-bottom));
+  scroll-padding-block: calc(var(--menu-bar-height) + 8px) 12px;
   gap: 0 !important;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .mobile-menu .menu-bar {
+  position: sticky;
+  top: 0;
+  z-index: 180;
+  background: var(--bg, #f7f5f0);
   display: flex;
   align-items: center;
   gap: .75rem;
-  min-height: 64px;
-  padding-block: .5rem;
+  min-height: var(--menu-bar-height);
+  padding-block: calc(8px + env(safe-area-inset-top)) 8px;
   border-bottom: 1px solid var(--border);
   color: var(--af-deep, #142f24);
 }
-.mobile-menu .menu-bar strong { margin-inline-end: auto; font-size: 1.125rem; }
+.mobile-menu .menu-bar strong {
+  margin-inline-end: auto;
+  font: 650 1.25rem/1.1 var(--sans);
+  letter-spacing: -.04em;
+}
 .mobile-menu .menu-close {
   width: 44px;
   height: 44px;
@@ -504,13 +516,13 @@ html.site-us .mobile-menu > * {
 html.site-ca .mobile-menu > a,
 html.site-us .mobile-menu > a {
   width: 100%;
-  min-height: 44px;
+  min-height: 50px;
   border-bottom: 1px solid rgba(26, 24, 22, 0.1);
   display: flex;
   align-items: center;
-  color: var(--ink);
+  color: var(--af-deep);
   font-family: var(--sans) !important;
-  font-size: var(--type-control) !important;
+  font-size: 1.0625rem !important;
   font-style: normal !important;
   font-weight: 600;
   line-height: var(--line-label);
@@ -529,16 +541,17 @@ html.site-us .mobile-menu > :where(.mobile-language, .mobile-region) {
 
 html.site-ca .mobile-menu > a.cta,
 html.site-us .mobile-menu > a.cta {
-  width: fit-content;
-  min-width: 160px;
+  width: 100%;
+  min-height: 50px;
   margin-top: var(--space-24);
   border: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   justify-content: center;
   padding-inline: var(--space-24);
-  background: var(--ink);
-  color: var(--bg) !important;
+  background: var(--af-deep);
+  color: #fff !important;
 }
+html .mobile-menu > a.cta:hover { background: var(--af-green); }
 
 @media (max-width: 768px) {
   html.site-ca {
@@ -547,12 +560,6 @@ html.site-us .mobile-menu > a.cta {
 
   html.site-ca nav.site-nav {
     padding-inline: var(--page-gutter) !important;
-  }
-
-  html.site-ca .nav-logo .wordmark {
-    max-width: 190px;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   html.site-ca :where(.calculator-shell, .offer-card, .rakuten-card, .polymarket-card, .math-panel) {
@@ -891,8 +898,22 @@ html:is(.site-ca, .site-us) .reveal:focus-within {
 }
 
 @keyframes af-fade-in { from { opacity: 0; } to { opacity: 1; } }
-html:is(.site-ca, .site-us) :where(.nl-overlay.open, .nav-group[open] > .nav-group-links) {
+html:is(.site-ca, .site-us) :where(.nl-overlay.open, .mobile-menu .nav-group[open] > .nav-group-links) {
   animation: af-fade-in var(--motion-standard) var(--motion-ease) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes af-menu-enter {
+    from { opacity: 0; transform: translateY(-5px); }
+  }
+  html.af-clarity :where(
+    .site-nav .nav-group[open] > .nav-group-links,
+    .region-switcher.open .region-menu,
+    .language-custom.open .language-menu,
+    .af-jump[open] .af-jump-list, .af-search[open], .mobile-menu[open] > *
+  ) {
+    animation: af-menu-enter 180ms var(--motion-ease);
+  }
 }
 
 /* A chart should show its data immediately instead of growing from zero. */

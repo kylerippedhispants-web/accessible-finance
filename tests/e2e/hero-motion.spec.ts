@@ -95,9 +95,10 @@ test('the photo follows the mouse, keeps the copy still and resets outside the h
   const pan = () => photo.evaluate(el => parseFloat(getComputedStyle(el).translate));
   await page.mouse.move(1170, 280);
   await expect.poll(pan).toBeLessThan(0);
-  await expect(photo).toHaveCSS('scale', '1.06');
+  await expect(photo).toHaveCSS('scale', '1.11');
+  await expect.poll(pan).toBeLessThan(-2);
   await page.mouse.move(315, 240);
-  await expect.poll(pan).toBeGreaterThan(0);
+  await expect.poll(pan).toBeGreaterThan(2);
   expect(await heading.boundingBox()).toEqual(position);
   await expect(heading).toHaveText('Make room for living.');
   await page.mouse.move(5, 5);
@@ -115,7 +116,9 @@ test('a sideways mouse drag changes goals while a click or a short drag does not
   await expect(heading).toHaveText('Make room for living.');
   await page.mouse.down();
   await page.mouse.move(825, 300, { steps: 6 });
+  await expect(page.locator('.af-gallery')).toHaveAttribute('data-drag', '1');
   await page.mouse.up();
+  await expect(page.locator('.af-gallery')).not.toHaveAttribute('data-drag');
   await expect(heading).toHaveText('Make room for a break.');
   expect(await page.evaluate(() => window.getSelection()?.isCollapsed)).toBe(true);
   await page.mouse.down();
@@ -148,6 +151,21 @@ test('the page shortcuts support Escape and close after a jump', async ({ page }
   await page.locator('.af-jump a[href="#glossary"]').press('Enter');
   await expect(page.locator('#glossary')).toBeInViewport();
   await expect(page.locator('.af-jump-list')).toBeHidden();
+});
+
+test('the page shortcuts open below the trigger when the header would cover them', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 600 });
+  await page.goto('/');
+  const toggle = page.locator('.af-jump summary');
+  await toggle.evaluate(node => window.scrollBy(0, node.getBoundingClientRect().top - 160));
+  await toggle.click();
+  const links = page.locator('.af-jump-list a');
+  await expect(links.first()).toBeInViewport({ ratio: 1 });
+  await expect(links.last()).toBeInViewport({ ratio: 1 });
+  const bounds = await toggle.boundingBox();
+  expect((await links.first().boundingBox())!.y).toBeGreaterThan(bounds!.y + bounds!.height);
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
 });
 
 test('tabbing previews each topic and Enter follows the focused link', async ({ page }) => {

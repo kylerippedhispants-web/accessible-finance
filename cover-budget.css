@@ -2,7 +2,7 @@
    order; only the available content width determines the number of columns. */
 html.af-clarity .af-home .af-playground {
   --worksheet-ink: #112f24;
-  --worksheet-gold: #f2c88b;
+  --worksheet-accent: var(--home-acid);
   --worksheet-line: #476455;
   container: worksheet / inline-size;
   max-width: none;
@@ -19,23 +19,17 @@ html.af-clarity .af-home .af-playground {
   border: 0;
   min-width: 0;
 }
-.af-home .af-playground .eyebrow {
-  color: #725223;
-  font-weight: 650;
-  letter-spacing: .07em !important;
-}
-.af-home .af-playground .eyebrow::before { background: #b78336; }
 .af-home .af-playground .af-playground-intro h2 {
   margin: .8rem 0 0;
   color: inherit;
-  font: 600 clamp(2.2rem, 4.4vw, 4rem)/1.08 var(--af-sans);
+  font: 610 var(--home-display)/1.07 var(--af-sans);
   letter-spacing: -.045em !important;
   text-wrap: pretty;
 }
 .af-home .af-playground .af-playground-intro em {
   color: var(--af-green);
-  font: italic 400 1.05em/1.06 var(--af-serif);
-  letter-spacing: -.01em !important;
+  font: inherit;
+  letter-spacing: inherit !important;
 }
 .af-home .af-playground .af-playground-intro p {
   margin-top: .9rem;
@@ -73,7 +67,7 @@ html.af-clarity .af-home .af-playground {
   font: 600 clamp(1.3rem, 2vw, 1.75rem)/1.25 var(--af-sans);
   letter-spacing: -.02em !important;
 }
-.af-home .af-playground .af-flow-meta { color: var(--worksheet-gold); font-weight: 550; margin: 0; }
+.af-home .af-playground .af-flow-meta { color: var(--worksheet-accent); font-weight: 550; margin: 0; }
 .af-home .af-playground .af-flow-budget legend { font-size: 1.075rem; margin-bottom: .35rem; }
 .af-home .af-playground .af-budget-hint { max-width: 61ch; }
 .af-home .af-playground .af-income-field { max-inline-size: none; }
@@ -108,7 +102,7 @@ html.af-clarity .af-home .af-playground {
 }
 .af-home .af-playground .af-budget-foot strong {
   display: inline-block;
-  color: var(--worksheet-gold);
+  color: var(--worksheet-accent);
   font-size: 1.25rem;
   line-height: 1.35;
   margin-inline-start: .25rem;
@@ -122,7 +116,7 @@ html.af-clarity .af-home .af-playground {
 }
 .af-home .af-playground .af-flow-view label:has(:checked) { background: #e1ebd9; border-color: #e1ebd9; }
 .af-home .af-playground .af-flow-view input { flex: none; }
-.af-home .af-playground .af-flow-setting { color: var(--worksheet-gold); }
+.af-home .af-playground .af-flow-setting { color: var(--worksheet-accent); }
 .af-home .af-playground .af-flow-adjust button { border-radius: 50%; aspect-ratio: 1; padding: .25rem; }
 .af-home .af-playground .af-flow-control:not([hidden]) { display: flex; flex-wrap: wrap; gap: .45rem 1rem; justify-content: space-between; }
 .af-home .af-playground .af-flow-adjust, .af-home .af-playground .af-flow-control-foot { flex-basis: 100%; min-width: 0; }

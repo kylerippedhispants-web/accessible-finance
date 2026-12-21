@@ -1,9 +1,69 @@
 import { expect, test } from '@playwright/test';
 
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL!).origin
+    ? route.continue() : route.abort());
+});
+
+test('short desktop menus scroll internally and return focus to their triggers', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 260 });
+  await page.goto('/');
+  const tools = page.locator('.nav-links .nav-group').last();
+  await tools.locator('summary').press('Enter');
+  await tools.locator('a').last().focus();
+  await expect(tools.locator('a').last()).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(tools.locator('summary')).toBeFocused();
+  const language = page.locator('.site-nav [data-language-button]');
+  await language.press('Enter');
+  await page.keyboard.press('End');
+  await expect(page.locator('.site-nav .language-option').last()).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(language).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('edition selection starts at the active edition and Tab exits the list', async ({ page }) => {
+  await page.goto('/us/');
+  const edition = page.locator('[data-region-trigger]');
+  await edition.press('Enter');
+  await expect(page.locator('[data-region-option="us"]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(edition).toBeFocused();
+  await edition.press('ArrowUp');
+  await page.keyboard.press('Home');
+  await expect(page.locator('[data-region-option="ca"]')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.site-nav [data-language-button]')).toBeFocused();
+  await expect(page.locator('.region-menu')).toBeHidden();
+});
+
+test('the drawer keeps its close button and expanded language choices reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 600 });
+  await page.goto('/');
+  await page.locator('#hamburger').click();
+  const drawer = page.locator('#mobile-menu');
+  await drawer.locator('.nav-group summary').last().click();
+  await drawer.locator('[data-language-button]').click();
+  await expect(drawer.locator('.language-option').last()).toBeInViewport({ ratio: 1 });
+  await expect(drawer.locator('.menu-close')).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(drawer.locator('[data-language-button]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#hamburger')).toBeFocused();
+});
+
+test('enlarged desktop text keeps the language list within the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 580 });
+  await page.goto('/us/');
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  await page.locator('.site-nav [data-language-button]').press('Enter');
+  await expect(page.locator('.site-nav .language-menu')).toBeInViewport({ ratio: 1 });
+});
+
 for (const width of [320, 1440]) {
-  test(`language choices are one keyboard stop at ${width}px`, async ({ page, context, baseURL }) => {
-    await context.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL!).origin
-      ? route.continue() : route.abort());
+  test(`language choices are one keyboard stop at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 568 });
     await page.goto('/earn');
     const mobile = width === 320;

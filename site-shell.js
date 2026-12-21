@@ -204,6 +204,30 @@
     });
   }
 
+  function fitNavigation() {
+    const header = document.querySelector('nav.site-nav');
+    if (!header || !window.ResizeObserver) return;
+    // Text enlargement can wrap the header or move a dropdown to the
+    // opposite edge. Measure actual positions on open and on resize.
+    const fit = () => {
+      document.documentElement.style.setProperty('--site-nav-height', header.offsetHeight + 'px');
+      for (const panel of header.querySelectorAll('.nav-group-links, .language-menu, .region-menu')) {
+        if (!panel.offsetWidth) continue;
+        panel.style.removeProperty('--menu-shift');
+        const { left, right } = panel.getBoundingClientRect();
+        const shift = Math.max(10 - left, Math.min(0, document.documentElement.clientWidth - 10 - right));
+        if (shift) panel.style.setProperty('--menu-shift', shift + 'px');
+      }
+    };
+    const sizes = new ResizeObserver(fit);
+    sizes.observe(header);
+    // The locale controls may be mounted after the shell initializes.
+    header.addEventListener('focusin', fit);
+    header.addEventListener('toggle', fit, true);
+    document.addEventListener('af:copyready', fit);
+    fit();
+  }
+
   function initializeSiteSearch() {
     const dialog = document.getElementById('af-search');
     const actions = document.querySelector('.site-nav .nav-actions');
@@ -223,6 +247,7 @@
     const status = dialog.querySelector('[role=status]');
     const results = dialog.querySelector('ul');
     const us = usesUsEdition();
+    if (us) input.placeholder = 'What is a Roth IRA?';
     let entries;
     dialog.querySelector('.af-search-library').href = publicLinkUrl('articles.html', us);
     let loading;
@@ -671,6 +696,7 @@
   function initialize() {
     initializeSimpleNavigation();
     initializeSiteSearch();
+    fitNavigation();
     initializeAnchorNavigation();
     initializeScrollableTables();
     initializePlannerBridge();
