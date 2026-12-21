@@ -45,7 +45,7 @@ for (const path of ['/', '/articles', '/guides/compound-interest', '/cash-flow?e
     await expect(footer.getByRole('link', { name: 'Guide Library', exact: true })).toHaveCount(0);
     await expect(footer.getByRole('link', { name: 'All guides', exact: true })).toHaveCount(path.includes('/us') || path.includes('edition=us') ? 0 : 1);
     const about = footer.getByRole('navigation', { name: 'About footer links', exact: true });
-    for (const name of ['About', 'Apps', 'Editorial standards', 'Contact & corrections', 'Subscribe', 'Instagram', 'Privacy', 'Disclaimer']) {
+    for (const name of ['About', 'Offers', 'Apps', 'Editorial standards', 'Contact & corrections', 'Subscribe', 'Instagram', 'Privacy', 'Disclaimer']) {
       await expect(about.getByRole('link', { name, exact: true })).toHaveCount(1);
     }
     await expect(footer.locator('[data-region-rewards]')).toHaveAttribute('href', path.includes('/us') || path.includes('edition=us') ? /\/us\/rewards\.html$/ : /\/earn\.html$/);

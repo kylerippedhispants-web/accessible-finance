@@ -58,26 +58,6 @@ function addRobots(html, value) {
   );
 }
 
-function removeRewardsLinks(html) {
-  return html
-    .replace(
-      /^[ \t]*<li>\s*<a href="(?:\.\.\/)?(?:earn|rewards)\.html"[^>]*>\s*Rewards(?:\s*<span[\s\S]*?<\/span>)?\s*<\/a>\s*<\/li>[ \t]*\r?\n/gim,
-      ''
-    )
-    .replace(
-      /^[ \t]*<a href="(?:\.\.\/)?(?:earn|rewards)\.html"[^>]*>\s*Rewards(?:\s*<span[\s\S]*?<\/span>)?\s*<\/a>[ \t]*\r?\n/gim,
-      ''
-    )
-    .replace(
-      /<li>[ \t]*<a href="(?:\.\.\/)?(?:earn|rewards)\.html"[^>]*>[ \t]*Rewards(?:[ \t]*<span[\s\S]*?<\/span>)?[ \t]*<\/a>[ \t]*<\/li>/gi,
-      ''
-    )
-    .replace(
-      /[ \t]*<a href="(?:\.\.\/)?(?:earn|rewards)\.html"[^>]*>[ \t]*Rewards(?:[ \t]*<span[\s\S]*?<\/span>)?[ \t]*<\/a>[ \t]*/gi,
-      ''
-    );
-}
-
 function addTrustLinks(html) {
   html = html
     .replace(
@@ -175,37 +155,19 @@ function addCashFlowNavigation(html, normalizedPath) {
   return html;
 }
 
-function addRewardsNavigation(html, normalizedPath) {
-  const isUsPage = normalizedPath.startsWith('us/');
-  const nested = normalizedPath.startsWith('guides/');
-  const prefix = nested ? '../' : '';
-  const href = isUsPage ? 'rewards.html' : `${prefix}earn.html`;
-  const isActive = normalizedPath === 'earn.html' || normalizedPath === 'us/rewards.html';
-  const desktopLink = isActive
-    ? `<a href="${href}" data-region-rewards class="active" aria-current="page">Rewards <span aria-hidden="true">&#x1F4B8;</span></a>`
-    : `<a href="${href}" data-region-rewards>Rewards <span aria-hidden="true">&#x1F4B8;</span></a>`;
-  const mobileLink = isActive
-    ? `<a href="${href}" data-region-rewards aria-current="page">Rewards <span aria-hidden="true">&#x1F4B8;</span></a>`
-    : `<a href="${href}" data-region-rewards>Rewards <span aria-hidden="true">&#x1F4B8;</span></a>`;
-  const footerLink = `<li><a href="${href}" data-region-rewards>Rewards <span aria-hidden="true">&#x1F4B8;</span></a></li>`;
+function addOffersNavigation(html, normalizedPath) {
+  const href = normalizedPath.startsWith('us/') ? 'rewards.html'
+    : normalizedPath.startsWith('guides/') ? '../earn.html'
+    : normalizedPath === '404.html' ? '/earn.html' : 'earn.html';
+  const active = normalizedPath === 'earn.html' || normalizedPath === 'us/rewards.html';
+  const link = (attributes = '') => `<a href="${href}" data-region-rewards${attributes}>Offers</a>`;
 
-  html = removeRewardsLinks(html)
-    .replace(/<li>[ \t]*<\/li>/gi, '')
-    .replace(/(Cash Flow\s*<\/a>(?:<\/li>)?)(?:[ \t]*\r?\n){2,}/gi, '$1\n');
-  html = html.replace(
-    /(<div class="nav-links">[\s\S]*?<a href="(?:\.\.\/)?cash-flow\.html(?:\?edition=(?:ca|us))?"[^>]*>\s*Cash Flow\s*<\/a>)/i,
-    `$1\n    ${desktopLink}`
-  );
-  html = html.replace(
-    /(<div class="mobile-menu"[^>]*>[\s\S]*?<a href="(?:\.\.\/)?cash-flow\.html(?:\?edition=(?:ca|us))?"[^>]*>\s*Cash Flow\s*<\/a>)/i,
-    `$1\n  ${mobileLink}`
-  );
-  html = html.replace(
-    /(<li><a href="(?:\.\.\/)?cash-flow\.html(?:\?edition=(?:ca|us))?"[^>]*>\s*Cash Flow\s*<\/a><\/li>)/gi,
-    `$1\n          ${footerLink}`
-  );
-
-  return html;
+  // Refresh only navigation links, preserving editorial references to the page.
+  return html
+    .replace(/^[ \t]*(?:<li>)?<a [^>]*data-region-rewards[^>]*>.*?<\/a>(?:<\/li>)?[ \t]*\r?\n/gm, '')
+    .replace(/^([ \t]+)<a href="[^"]*about\.html[^"]*"[^>]*>About<\/a>/gm, (about, indent) =>
+      `${about}\n${indent}${link(active ? ' class="active" aria-current="page"' : '')}`)
+    .replace(/<li><a [^>]*>About<\/a><\/li>/g, about => `${about}\n          <li>${link()}</li>`);
 }
 
 function cleanNewsletterClaims(html) {
@@ -261,7 +223,7 @@ function processFile(relativePath) {
   html = addTrustLinks(html);
   html = addArticlesNavigation(html, normalizedPath);
   html = addCashFlowNavigation(html, normalizedPath);
-  html = addRewardsNavigation(html, normalizedPath);
+  html = addOffersNavigation(html, normalizedPath);
   html = normalizeListIndentation(html);
   if (noAds.has(normalizedPath)) html = removeAdsense(html);
   if (noIndex.has(normalizedPath)) html = addRobots(html, 'noindex,follow');

@@ -3,7 +3,7 @@ import './site-french.js';
 // Pages with complete local copy do not need the external translation widget.
 const localPages = new Set([
   '/', '/us', '/about', '/articles', '/tax-calculator', '/us/accounts', '/glossary',
-  '/start-here', '/cash-flow', '/fire', '/us/fire',
+  '/start-here', '/cash-flow', '/fire', '/us/fire', '/earn', '/us/rewards',
   '/guides/registered-accounts', '/guides/cpp-explained',
   '/guides/tfsa-vs-rrsp', '/guides/tfsa-explained', '/guides/rrsp-explained', '/guides/fhsa-explained',
 ]);
@@ -11,6 +11,7 @@ const path = location.pathname.replace(/\.html$/, '').replace(/\/(?:index)?$/, '
 const guide = /^\/guides\/[a-z0-9-]+$/.test(path) && document.querySelector('.article-body');
 if (guide && !localPages.has(path)) await import(`./guides/fr/${path.slice(8)}.js`);
 if (path === '/us') await import('./site-french-us-home.js');
+if (path === '/earn' || path === '/us/rewards') await import('./site-french-offers.js');
 if (path === '/cash-flow') await import('./site-french-cash.js');
 if (path === '/start-here') await import('./site-french-start.js');
 if (path === '/fire') await import('./site-french-fire.js');

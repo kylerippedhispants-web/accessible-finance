@@ -5,6 +5,44 @@ test.beforeEach(async ({ context, baseURL }) => {
     ? route.continue() : route.abort());
 });
 
+for (const [home, destination, heading, french] of [
+  ['/', '/earn.html', 'Offers in Canada.', 'Offres au Canada.'],
+  ['/us/', '/us/rewards.html', 'Offers in the U.S.', 'Offres aux États-Unis.'],
+]) {
+  test(`Offers follows About in both menus and opens the correct edition from ${home}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.goto(home);
+    const desktop = page.locator('.nav-links');
+    const mobile = page.locator('#mobile-menu');
+    for (const menu of [desktop, mobile]) {
+      await expect(menu.locator('[data-region-rewards]')).toHaveCount(1);
+      const offers = menu.locator('a[href*="about.html"] + a[data-region-rewards]');
+      await expect(offers).toHaveText('Offers');
+      expect(new URL(await offers.evaluate(el => (el as HTMLAnchorElement).href)).pathname).toBe(destination);
+    }
+    await desktop.getByText('About', { exact: true }).focus();
+    await page.keyboard.press('Tab');
+    await expect(desktop.getByRole('link', { name: 'Offers' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('h1')).toHaveText(heading);
+    const active = desktop.locator('a[aria-current="page"]');
+    await expect(active).toHaveText('Offers');
+    await page.locator('.site-nav [data-language-button]').click();
+    await page.locator('.site-nav [data-language-option="fr"]').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr-CA');
+    await expect(active).toHaveText('Offres');
+    await expect(page.locator('h1')).toHaveText(french);
+    await page.evaluate(() => document.fonts.ready);
+    const search = await page.locator('.site-nav .af-search-trigger').boundingBox();
+    const link = await active.boundingBox();
+    expect(Math.abs(search!.y - link!.y)).toBeLessThan(5);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.locator('#hamburger').click();
+    await expect(mobile.locator('a[aria-current="page"]')).toHaveText('Offres');
+    await expect(mobile.getByRole('link', { name: 'Offres' })).toBeInViewport();
+  });
+}
+
 test('short desktop menus scroll internally and return focus to their triggers', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 260 });
   await page.goto('/');

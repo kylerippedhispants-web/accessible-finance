@@ -307,6 +307,14 @@ html.af-clarity nav.site-nav .nav-cta {
   letter-spacing: -.015em !important;
 }
 html.af-clarity nav.site-nav .nav-cta:hover { background: var(--af-green); }
+/* Translation wrappers should keep the same spacing as the original label. */
+html.af-clarity .site-nav :is(.wordmark, .nav-links, .nav-cta) .notranslate {
+  letter-spacing: inherit !important;
+}
+@media (min-width: 1024px) and (max-width: 1140px) {
+  html.af-clarity nav.site-nav .nav-cta { padding-inline: .85rem; }
+  html.af-clarity nav.site-nav .af-search-trigger { --search-padding: .5rem; }
+}
 @media (max-width: 68.75rem) {
   html.af-clarity .site-nav .nav-logo img { width: 44px; height: 44px; }
   html.af-clarity .site-nav .nav-logo { gap: .35rem; }
@@ -411,13 +419,14 @@ html.af-clarity .mobile-menu .language-menu {
 }
 
 .af-search-trigger {
+  --search-padding: .8rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: .7rem;
   min-width: 44px;
   min-height: 44px;
-  padding: .45rem .8rem;
+  padding: .45rem var(--search-padding);
   background: transparent;
   border: 1px solid var(--af-line);
   border-radius: 2rem;
@@ -439,7 +448,7 @@ html.af-clarity .mobile-menu .language-menu {
   width: .42rem;
   height: 2px;
   background: currentColor;
-  left: 1.37rem;
+  left: calc(var(--search-padding) + .57rem);
   top: calc(50% + .35rem);
   transform: rotate(48deg);
 }

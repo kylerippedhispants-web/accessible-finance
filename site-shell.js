@@ -35,14 +35,14 @@
     const us = usesUsEdition();
     const root = (path) => publicLinkUrl(path, us);
     const plannerPath = us ? 'us/fire.html#fire-planner' : 'planner/';
-    const rewardsPath = us ? 'us/rewards.html' : 'earn.html';
+    const offersPath = us ? 'us/rewards.html' : 'earn.html';
     const groups = [
       ['Learn', us
         ? [['U.S. account guide', 'us/accounts.html'], ['FIRE explained', 'us/fire.html'], ['Glossary', 'glossary.html'], ['Newsletter articles', 'journal.html']]
         : [['Start with the basics', 'start-here.html'], ['All guides', 'articles.html'], ['Glossary', 'glossary.html'], ['Newsletter articles', 'journal.html']]],
       ['Tools', us
-        ? [['U.S. tax estimate', 'us/tax-calculator.html'], ['Cash flow', 'cash-flow.html?edition=us'], ['Rewards', rewardsPath]]
-        : [['Canadian tax estimate', 'tax-calculator.html'], ['Cash flow', 'cash-flow.html?edition=ca'], ['Quick FIRE calculator', 'fire.html#fire-calculator'], ['Wealth context', 'wealth-rank.html'], ['Rewards', rewardsPath]]],
+        ? [['U.S. tax estimate', 'us/tax-calculator.html'], ['Cash flow', 'cash-flow.html?edition=us']]
+        : [['Canadian tax estimate', 'tax-calculator.html'], ['Cash flow', 'cash-flow.html?edition=ca'], ['Quick FIRE calculator', 'fire.html#fire-calculator'], ['Wealth context', 'wealth-rank.html']]],
     ];
     const normalize = (url) => new URL(url, location.href).pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
     function makeLink(label, path) {
@@ -50,7 +50,7 @@
       link.textContent = label;
       link.href = root(path);
       if (path === plannerPath) link.setAttribute('data-planner-link', '');
-      if (path === rewardsPath) link.dataset.regionRewards = '';
+      if (path === offersPath) link.dataset.regionRewards = '';
       if (normalize(link.href) === normalize(location.href) && !link.hash) link.setAttribute('aria-current', 'page');
       return link;
     }
@@ -90,7 +90,12 @@
         });
         fragment.appendChild(details);
       });
-      fragment.append(makeLink('Planner', plannerPath), makeLink('Apps', 'apps.html'), makeLink('About', 'about.html'));
+      fragment.append(
+        makeLink('Planner', plannerPath),
+        makeLink('Apps', 'apps.html'),
+        makeLink('About', 'about.html'),
+        makeLink('Offers', offersPath),
+      );
       container.prepend(fragment);
     }
     fill(document.querySelector('.nav-links'), false);
@@ -177,6 +182,7 @@
       instagram.rel = 'noopener noreferrer';
       addColumn('About', [
         makeLink('About', 'about.html'),
+        makeLink('Offers', offersPath),
         makeLink('Apps', 'apps.html'),
         makeLink('Editorial standards', 'editorial-policy.html'),
         makeLink('Contact & corrections', 'contact.html'),

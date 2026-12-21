@@ -151,10 +151,10 @@ referralPages.forEach((file) => {
   const links = [...JSDOM.fragment(html).querySelectorAll('a[href]')];
   const referrals = links.filter(link =>
     link.relList.contains('sponsored') || /wealthsimple\.com\/invite\/|rakuten\.ca\/referrer\?|polymarket\.com\/\?r=/i.test(link.href));
-  if (file === 'earn.html') assert(referrals.length > 0, 'Canadian Rewards is missing its referral offers');
+  if (file === 'earn.html') assert(referrals.length > 0, 'Canadian Offers is missing its referral links');
   for (const link of referrals) {
     assert(link.relList.contains('sponsored') && link.relList.contains('nofollow'), `${file}: referral link is missing sponsored/nofollow`);
-    assert(file !== 'us/rewards.html' || !/polymarket\.com\/\?r=/i.test(link.href), 'U.S. Rewards links to an international-only trading referral');
+    assert(file !== 'us/rewards.html' || !/polymarket\.com\/\?r=/i.test(link.href), 'U.S. Offers links to an international-only trading referral');
   }
 });
 
@@ -164,15 +164,18 @@ referralPages.forEach((file) => {
   ['guides/asset-allocation.html', '../earn.html'],
   ['us/index.html', 'rewards.html'],
 ].forEach(([file, href]) => {
-  const html = fs.readFileSync(path.join(root, file), 'utf8');
-  const rewardsLinks = html.match(/data-region-rewards/g) || [];
-  assert(rewardsLinks.length === 3, `${file}: expected Rewards links in desktop, mobile, and footer navigation`);
-  assert(html.includes(`href="${href}" data-region-rewards`), `${file}: Rewards navigation points to the wrong edition`);
+  const page = JSDOM.fragment(fs.readFileSync(path.join(root, file), 'utf8'));
+  for (const nav of ['.nav-links', '#mobile-menu', 'footer']) {
+    const links = page.querySelectorAll(`${nav} [data-region-rewards]`);
+    assert(links.length === 1 && links[0].textContent === 'Offers', `${file}: expected one Offers link in ${nav}`);
+    assert(links[0]?.getAttribute('href') === href, `${file}: incorrect Offers edition in ${nav}`);
+    if (nav !== 'footer') assert(links[0]?.previousElementSibling?.textContent === 'About', `${file}: Offers must follow About`);
+  }
 });
 
 const regionScript = fs.readFileSync(path.join(root, 'site-region.js'), 'utf8');
-assert(/data-region-rewards/i.test(regionScript), 'site-region.js: missing universal Rewards link handling');
-assert(/us\/rewards\.html/i.test(regionScript), 'site-region.js: missing U.S. Rewards destination');
+assert(/data-region-rewards/i.test(regionScript), 'site-region.js: missing universal Offers link handling');
+assert(/us\/rewards\.html/i.test(regionScript), 'site-region.js: missing U.S. Offers destination');
 
 const shellScript = fs.readFileSync(path.join(root, 'site-shell.js'), 'utf8');
 assert(/data-planner-link/i.test(shellScript), 'site-shell.js: missing shared Planner navigation');
