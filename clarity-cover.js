@@ -6,6 +6,7 @@
   const header = document.querySelector('.site-nav');
   const menu = cover.querySelector('.af-jump');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const mouse = matchMedia('(any-hover: hover) and (any-pointer: fine)');
   const gallery = cover.querySelector('.af-gallery');
   const photos = cover.querySelector('.af-frames');
   const heading = cover.querySelector('#home-title');
@@ -16,12 +17,55 @@
   let current = 0;
   let requested = 0;
   let gesture;
+  let pointerFrame;
 
   function syncHeader() {
     header.classList.toggle('af-at-top', window.scrollY < 6);
   }
   syncHeader();
   window.addEventListener('scroll', syncHeader, { passive: true });
+
+  // Move the photograph independently of the copy and the slide reveal.
+  // Only a real mouse should activate this on hybrid touchscreens.
+  function followPointer(event) {
+    if (event.pointerType !== 'mouse' || !mouse.matches || !motion.matches) return;
+    if (event.target.closest('a, button') || menu.open) {
+      releasePhoto();
+      return;
+    }
+    cancelAnimationFrame(pointerFrame);
+    pointerFrame = requestAnimationFrame(() => {
+      const rect = hero.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+      photos.style.setProperty('--pan-x', (0.5 - x) * 4.6 + '%');
+      photos.style.setProperty('--pan-y', (0.5 - y) * 4.6 + '%');
+      photos.style.setProperty('--light-x', x * 100 + '%');
+      photos.style.setProperty('--light-y', y * 100 + '%');
+      photos.classList.add('is-following');
+    });
+  }
+
+  function releasePhoto() {
+    cancelAnimationFrame(pointerFrame);
+    photos.classList.remove('is-following');
+  }
+
+  function cancelGesture() {
+    gesture = null;
+    hero.classList.remove('is-dragging');
+    releasePhoto();
+  }
+
+  hero.addEventListener('pointermove', followPointer, { passive: true });
+  hero.addEventListener('pointerleave', releasePhoto);
+  hero.addEventListener('pointercancel', cancelGesture);
+  hero.addEventListener('lostpointercapture', cancelGesture);
+  window.addEventListener('blur', cancelGesture);
+  window.addEventListener('scroll', releasePhoto, { passive: true });
+  window.addEventListener('resize', cancelGesture);
+  window.addEventListener('keydown', releasePhoto);
+  mouse.addEventListener('change', cancelGesture);
 
   // Hold the one-time entrance until the first-visit dialog is out of the way.
   document.addEventListener('DOMContentLoaded', () => {
@@ -79,7 +123,10 @@
     for (const animation of hero.getAnimations({ subtree: true })) animation.cancel();
     for (const img of images) img?.classList.remove('is-exiting');
   }
-  motion.addEventListener('change', stopMotion);
+  motion.addEventListener('change', () => {
+    cancelGesture();
+    stopMotion();
+  });
 
   function display(index, next, direction) {
     stopMotion();
@@ -155,20 +202,31 @@
   });
   gallery.hidden = false;
 
-  // Horizontal swipes change the scene. Vertical swipes and pinch zoom stay native.
+  // Mouse drags start only on the exposed photo, leaving text selectable.
+  // Vertical swipes and pinch zoom stay native.
   hero.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.pointerType !== 'touch' || event.target.closest('a,button')) {
-      gesture = null;
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('a,button')) {
+      cancelGesture();
       return;
+    }
+    if (event.pointerType === 'mouse') {
+      if (event.target !== hero || !mouse.matches) return;
+      // Starting on the photo must not select the adjacent headline and
+      // turn the next gesture into a native text drag.
+      event.preventDefault();
+      hero.setPointerCapture(event.pointerId);
+      hero.classList.add('is-dragging');
+    } else {
+      releasePhoto();
+      if (event.pointerType !== 'touch') return;
     }
     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
   });
-  hero.addEventListener('pointercancel', () => { gesture = null; });
   hero.addEventListener('pointerup', event => {
     if (gesture?.id !== event.pointerId) return;
     const dx = event.clientX - gesture.x;
     const dy = event.clientY - gesture.y;
-    gesture = null;
+    cancelGesture();
     if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.75) step(dx < 0 ? 1 : -1);
   });
 })();

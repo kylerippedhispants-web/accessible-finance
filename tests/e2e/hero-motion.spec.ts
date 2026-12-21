@@ -85,6 +85,45 @@ test('a failed scene leaves the current links usable and supports retry', async 
   await expect(page.locator('#home-title')).toHaveText('Make room for a break.');
 });
 
+test('the photo follows the mouse, keeps the copy still and resets outside the hero', async ({ page }) => {
+  await page.goto('/');
+  const hero = page.locator('.af-home-hero');
+  const photo = hero.locator('.af-frames');
+  const heading = page.locator('#home-title');
+  await hero.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
+  const position = await heading.boundingBox();
+  const pan = () => photo.evaluate(el => parseFloat(getComputedStyle(el).translate));
+  await page.mouse.move(1170, 280);
+  await expect.poll(pan).toBeLessThan(0);
+  await expect(photo).toHaveCSS('scale', '1.06');
+  await page.mouse.move(315, 240);
+  await expect.poll(pan).toBeGreaterThan(0);
+  expect(await heading.boundingBox()).toEqual(position);
+  await expect(heading).toHaveText('Make room for living.');
+  await page.mouse.move(5, 5);
+  await expect(photo).toHaveCSS('translate', 'none');
+  await expect(photo).toHaveCSS('scale', 'none');
+});
+
+test('a sideways mouse drag changes goals while a click or a short drag does not', async ({ page }) => {
+  await page.goto('/us/index.html');
+  const heading = page.locator('#home-title');
+  await page.mouse.click(1050, 285);
+  await page.mouse.down();
+  await page.mouse.move(1038, 290);
+  await page.mouse.up();
+  await expect(heading).toHaveText('Make room for living.');
+  await page.mouse.down();
+  await page.mouse.move(825, 300, { steps: 6 });
+  await page.mouse.up();
+  await expect(heading).toHaveText('Make room for a break.');
+  expect(await page.evaluate(() => window.getSelection()?.isCollapsed)).toBe(true);
+  await page.mouse.down();
+  await page.mouse.move(1100, 305, { steps: 6 });
+  await page.mouse.up();
+  await expect(heading).toHaveText('Make room for living.');
+});
+
 test('a mouse previews a topic without changing the scene or starting navigation', async ({ page }) => {
   await page.goto('/');
   for (const link of await page.locator('.af-ribbon-link').all()) {
@@ -132,6 +171,9 @@ test('reduced motion keeps keyboard navigation available with a stationary hero'
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const hero = page.locator('.af-home-hero');
+  await page.mouse.move(1090, 310);
+  await expect(hero.locator('.af-frames')).toHaveCSS('scale', 'none');
+  await expect(hero.locator('.af-frames')).toHaveCSS('translate', 'none');
   const art = page.locator('.af-hero-art');
   const next = page.getByRole('button', { name: 'Next goal' });
   await next.click();
