@@ -246,7 +246,7 @@ buildPage({
       <li><a href="articles.html"><strong>Browse all 42 financial guides</strong></a></li>
       <li><a href="topic.html"><strong>Start with investing fundamentals</strong></a></li>
       <li><a href="tax-calculator.html"><strong>Open the Canadian tax calculator</strong></a></li>
-      <li><a href="fire.html"><strong>Use the FIRE planner</strong></a></li>
+      <li><a href="fire.html"><strong>Use the FIRE Calculator</strong></a></li>
     </ul>
   </section>
 </main>`,

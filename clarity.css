@@ -568,6 +568,19 @@ html.af-clarity footer.shared-footer .footer-col h2 { font: 400 1.875rem/1.1 var
   .af-search-trigger { width: 44px; padding: 0; font-size: 0; gap: 0; }
   .af-search-trigger::after { left: calc(50% + .22rem); }
 }
+/* Give “Calculatrice FIRE” room in the French U.S. header. The search
+   button keeps its accessible name and the same target as on mobile. */
+@media (1024px <= width < 1366px) {
+  html[data-translation-target="fr"] .site-nav:has([href$="#fire-planner"]) .af-search-trigger {
+    width: 44px;
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+  }
+  html[data-translation-target="fr"] .site-nav:has([href$="#fire-planner"]) .af-search-trigger::after {
+    left: calc(50% + .22rem);
+  }
+}
 html.af-clarity .us-hero.shell {
   width: min(100%,var(--af-width));
   padding: clamp(2rem,5vw,5.5rem) var(--af-gutter);

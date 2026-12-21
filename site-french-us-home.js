@@ -20,7 +20,7 @@ Object.assign(window.afFrench, {
   "Identify three kinds of tax on a pay stub.": "Repérez trois types de retenues fiscales sur un talon de paie.",
   "Which account fits my goal?": "Quel compte convient à mon objectif?",
   "Compare options for retirement, medical costs, and other goals.": "Comparez les options pour la retraite, les frais médicaux et vos autres projets.",
-  "Try a different savings amount in the FIRE planner.": "Modifiez le montant de votre épargne dans le planificateur FIRE.",
+  "Try a different savings amount in the FIRE Calculator.": "Modifiez le montant de votre épargne dans la calculatrice FIRE.",
   "Get occasional guides and practical exercises in your inbox. Unsubscribe anytime.": "Recevez de temps à autre des guides et des exercices pratiques par courriel. Vous pouvez vous désabonner en tout temps.",
   "Get the newsletter": "Recevoir l’infolettre",
   "Monthly cash flow in U.S. dollars": "Flux de trésorerie mensuels en dollars américains",

@@ -30,7 +30,7 @@ Object.assign(window.afFrench, {
   "Estimate your": "Estimez votre",
   "FIRE number": "capital cible",
   "Enter a few assumptions and watch the plan update instantly. The numbers are a planning sketch, not tax or investment advice.": "Entrez quelques hypothèses pour actualiser le plan. Ces estimations servent à la planification et ne constituent pas des conseils fiscaux ou de placement.",
-  "FIRE planner inputs": "Données du plan FIRE",
+  "FIRE Calculator inputs": "Données de la calculatrice FIRE",
   "Your FIRE": "Vos",
   "inputs": "hypothèses",
   "Current age": "Âge actuel",

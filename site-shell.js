@@ -34,7 +34,7 @@
   function initializeSimpleNavigation() {
     const us = usesUsEdition();
     const root = (path) => publicLinkUrl(path, us);
-    const plannerLabel = us ? 'FIRE planner' : 'Planner';
+    const plannerLabel = us ? 'FIRE Calculator' : 'Planner';
     const plannerPath = us ? 'us/fire.html#fire-planner' : 'planner/';
     const offersPath = us ? 'us/rewards.html' : 'earn.html';
     const groups = [
@@ -43,7 +43,7 @@
         : [['Start with the basics', 'start-here.html'], ['All guides', 'articles.html'], ['Glossary', 'glossary.html'], ['Newsletter articles', 'journal.html']]],
       ['Tools', us
         ? [['U.S. tax estimate', 'us/tax-calculator.html'], ['Cash flow', 'cash-flow.html?edition=us']]
-        : [['Canadian tax estimate', 'tax-calculator.html'], ['Cash flow', 'cash-flow.html?edition=ca'], ['Quick FIRE calculator', 'fire.html#fire-calculator'], ['Wealth context', 'wealth-rank.html']]],
+        : [['Canadian tax estimate', 'tax-calculator.html'], ['Cash flow', 'cash-flow.html?edition=ca'], ['FIRE Calculator', 'fire.html#fire-calculator'], ['Wealth context', 'wealth-rank.html']]],
     ];
     const normalize = (url) => new URL(url, location.href).pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
     function makeLink(label, path) {
@@ -463,10 +463,10 @@
     if (us) {
       description.textContent = 'Use your annual spending and savings to estimate a financial independence target in U.S. dollars.';
       note.textContent = isCalculator
-        ? 'Enter your amounts in the U.S. FIRE planner. Your cash-flow entries stay on this page.'
+        ? 'Enter your amounts in the U.S. FIRE Calculator. Your cash-flow entries stay on this page.'
         : 'Try a fictional plan, inspect the assumptions, and compare scenarios. Educational estimates only.';
       link.href = new URL('us/fire.html#fire-planner', shellSource).href;
-      link.textContent = 'Open the U.S. FIRE planner';
+      link.textContent = 'Open the U.S. FIRE Calculator';
     }
     section.append(copy, link);
     const newsletter = main.querySelector('#newsletter');

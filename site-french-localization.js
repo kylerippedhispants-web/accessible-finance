@@ -35,8 +35,6 @@ export function translate(text) {
 function lookup(text, element) {
   const key = text.trim().replace(/\s+/g, ' ');
   if (!Object.hasOwn(dictionary, key)) return;
-  // Keep the full tool name in the hero and the shorter version in navigation.
-  if (key === 'FIRE planner' && element.matches('[data-planner-link], .af-ribbon-action')) return 'Plan FIRE';
   // These small fragments are split by inline emphasis in the original markup.
   if (key === 'for' && element.matches('.page-hero h1 em')) return 'chaque compte';
   if (key === 'Learn' && element.matches('#investing-title')) return 'Apprendre';

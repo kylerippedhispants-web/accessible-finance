@@ -86,7 +86,7 @@ test('footer keeps the remembered US edition and supports keyboard subscription 
   const footer = page.locator('footer.shared-footer');
   await expect(footer.getByRole('link', { name: 'U.S. tax estimate', exact: true })).toHaveAttribute('href', /\/us\/tax-calculator\.html$/);
   await expect(footer.getByRole('link', { name: 'Cash flow', exact: true })).toHaveAttribute('href', /edition=us$/);
-  await expect(footer.getByRole('link', { name: 'FIRE planner', exact: true })).toHaveAttribute('href', /\/us\/fire\.html#fire-planner$/);
+  await expect(footer.getByRole('link', { name: 'FIRE Calculator', exact: true })).toHaveAttribute('href', /\/us\/fire\.html#fire-planner$/);
   const subscribe = footer.getByRole('link', { name: 'Subscribe', exact: true });
   await subscribe.focus();
   await expect(subscribe).toBeFocused();

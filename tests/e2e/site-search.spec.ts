@@ -28,10 +28,10 @@ for (const [path, destination] of [
   ['/', '/fire.html#fire-calculator'],
   ['/us/', '/us/fire.html#fire-planner'],
 ]) {
-  test(`searching for the FIRE planner finds the same tool as the hero on ${path}`, async ({ page }) => {
+  test(`searching for the FIRE Calculator finds the same tool as the hero on ${path}`, async ({ page }) => {
     await page.goto(path);
     await page.getByRole('button', { name: 'Previous goal' }).click();
-    const cta = page.locator('.af-home-hero').getByRole('link', { name: 'Try the FIRE planner', exact: true });
+    const cta = page.locator('.af-home-hero').getByRole('link', { name: 'FIRE Calculator', exact: true });
     await expect(cta).toBeVisible();
     const target = new URL(destination, page.url()).href;
     await expect(cta).toHaveJSProperty('href', target);

@@ -14,8 +14,8 @@
   const tools = {
     '/cash-flow.html?edition=ca': ['Cash flow (CA)', 'Flux de trésorerie (CA)'],
     '/cash-flow.html?edition=us': ['Cash flow (US)', 'Flux de trésorerie (É.-U.)'],
-    '/fire.html': ['FIRE calculator (CA)', 'Calculatrice FIRE (CA)'],
-    '/us/fire.html': ['FIRE calculator (US)', 'Calculatrice FIRE (É.-U.)'],
+    '/fire.html': ['FIRE Calculator (CA)', 'Calculatrice FIRE (CA)'],
+    '/us/fire.html': ['FIRE Calculator (US)', 'Calculatrice FIRE (É.-U.)'],
     '/tax-calculator.html': ['Income tax (CA)', 'Impôt sur le revenu (CA)'],
     '/us/tax-calculator.html': ['Income tax (US)', 'Impôt sur le revenu (É.-U.)'],
     '/wealth-rank.html': ['Wealth rank (CA)', 'Patrimoine (CA)'],
