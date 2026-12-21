@@ -24,7 +24,7 @@ Object.assign(window.afFrench, {
   "Rental, business, dividend, or part-time income can reduce portfolio pressure, but none is guaranteed or effortless.": "Les loyers, les revenus d’entreprise, les dividendes ou un emploi à temps partiel peuvent alléger les retraits du portefeuille. Ils exigent des efforts et restent incertains.",
   "Early-retirement planning": "Retraite anticipée",
   "Plan for taxes, health coverage, account access, market declines, and the years before later-life benefits begin.": "Prévoyez les impôts, la couverture santé, l’accès aux comptes, les baisses des marchés et les années avant le début des prestations.",
-  "FIRE planner": "Planificateur FIRE",
+
   "Turn your spending into": "Vos dépenses donnent",
   "Values are shown in today's dollars. The projection uses a steady real return, so it cannot show the uneven market path you would experience.": "Les montants sont en dollars d’aujourd’hui. Le calcul suppose un rendement réel constant et ne reproduit donc pas les variations des marchés.",
   "Your timeline": "Votre échéancier",

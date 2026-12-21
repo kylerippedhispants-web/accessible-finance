@@ -26,7 +26,7 @@ Object.assign(window.afFrench, {
   "Passive income can come from investment portfolios, interest, dividends, rental income, or business systems that do not rely on your daily labour.": "Les revenus passifs peuvent provenir de placements, d’intérêts, de dividendes, de loyers ou d’activités commerciales indépendantes de votre travail quotidien.",
   "Plan for early retirement": "Prévoir une retraite anticipée",
   "Early retirement means planning for healthcare, taxes, inflation, market downturns, and the emotional side of leaving full-time work earlier than usual.": "Pensez aux soins de santé, aux impôts, à l’inflation, aux baisses des marchés et à l’effet sur votre bien-être d’un départ hâtif du travail à temps plein.",
-  "Live planner": "Calculatrice interactive",
+
   "Estimate your": "Estimez votre",
   "FIRE number": "capital cible",
   "Enter a few assumptions and watch the plan update instantly. The numbers are a planning sketch, not tax or investment advice.": "Entrez quelques hypothèses pour actualiser le plan. Ces estimations servent à la planification et ne constituent pas des conseils fiscaux ou de placement.",

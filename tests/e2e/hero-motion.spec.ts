@@ -38,7 +38,7 @@ test('the first scene is immediate and later photos load only on request', async
   await next.press('ArrowRight');
   await expect(heading).toHaveText('Make room to grow.');
   await expect(page.locator('.af-frames img.is-current')).toHaveAttribute('src', /cover-summit-/);
-  await expect(page.locator('.af-home-hero').getByRole('link', { name: 'Try the planner' })).toHaveAttribute('href', /fire\.html#fire-calculator$/);
+  await expect(page.locator('.af-home-hero').getByRole('link', { name: 'Try the FIRE planner', exact: true })).toHaveAttribute('href', /fire\.html#fire-calculator$/);
   await next.press('Space');
   await expect(heading).toHaveText('Make room for living.');
   await next.press('ArrowLeft');
@@ -325,6 +325,9 @@ test.describe('touchscreen', () => {
       await expect(destination).toHaveAttribute('href', new RegExp('edition=' + (path === '/' ? 'ca' : 'us') + '$'));
       await next.tap();
       await expect(page.locator('#home-title')).toHaveText('Faites place à l’avenir.');
+      const fire = page.locator('.af-home-hero').getByRole('link', { name: 'Planificateur FIRE', exact: true });
+      await expect(fire).toHaveAttribute('href', path === '/' ? 'fire.html#fire-calculator' : 'fire.html#fire-planner');
+      await expect(page.locator('.af-story:not([hidden]) .hero-sub')).toContainText('indépendance financière');
       expect(await position()).toBe(origin);
       await next.tap();
       await expect(page.locator('#home-title')).toHaveText('Faites place à la vie.');

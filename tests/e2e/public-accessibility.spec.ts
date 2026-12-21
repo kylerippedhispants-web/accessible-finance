@@ -65,7 +65,7 @@ for (const viewport of viewports) {
       } else {
         await expect(toggle).toBeHidden();
         const header = page.locator('.site-nav');
-        for (const name of ['Learn', 'Tools', 'Planner', 'About', 'Offers', 'Search', 'Subscribe']) {
+        for (const name of ['Learn', 'Tools', path.startsWith('/us/') ? 'FIRE planner' : 'Planner', 'About', 'Offers', 'Search', 'Subscribe']) {
           await expect(header.getByText(name, { exact: true }).first()).toBeInViewport();
         }
         await expect(header.locator('[data-region-trigger]')).toBeVisible();

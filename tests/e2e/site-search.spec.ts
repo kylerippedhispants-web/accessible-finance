@@ -24,6 +24,27 @@ test('a reader can search from a guide, recover from an empty result and open a 
   await expect(page).toHaveURL(/cash-flow\.html\?edition=ca/);
 });
 
+for (const [path, destination] of [
+  ['/', '/fire.html#fire-calculator'],
+  ['/us/', '/us/fire.html#fire-planner'],
+]) {
+  test(`searching for the FIRE planner finds the same tool as the hero on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.getByRole('button', { name: 'Previous goal' }).click();
+    const cta = page.locator('.af-home-hero').getByRole('link', { name: 'Try the FIRE planner', exact: true });
+    await expect(cta).toBeVisible();
+    const target = new URL(destination, page.url()).href;
+    await expect(cta).toHaveJSProperty('href', target);
+    await page.getByRole('button', { name: 'Search Accessible Finance' }).click();
+    const dialog = page.locator('#af-search');
+    for (const term of ['FIRE planner', 'FIRE calculator']) {
+      await dialog.getByRole('searchbox').fill(term);
+      await expect(dialog.locator('ul a').first()).toHaveAttribute('href', target);
+      await expect(dialog.locator('ul a[href$="/planner/"]')).toHaveCount(0);
+    }
+  });
+}
+
 test('homepage search takes a question directly to the matching definition', async ({ page }) => {
   await page.goto('/');
   const trigger = page.getByRole('button', { name: 'Search Accessible Finance' });

@@ -151,7 +151,7 @@ for (const path of ['/fire.html', '/cash-flow.html', '/guides/budgeting-without-
 test('the US edition opens the U.S. FIRE planner from the header', async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/us/');
-  const plannerLink = page.locator('.nav-links').getByRole('link', { name: 'Planner', exact: true });
+  const plannerLink = page.locator('.nav-links').getByRole('link', { name: 'FIRE planner', exact: true });
   const destination = new URL('/us/fire.html#fire-planner', baseURL!).href;
   await expect(plannerLink).toHaveAttribute('href', destination);
   await plannerLink.click();

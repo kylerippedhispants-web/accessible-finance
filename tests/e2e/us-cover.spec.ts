@@ -16,9 +16,24 @@ test('U.S. ribbon and question paths connect to the U.S. budget, tax and retirem
   await expect(page.locator('.journey-steps a')).toHaveCount(4);
   await expect(page.locator('.us-accounts a')).toHaveCount(5);
   await expect(page.locator('.us-featured-grid a')).toHaveCount(3);
-  await ribbon.getByRole('link', { name: 'Retirement Try the planner' }).press('Enter');
+  await ribbon.getByRole('link', { name: 'Retirement FIRE planner' }).press('Enter');
   await expect(page).toHaveURL(/\/us\/fire.html#fire-planner$/);
   await expect(page.locator('#fire-planner')).toBeInViewport();
+});
+
+test('the U.S. FIRE link stays on the same row as search in the French desktop header', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('accessibleFinanceLanguage', 'fr'));
+  await page.goto('/us/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr-CA');
+  await page.evaluate(() => document.fonts.ready);
+  const fire = page.locator('.nav-links [data-planner-link]');
+  await expect(fire).toHaveText('Plan FIRE');
+  for (const width of [1024, 1101, 1248, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const search = await page.locator('.site-nav .af-search-trigger').boundingBox();
+    const planner = await fire.boundingBox();
+    expect(Math.abs(search!.y - planner!.y)).toBeLessThan(5);
+  }
 });
 
 test('U.S. French cover stays in dollars américains and fits a phone', async ({ page }) => {

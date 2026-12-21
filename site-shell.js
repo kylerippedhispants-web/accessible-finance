@@ -34,6 +34,7 @@
   function initializeSimpleNavigation() {
     const us = usesUsEdition();
     const root = (path) => publicLinkUrl(path, us);
+    const plannerLabel = us ? 'FIRE planner' : 'Planner';
     const plannerPath = us ? 'us/fire.html#fire-planner' : 'planner/';
     const offersPath = us ? 'us/rewards.html' : 'earn.html';
     const groups = [
@@ -91,7 +92,7 @@
         fragment.appendChild(details);
       });
       fragment.append(
-        makeLink('Planner', plannerPath),
+        makeLink(plannerLabel, plannerPath),
         makeLink('Apps', 'apps.html'),
         makeLink('About', 'about.html'),
         makeLink('Offers', offersPath),
@@ -169,7 +170,7 @@
             items.push(link);
           });
         }
-        if (label === 'Tools') items.push(makeLink('Planner', plannerPath));
+        if (label === 'Tools') items.push(makeLink(plannerLabel, plannerPath));
         addColumn(label, items);
       });
 
@@ -448,7 +449,7 @@
     title.id = 'planner-bridge-title';
     title.textContent = isGuide ? 'Put the idea into a bigger picture.' : 'Explore the longer-term picture.';
     const description = document.createElement('p');
-    description.textContent = 'The Canadian FIRE planner connects income, spending, assets, and debts to an estimated financial independence year and amount.';
+    description.textContent = 'The Canadian planner connects income, spending, assets, and debts to an estimated financial independence year and amount.';
     const note = document.createElement('p');
     note.className = 'planner-bridge-note';
     note.textContent = isCalculator
@@ -462,7 +463,7 @@
     if (us) {
       description.textContent = 'Use your annual spending and savings to estimate a financial independence target in U.S. dollars.';
       note.textContent = isCalculator
-        ? 'Enter your amounts in the U.S. planner. Your cash-flow entries stay on this page.'
+        ? 'Enter your amounts in the U.S. FIRE planner. Your cash-flow entries stay on this page.'
         : 'Try a fictional plan, inspect the assumptions, and compare scenarios. Educational estimates only.';
       link.href = new URL('us/fire.html#fire-planner', shellSource).href;
       link.textContent = 'Open the U.S. FIRE planner';
