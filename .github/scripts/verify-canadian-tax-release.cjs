@@ -137,6 +137,44 @@ async function verifyMobileRibbon(page, base) {
   }
 }
 
+async function verifyHomepages(page, base) {
+  const mobile = page.viewportSize().width < 1024;
+  if (mobile) await page.addInitScript(() => localStorage.setItem('accessibleFinanceLanguage', 'fr'));
+  // Netlify can redirect .html links to clean URLs. Check the final destination.
+  const destination = path => page.waitForURL(url =>
+    url.origin === base && url.pathname.replace(/(?:\.html|\/)$/, '') + url.hash === path);
+
+  for (const [home, offers, fire, anchor] of [
+    ['/', '/earn', '/fire', '#fire-calculator'],
+    ['/us/index.html', '/us/rewards', '/us/fire', '#fire-planner'],
+  ]) {
+    await page.goto(base + home, { waitUntil: 'domcontentloaded' });
+    const next = page.locator('[data-step="1"]');
+    for (const scene of ['coast', 'surf', 'summit']) {
+      if (scene !== 'coast') await next.click();
+      const image = page.locator(`.af-frames img.is-current[src*="cover-${scene}-"]`);
+      await image.evaluate(img => img.decode());
+    }
+    const hero = page.locator('.af-home-hero');
+    const button = hero.getByRole('link', { name: mobile ? 'Calculatrice FIRE' : 'FIRE Calculator', exact: true });
+    await button.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Overflow on ' + home);
+    await button.click();
+    await destination(fire + anchor);
+    await page.locator(anchor + ' #currentAge').waitFor();
+
+    await page.goto(base + home, { waitUntil: 'domcontentloaded' });
+    if (mobile) await page.locator('#hamburger').tap();
+    const menu = page.locator(mobile ? '#mobile-menu' : '.nav-links');
+    const link = menu.getByRole('link', { name: mobile ? 'Offres' : 'Offers', exact: true });
+    await link.and(menu.locator('a[href*="about"] + a[data-region-rewards]')).click();
+    await destination(offers);
+    await page.locator('main.af-rewards h1').waitFor();
+    console.log('PASS: all three photos, FIRE Calculator and Offers on', home, mobile ? 'mobile FR' : 'desktop EN');
+  }
+}
+
 async function checkPage(browser, base, options, check) {
   const context = await browser.newContext({ locale: 'en-CA', serviceWorkers: 'block', ...options });
   try {
@@ -171,6 +209,8 @@ async function run() {
       base = 'http://127.0.0.1:4249';
     }
     await checkPage(browser, base, { hasTouch: true, isMobile: true, viewport: { width: 414, height: 930 } }, verifyMobileRibbon);
+    await checkPage(browser, base, { viewport: { width: 1280, height: 800 } }, verifyHomepages);
+    await checkPage(browser, base, { hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } }, verifyHomepages);
     await checkPage(browser, base, {}, verify);
     console.log('PASS: 430 fictional cases, 13 jurisdictions, English and French, desktop and mobile.');
   } finally {

@@ -1,4 +1,4 @@
-name: Canadian tax and mobile ribbon release (December 27, 2026)
+name: Accessible Finance homepage and tax release (December 27, 2026)
 
 on:
   # The setup push rehearses the checks without publishing.
@@ -41,7 +41,7 @@ jobs:
         run: |
           version=$(node .github/scripts/tax-release-status.cjs)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Public calculator and mobile ribbon release: $version" >> "$GITHUB_STEP_SUMMARY"
+          echo "Public homepages and tax calculator: $version" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$GITHUB_EVENT_NAME" == schedule && "$(TZ=America/Toronto date +%F)" == 2026-12-27 ]]; then
             echo "release_day=true" >> "$GITHUB_OUTPUT"
           else
@@ -49,7 +49,7 @@ jobs:
           fi
           if [[ "$version" == previous ]]; then
             # Avoid publishing unrelated changes if master advances before the reset.
-            git diff --exit-code --stat 8e9bb8a0a445662f63e97be2329e84af8c66ce17 HEAD -- . \
+            git diff --exit-code --stat 7b2b41dd3ae9cb6125c5cc3e82e0dcb1da79cb19 HEAD -- . \
               ':(exclude).github/workflows/canadian-tax-release.yml' \
               ':(exclude).github/scripts/tax-release-status.cjs' \
               ':(exclude).github/scripts/verify-canadian-tax-release.cjs'
@@ -57,7 +57,7 @@ jobs:
       - run: npm ci
       - run: npm run validate
       - run: npx playwright install --with-deps chromium
-      - name: Test both mobile homepages and 430 fictional tax cases
+      - name: Test both homepages, Offers, FIRE Calculator, mobile links and 430 fictional tax cases
         run: node .github/scripts/verify-canadian-tax-release.cjs --local
 
   publish:
@@ -74,7 +74,7 @@ jobs:
           test "$(TZ=America/Toronto date +%F)" = 2026-12-27
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit --allow-empty -m 'Publish verified Canadian tax calculator and mobile ribbon fixes after free credit reset'
+            commit --allow-empty -m 'Publish verified Accessible Finance redesign and Canadian tax updates after free credit reset'
           git diff --exit-code "$GITHUB_SHA" HEAD
           git push origin HEAD:refs/heads/master
           echo "Requested Netlify build of $(git rev-parse HEAD)." >> "$GITHUB_STEP_SUMMARY"
@@ -101,7 +101,7 @@ jobs:
         run: |
           node .github/scripts/tax-release-status.cjs --wait
           node .github/scripts/verify-canadian-tax-release.cjs
-          echo "Verified both mobile homepage ribbons and [the public calculator](https://accessible-finance.com/tax-calculator) across all 13 jurisdictions, 430 fictional cases, English and French, desktop and mobile." >> "$GITHUB_STEP_SUMMARY"
+          echo "Verified both homepages, all hero images, Offers, FIRE Calculator, mobile links and [the Canadian tax calculator](https://accessible-finance.com/tax-calculator) across all 13 jurisdictions with 430 fictional cases." >> "$GITHUB_STEP_SUMMARY"
 
   finish:
     needs: verify

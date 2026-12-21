@@ -15,9 +15,12 @@ function revision(sha) {
 }
 
 const previous = revision('b6d1d5284197539fb206af54c7c92b28e519429b');
-const release = revision('8e9bb8a0a445662f63e97be2329e84af8c66ce17');
+const mobileFix = revision('8e9bb8a0a445662f63e97be2329e84af8c66ce17');
+const release = revision('7b2b41dd3ae9cb6125c5cc3e82e0dcb1da79cb19');
+const knownCovers = [previous.cover, mobileFix.cover, release.cover];
 assert.notEqual(release.tax, previous.tax);
-assert.notEqual(release.cover, previous.cover);
+assert.equal(release.tax, mobileFix.tax);
+assert.notEqual(release.cover, mobileFix.cover);
 
 async function fetchText(path) {
   const response = await fetch('https://accessible-finance.com' + path, {
@@ -30,14 +33,16 @@ async function fetchText(path) {
 
 async function check() {
   // Canada inlines the cover stylesheet. The US homepage links it separately.
-  const [taxPage, home, css] = await Promise.all([
-    fetchText('/tax-calculator'), fetchText('/'), fetchText('/clarity-home-editorial.css'),
+  const [taxPage, home, usHome, css] = await Promise.all([
+    fetchText('/tax-calculator'), fetchText('/'), fetchText('/us/'), fetchText('/clarity-home-editorial.css'),
   ]);
   const tax = calculator(taxPage);
   assert.ok([release.tax, previous.tax].includes(tax), 'Unrecognized public calculator');
-  assert.ok([release.cover, previous.cover].includes(css), 'Unrecognized public cover stylesheet');
-  assert.ok(home.includes(release.cover) || home.includes(previous.cover), 'Unrecognized Canadian cover');
-  return tax === release.tax && css === release.cover && home.includes(release.cover) ? 'current' : 'previous';
+  assert.ok(knownCovers.includes(css), 'Unrecognized public cover stylesheet');
+  assert.ok(knownCovers.some(cover => home.includes(cover)), 'Unrecognized Canadian cover');
+  // The previous hero label shared this stylesheet. Check the actual links too.
+  const updated = [home, usHome].every(html => /<a\b[^>]*href="[^"]*#fire-(?:calculator|planner)"[^>]*>\s*FIRE Calculator\s*<svg\b/i.test(html));
+  return tax === release.tax && css === release.cover && home.includes(release.cover) && updated ? 'current' : 'previous';
 }
 
 async function main() {
@@ -50,7 +55,7 @@ async function main() {
         console.log(version);
         return;
       }
-      console.error('Waiting for Netlify to publish the calculator and mobile ribbon fixes.');
+      console.error('Waiting for Netlify to publish both homepages and the Canadian tax calculator.');
     } catch (error) {
       if (Date.now() >= deadline) throw error;
       console.error(error.message);
