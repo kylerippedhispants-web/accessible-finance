@@ -16,7 +16,7 @@ function revision(sha) {
 
 const previous = revision('b6d1d5284197539fb206af54c7c92b28e519429b');
 const mobileFix = revision('8e9bb8a0a445662f63e97be2329e84af8c66ce17');
-const release = revision('7b2b41dd3ae9cb6125c5cc3e82e0dcb1da79cb19');
+const release = revision('f5dbf3c98b44144a7d649cd284f5a399f2efb730');
 const knownCovers = [previous.cover, mobileFix.cover, release.cover];
 assert.notEqual(release.tax, previous.tax);
 assert.equal(release.tax, mobileFix.tax);

@@ -49,7 +49,7 @@ jobs:
           fi
           if [[ "$version" == previous ]]; then
             # Avoid publishing unrelated changes if master advances before the reset.
-            git diff --exit-code --stat 7b2b41dd3ae9cb6125c5cc3e82e0dcb1da79cb19 HEAD -- . \
+            git diff --exit-code --stat f5dbf3c98b44144a7d649cd284f5a399f2efb730 HEAD -- . \
               ':(exclude).github/workflows/canadian-tax-release.yml' \
               ':(exclude).github/scripts/tax-release-status.cjs' \
               ':(exclude).github/scripts/verify-canadian-tax-release.cjs'
