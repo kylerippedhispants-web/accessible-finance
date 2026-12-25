@@ -60,12 +60,10 @@
 .af-tool :is(.cash-hero-copy, .guide-hero-copy) { width: auto; max-width: none; }
 .af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) > * { min-width: 0; }
 .af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) h1 {
-  --type-title: clamp(3.25rem, 5.9vw, 6rem);
-  --line-title: 1;
   max-width: 18ch;
   margin: 1.05rem 0 0;
   color: var(--tool-surface);
-  font: 400 var(--type-title)/var(--line-title) var(--serif);
+  font: 640 var(--type-title)/var(--line-title) var(--sans);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -113,6 +111,9 @@
   background: var(--tool-green);
   color: var(--tool-surface);
   transform: none;
+}
+.af-tool main :is(.hero-actions, .fire-actions, .cash-hero, .tax-hero, .wealth-hero, .guide-hero) :is(.btn-primary, .button-primary, .button-secondary, .btn-ghost) {
+  border-radius: 999px !important;
 }
 .af-tool main :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero, .fire-cta-section) :is(.button-primary, .btn-primary) {
   background: var(--af-lime);
@@ -271,13 +272,10 @@
 }
 
 .af-tool main .section-title {
-  --type-section: clamp(2.25rem, 4.2vw, 4.125rem);
-  --line-heading: 1.06;
   margin: .75rem 0 0;
   max-width: 22ch;
   color: var(--tool-ink);
-  font: 400 var(--type-section)/var(--line-heading) var(--serif);
-  letter-spacing: -.022em;
+  font: 610 var(--type-section)/var(--line-heading) var(--sans);
   overflow-wrap: break-word;
 }
 
@@ -317,9 +315,9 @@
 .af-tool :is(.planner-results, .tax-results) .result-kicker { color: var(--tool-gold); }
 .af-tool :is(.planner-results, .tax-results) :is(.result-stats span, .result-card .label, .progress-top span) { font-size: .875rem; text-transform: none; }
 
-.af-tool :is(.calc-title, .visual-heading h2, .planner-panel h3) {
-  font: 400 clamp(1.85rem, 3vw, 2.65rem)/1.08 var(--serif);
-  letter-spacing: -.02em;
+.af-tool main :is(.calc-title, .visual-heading h2, .planner-panel h3) {
+  font: 620 clamp(1.45rem, 1rem + 1vw, 2rem)/1.18 var(--sans);
+  letter-spacing: -.035em !important;
 }
 
 .af-tool :is(.planner-field, .field, .planner-grid > *, .form-grid > *, .result-stats > *, .result-grid > *, .metrics > *, .summary-grid > *, .flow-insights > *) { min-width: 0; }
@@ -508,7 +506,8 @@
 .af-tool .tool-result-link + :is(.planner-grid, .form-section-head, .form-grid, .mode-switch) { margin-top: 1rem; }
 .af-tool .form-section-head h3, .af-tool .entry-heading h3, .af-tool .projection-heading h3 {
   color: var(--tool-deep);
-  font: 400 clamp(1.75rem, 2.5vw, 2.125rem)/1.15 var(--serif);
+  font: var(--af-card-font);
+  letter-spacing: -.03em !important;
 }
 .af-tool .form-section-head span, .af-tool .entry-dot { background: #e4eecb; color: var(--tool-deep); }
 .af-tool .form-section-head span { border-radius: 50%; padding: .4rem; font-weight: 650; }
@@ -662,7 +661,6 @@
 .af-tool .cash-controls #expenseRows > .flow-row + .flow-row { border-top: 1px solid var(--tool-line); padding-top: .825rem; }
 .af-tool .cash-controls .remove-row { color: #774128; background-color: #faf1e9; }
 .af-tool .cash-controls .remove-row:hover { background-color: #f2dfd2; }
-.af-tool main .visual-heading h2 { font-size: clamp(1.875rem, 3vw, 2.6rem); }
 .af-tool main .flow-status { text-transform: none; }
 .af-tool .cash-visual :is(.cash-data, .flow-map) {
   padding-block: .45rem;
@@ -696,9 +694,10 @@
   min-height: 0;
   min-width: 0;
 }
-.af-tool main :is(.idea-card, .path-step, .pillar-card, .bridge-card, .learning-grid, .reading-grid, .context-list) h3 {
+.af-tool main :is(.idea-card, .path-step, .pillar-card, .bridge-card, .learning-grid, .reading-grid, .context-list, .roadmap-grid) h3 {
   margin-top: 1rem;
-  font: 400 clamp(1.75rem, 2.45vw, 2.375rem)/1.1 var(--serif);
+  font: var(--af-card-font);
+  letter-spacing: -.03em !important;
   color: var(--tool-deep);
 }
 .af-tool main :is(.idea-card, .path-step, .pillar-card, .bridge-card, .learning-grid, .reading-grid, .reference-grid, .context-list, .lane-list, .roadmap-grid) p {
@@ -748,8 +747,16 @@
 .af-tool main .reference-grid strong { font: 650 clamp(1.6rem, 3vw, 2.5rem)/1.25 var(--sans); color: var(--tool-deep); }
 .af-tool .math-rule .number, .af-tool .reference-grid strong { font-variant-numeric: tabular-nums; }
 .af-tool main :is(.source-links, .source-links a, .section-link) { font: 600 .9375rem/1.5 var(--sans); text-transform: none; }
+/* The five FIRE steps need room for full words in both languages. */
+.af-tool .roadmap-grid article { min-height: 0; }
+.af-tool .pillar-grid > article:last-child { grid-column: 1 / -1; }
+@media (min-width: 56rem) {
+  .af-tool :is(.pillar-grid, .roadmap-grid) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .af-tool :is(.pillar-grid, .roadmap-grid) > article { grid-column: span 2; }
+  .af-tool :is(.pillar-grid, .roadmap-grid) > article:nth-last-child(-n+2) { grid-column: span 3; min-height: 0; }
+}
 @media (min-width: 56rem) and (max-width: 78rem) {
-  .af-tool :is(.pillar-grid, .path-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .af-tool .path-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 37.5rem) {
   .af-tool main .calc-results .breakdown table td { padding: .2rem .75rem; }
@@ -782,27 +789,27 @@
   .af-tool :is(.cash-hero-copy > p, .guide-hero-copy > p, .tax-hero .lead, .fire-lead, .wealth-lead) { margin-top: 1rem; }
 
   .af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero, .cash-planner-section .planner-heading, .fire-calculator-head, .wealth-rank-head, .planner-section .planner-heading, .tax-calculator-section .planner-heading, .planner-shell, .wealth-shell, .calculator-shell, .planner-layout, .tax-calculator-layout) { grid-template-columns: minmax(0, 1fr); }
-  .af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) h1 { --type-title: clamp(3rem, 8vw, 5.25rem); }
 }
 
 @media (max-width: 42rem) {
   .af-tool .cash-controls { display: block; }
-  .af-tool .cash-controls :is(.entry-columns, .flow-row) { grid-template-columns: minmax(0, 1fr) minmax(5rem, 6rem) 44px; }
-  .af-tool .cash-controls .flow-name { padding-inline: .45rem; }
 }
-@media (max-width: 22rem) {
+/* Each entry group can be narrow on a phone or in a two-column tablet form. */
+.af-tool .cash-controls .entry-group { container: cash-entries / inline-size; }
+@container cash-entries (max-width: 25rem) {
   .af-tool .cash-controls .entry-columns { display: none; }
   .af-tool .cash-controls .flow-row {
     grid-template-columns: minmax(0, 1fr) 44px;
     gap: .45rem;
     padding-block: .55rem;
   }
-  .af-tool .cash-controls .flow-name { grid-column: 1; grid-row: 1; }
-  .af-tool .cash-controls .remove-row { grid-column: 2; grid-row: 1; }
-  .af-tool .cash-controls .amount-wrap { grid-column: 1; grid-row: 2; }
-  .af-tool .cash-controls .flow-kind-label { grid-column: 1; grid-row: 3; }
-  .af-tool .cash-controls .flow-kind { width: 100%; padding-inline: .35rem; }
+  .af-tool .cash-controls .flow-name { grid-column: 1 / -1; }
   .af-tool .cash-controls .flow-rows { gap: .4rem; }
+}
+@container cash-entries (max-width: 17.5rem) {
+  .af-tool .cash-controls .flow-kind-label { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+}
+@media (max-width: 22rem) {
   .af-tool :is(.benchmark-list, .metric-strip) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .af-tool :is(.benchmark, .metric-item) { padding: .6rem; }
   .af-tool :is(.benchmark, .metric-item):nth-child(odd) { padding-inline-start: 0; border-inline-start: 0; }
@@ -810,7 +817,6 @@
 
 @media (max-width: 24rem) {
   .af-tool :is(.planner-grid, .form-grid, .projection-grid) { grid-template-columns: minmax(0, 1fr); }
-  .af-tool :is(.cash-hero, .tax-hero, .fire-hero, .wealth-hero, .guide-hero) h1 { --type-title: clamp(2.625rem, 12.5vw, 3rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {

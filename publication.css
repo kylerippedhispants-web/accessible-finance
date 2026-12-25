@@ -8,22 +8,20 @@
   --rule: #d3d9cc;
   --mist: #e8eee5;
   --forest-text: #35463d;
-  --type-section: clamp(2.35rem, 4.1vw, 4.25rem);
-  --line-heading: 1.06;
-  --type-title: clamp(3.25rem, 6.4vw, 6.2rem);
-  --line-title: 1.01;
+  --type-section: var(--af-section-size);
+  --line-heading: 1.13;
   --section-space: clamp(3.25rem, 6vw, 6.5rem);
   color: var(--af-deep);
 }
 #main-content .reveal { opacity: 1; transform: none; transition: none; }
 #main-content :is(h1, h2, .section-title) {
-  font-family: var(--af-serif);
-  font-weight: 400;
+  font-family: var(--af-sans);
+  font-weight: 610;
   color: var(--af-deep);
-  letter-spacing: -.017em !important;
+  letter-spacing: -.04em !important;
   text-wrap: balance;
 }
-#main-content :is(h1, h2) em { color: var(--af-green); font-weight: 400; }
+#main-content :is(h1, h2) em { color: var(--af-green); font: inherit; letter-spacing: inherit !important; }
 #main-content :is(p, ol, ul) { color: var(--forest-text); }
 #main-content :is(.eyebrow, .updated) {
   font: 650 .8125rem/1.5 var(--af-sans);
@@ -41,7 +39,7 @@
   justify-content: center;
   min-height: 48px;
   padding: .75rem 1.15rem;
-  border-radius: .6rem !important;
+  border-radius: 999px !important;
   background: var(--af-deep);
   border: 1px solid var(--af-deep);
   color: white;
@@ -79,7 +77,6 @@
   border-bottom: 1px solid var(--rule);
 }
 #main-content .learning-masthead h1 {
-  --type-title: clamp(3rem, 5.45vw, 5.4rem);
   margin: 1rem 0 1.25rem;
   text-wrap: pretty;
 }
@@ -137,7 +134,7 @@
 }
 .learning-path:target { outline: 2px solid var(--af-green); outline-offset: 2px; }
 .learning-path .path-intro { min-width: 0; }
-#main-content .learning-path h2 { font-size: var(--type-section); line-height: 1.04; margin: .8rem 0 1rem; text-wrap: pretty; }
+#main-content .learning-path h2 { font-size: var(--type-section); line-height: var(--line-heading); margin: .8rem 0 1rem; }
 #main-content .learning-path .path-intro p { font: 400 var(--type-body)/1.65 var(--af-sans); }
 #main-content .learning-path ol {
   counter-reset: steps;
@@ -228,7 +225,7 @@
   border-bottom: 0;
 }
 .topic-page .chapter-num { font-size: clamp(2.75rem, 5vw, 4.5rem); color: var(--af-green); }
-.topic-page .chapter-title h2 { font-size: clamp(2rem, 3.35vw, 3.5rem); margin-top: .1rem; }
+.topic-page .chapter-title h2 { font-size: var(--type-section); margin-top: .1rem; }
 .topic-page :is(.chapter-meta,.guide-meta,.chapter-title .label) {
   line-height: 1.5;
   font-size: .875rem;
@@ -263,7 +260,7 @@
   padding: 1.65rem;
   box-shadow: none !important;
 }
-#main-content .topic-side .side-card h2 { color: white; font-size: 2.15rem; line-height: 1.1; }
+#main-content .topic-side .side-card h2 { color: white; font-size: var(--af-card-size); line-height: 1.2; }
 .topic-page .side-stats { margin-top: 1.5rem; }
 .topic-page .side-stats li { gap: .5rem; border-color: #516859; border-bottom-style: solid; }
 .topic-page .side-stats li:last-child { border: none; }
@@ -291,7 +288,7 @@
   overflow: hidden;
 }
 .articles-progress .progress-copy { min-width: 0; padding: clamp(2rem, 4.5vw, 4.25rem); }
-#main-content .progress-copy h1 { --type-title: clamp(3rem, 6.9vw, 6.5rem); margin: 1.25rem 0 .25rem; }
+#main-content .progress-copy h1 { margin: 1.25rem 0 .25rem; }
 .articles-progress .progress-copy p { margin: 1rem 0 0; line-height: 1.65; }
 .articles-progress .progress-copy .dispatch-note { font-size: .9375rem; color: var(--af-muted); }
 .articles-progress .page-actions { gap: .75rem; margin-top: 1.75rem; }
@@ -300,18 +297,18 @@
 .progress-mark img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 #main-content .about-hero {
-  grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr);
+  grid-template-columns: minmax(0,1fr) min(44vw,40rem);
   max-width: none;
-  padding: 0;
+  padding: 0 max(0px, (100% - 92rem) / 2);
   align-items: stretch;
   gap: 0;
   background: var(--mist);
 }
-.about-hero > div:first-child { align-self: center; padding: var(--section-space) var(--af-gutter) var(--section-space) max(var(--af-gutter), calc((100vw - 76rem) / 2)); }
+.about-hero > div:first-child { align-self: center; padding: var(--section-space) var(--af-gutter) var(--section-space) clamp(var(--af-gutter), (100vw - 76rem) / 2, 8rem); }
 #main-content .about-hero h1 { margin-block: 1.1rem 1.25rem; text-wrap: pretty; }
 .about-hero h1 em { display: block; }
 .about-hero .lead { max-width: 44ch; }
-.about-cover { position: relative; background: #e9ddcd; }
+.about-cover { position: relative; background: #e9ddcd; min-height: min(37vw, 35rem); }
 .about-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #main-content .about-hero ~ section { margin-inline: auto; padding-inline: var(--inset); max-width: none; }
 #main-content .about-hero ~ section > :is(.values-inner,.stats-strip-inner,.founder-inner) { max-width: none; }
@@ -401,7 +398,7 @@
 #main-content .legal-hero .updated { margin-top: 1.5rem; }
 #main-content .legal-hero h1 { margin: .85rem 0 1.125rem; }
 #main-content .legal-hero .lead { margin: 0; max-width: 66ch; font-size: var(--type-body); }
-#main-content .legal-body :is(h2, h3) { font-size: clamp(1.875rem, 2.85vw, 2.75rem); line-height: 1.1; }
+#main-content .legal-body :is(h2, h3) { font: 620 clamp(1.4rem, 1rem + 1vw, 1.95rem)/1.2 var(--af-sans); }
 #main-content .legal-body a { text-underline-offset: .2em; }
 #main-content.contact-page .legal-hero {
   display: grid;
@@ -411,7 +408,6 @@
 }
 .contact-page .legal-back { grid-column: 1 / -1; justify-self: start; }
 #main-content .contact-heading .updated { margin-top: 0; }
-#main-content .contact-heading h1 { --type-title: clamp(3rem, 5.45vw, 5.4rem); text-wrap: pretty; }
 #main-content .contact-email { gap: .7rem; margin-top: 1.4rem; max-width: 100%; overflow-wrap: anywhere; }
 .contact-email svg { flex: none; }
 .contact-index a, .page-actions a, .mission-quote, .stat-label { overflow-wrap: anywhere; }
@@ -512,23 +508,24 @@
   .articles-progress .page-actions a { flex: 0 1 auto; }
   #main-content .about-hero, #main-content .topic-hero { display: block; }
   #main-content .about-hero > div:first-child { padding-block: 2.5rem; }
-  #main-content .about-hero h1 { --type-title: clamp(2.9rem, 10vw, 4.5rem); }
-  .about-cover { height: clamp(12rem, 47vw, 21rem); }
-  .about-cover img { object-position: 50% 52%; }
+  .about-cover {
+    width: min(calc(100% - 2 * var(--inset)), 32rem);
+    margin: 0 auto 2rem;
+    min-height: 0;
+    aspect-ratio: 1.16;
+    border-radius: 1rem;
+    overflow: hidden;
+  }
   .topic-cover { margin-top: 1.5rem; aspect-ratio: 2.2; object-fit: cover; }
   .topic-page .topic-hero h1 em { display: inline; }
-  #main-content .topic-hero h1 { --type-title: clamp(2.7rem, 10vw, 4.25rem); }
   .founder .founder-portrait { margin: 1rem 0; width: min(80%, 11rem); }
   #main-content .contact-email { font-size: .94rem; padding-inline: .75rem; }
   #main-content .legal-hero { padding-block: 1rem 2rem; }
   #main-content .legal-hero .updated { margin-top: .6rem; }
 }
 @media (max-width: 42rem) {
-  #main-content { --type-title: clamp(2.7rem, 11vw, 3.6rem); }
-  #main-content .learning-masthead h1 { --type-title: clamp(2.65rem, 11.5vw, 3.85rem); }
   #main-content .learning-path { margin-top: 1.25rem; }
   .learning-masthead .path-index a { text-wrap: pretty; }
-  #main-content .learning-path h2 { font-size: 2.2rem; }
   .learning-path ol > li { padding-inline-start: 2.35rem; }
   .learning-path li::before { width: 1.8rem; height: 1.8rem; }
   .topic-page .chapter-head { grid-template-columns: auto minmax(0, 1fr); gap: .2rem 1rem; }
@@ -542,7 +539,6 @@
   #main-content .tl-item { padding-block: .5rem 1.5rem; }
   #main-content .tl-item::before { top: 1.1rem; }
   #main-content .tl-year { margin-bottom: .5rem; font-size: 1.9rem; }
-  #main-content .contact-heading h1 { --type-title: clamp(2.5rem, 12vw, 3.5rem); }
 }
 @container chapters (width < 32rem) {
   .topic-page .guide-list .guide { grid-template-columns: minmax(0,1fr); gap: .7rem; padding: min(1.2rem, 5vw); }
@@ -554,7 +550,7 @@
 }
 @container publication (width < 19rem) {
   #main-content :is(.legal-hero, .articles-progress, .learning-masthead, .about-hero, .topic-hero) h1,
-  #main-content .contact-heading h1 { --type-title: 1.85rem; hyphens: auto; }
+  #main-content .contact-heading h1 { --af-display-size: 1.85rem; hyphens: auto; }
   #main-content .stats-strip-inner { grid-template-columns: 1fr; }
   #main-content .mission-quote { padding: .75rem; }
   #main-content .mission-quote blockquote { font-size: 1.5rem; }

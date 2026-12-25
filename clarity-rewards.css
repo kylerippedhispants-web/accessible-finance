@@ -11,9 +11,9 @@
 }
 .af-rewards :is(.rewards-intro, .rewards-list, .rewards-note) :is(h1, h2, h3) {
   color: var(--af-deep);
-  font-family: var(--af-serif);
-  font-weight: 400;
-  letter-spacing: -.025em;
+  font-family: var(--af-sans);
+  font-weight: 620;
+  letter-spacing: -.035em !important;
 }
 .af-rewards :is(.rewards-intro, .rewards-list, .rewards-note) :is(h1, h2, h3) em { color: var(--af-green); }
 .rewards-intro {
@@ -23,8 +23,6 @@
   padding-block: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 3.5vw, 3rem);
 }
 .rewards-intro h1 {
-  --type-title: clamp(3rem, 6vw, 5.5rem);
-  --line-title: 1;
   margin: 0;
   font-size: var(--type-title);
   line-height: var(--line-title);
@@ -88,7 +86,7 @@
 .rewards-intro + .rewards-list { padding-block-start: 0; }
 .af-rewards :is(.rewards-list > h2, .rewards-note h2) {
   margin: 0 0 .75rem;
-  font-size: var(--type-section);
+  font-size: var(--af-section-size);
   line-height: var(--line-heading);
 }
 .rewards-list > p {
@@ -130,8 +128,8 @@
 }
 .af-rewards .reward-info :is(h2, h3) {
   margin-block: 0 .6rem;
-  font-size: clamp(2rem, 3.6vw, 3rem);
-  line-height: 1.08;
+  font-size: clamp(1.5rem, 2.25vw, 2rem);
+  line-height: 1.16;
 }
 .reward-category { display: block; margin-bottom: .45rem; }
 .reward-info :is(p, ul, ol), .rewards-note :is(p, ul, ol) {

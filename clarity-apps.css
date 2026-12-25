@@ -13,8 +13,7 @@
   gap: 1rem 3rem;
   padding-block: clamp(2.5rem, 5vw, 5rem) clamp(2rem, 4vw, 3.5rem);
 }
-.af-apps :is(h1, h2, h3) { margin: 0; color: inherit; font-family: var(--af-serif); font-weight: 400; }
-.apps-intro h1 { --type-title: clamp(3.75rem, 7.6vw, 7rem); --line-title: .98; font-size: var(--type-title); line-height: var(--line-title); letter-spacing: -.045em; }
+.af-apps :is(h1, h2, h3) { margin: 0; color: inherit; font-family: var(--af-sans); font-weight: 620; letter-spacing: -.035em !important; }
 .apps-intro h1 em { color: var(--af-green); }
 .apps-intro > p { max-width: 40ch; margin: 0; padding-bottom: .15em; font-size: var(--type-lead); line-height: 1.5; }
 .apps-section-heading {
@@ -26,7 +25,7 @@
   border-top: 1px solid var(--af-deep);
   padding-block: .875rem 1rem;
 }
-.apps-section-heading h2 { font-size: clamp(1.65rem, 2.75vw, 2.5rem); line-height: 1.15; }
+.apps-section-heading h2 { font-size: var(--af-card-size); line-height: 1.25; }
 .af-apps :is(.apps-section-heading, .app-links) a {
   display: inline-flex;
   min-height: 44px;
@@ -55,7 +54,7 @@
   font: 650 var(--type-caption)/1.4 var(--af-sans);
 }
 .apps-feature .app-platform { color: var(--af-lime); }
-.apps-feature h3 { font-size: clamp(2.8rem, 5vw, 5rem); line-height: 1; letter-spacing: -.035em; }
+.apps-feature h3 { font-size: clamp(1.8rem, 3vw, 3rem); line-height: 1.12; }
 .app-copy > p:not(.app-platform) { margin: .75rem 0 0; max-width: 52ch; font-size: var(--type-compact); line-height: 1.6; }
 .app-links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.1rem; margin-top: 1rem; }
 .af-apps .app-links .app-store-link {
@@ -120,7 +119,7 @@ html.af-clarity .af-apps .apps-feature .app-links a:focus-visible { outline-colo
 .app-card .app-art-watch img { width: 51%; height: auto; max-height: 90%; border-radius: 50%; }
 .app-art-game { background: #40545a; }
 .app-card .app-copy { padding: clamp(1.25rem, 2.2vw, 2.15rem); }
-.app-card h3 { font-size: clamp(2.25rem, 3.5vw, 3.25rem); line-height: 1.08; letter-spacing: -.025em; }
+.app-card h3 { font-size: clamp(1.5rem, 2.25vw, 2rem); line-height: 1.16; }
 .apps-projects { margin-top: var(--af-section); }
 .af-apps article[id] { scroll-margin-block-start: .8rem; }
 .app-viewer {

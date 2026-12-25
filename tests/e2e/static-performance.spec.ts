@@ -31,7 +31,7 @@ for (const [type, containerId, addId] of [
 }
 
 for (const width of [320, 768, 1440]) {
-  test(`public pages and planner share two local fonts and readable type at ${width}px`, async ({ page, context, baseURL }) => {
+  test(`public pages and planner share local fonts and readable type at ${width}px`, async ({ page, context, baseURL }) => {
     const externalFonts: string[] = [];
     await context.route('**/*', (route) => {
       const url = new URL(route.request().url());
@@ -39,7 +39,7 @@ for (const width of [320, 768, 1440]) {
       return url.origin === new URL(baseURL!).origin ? route.continue() : route.abort();
     });
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/guides/rebalancing', '/about', '/articles', '/cash-flow', '/us/', '/planner/']) {
+    for (const path of ['/', '/guides/rebalancing', '/about', '/articles', '/glossary', '/cash-flow', '/us/', '/us/accounts', '/planner/']) {
       await page.goto(path);
       await expect(page.locator('h1')).toBeVisible();
       const typography = await page.evaluate(async () => {
@@ -47,6 +47,7 @@ for (const width of [320, 768, 1440]) {
         const heading = getComputedStyle(document.querySelector('h1')!);
         const body = getComputedStyle(document.body);
         return {
+          declaredFamilies: [...new Set(Array.from(document.fonts, face => face.family.replaceAll(/["']/g, '')))].sort(),
           loadedFamilies: [...new Set(Array.from(document.fonts)
             .filter((face) => face.status === 'loaded')
             .map((face) => face.family.replaceAll(/["']/g, '')))].sort(),
@@ -54,17 +55,22 @@ for (const width of [320, 768, 1440]) {
           bodySize: Number.parseFloat(body.fontSize),
           bodyLineHeight: Number.parseFloat(body.lineHeight) / Number.parseFloat(body.fontSize),
           heading: heading.fontFamily.split(',')[0].replaceAll(/["']/g, '').trim(),
+          headingWeight: Number(heading.fontWeight),
           headingSize: Number.parseFloat(heading.fontSize),
           headingLineHeight: Number.parseFloat(heading.lineHeight) / Number.parseFloat(heading.fontSize),
           fitsViewport: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
         };
       });
       expect(typography, path).toMatchObject({
-        loadedFamilies: ['Instrument Serif', 'Inter'],
+        declaredFamilies: ['Instrument Serif', 'Inter'],
         body: 'Inter',
-        heading: path === '/' || path === '/us/' ? 'Inter' : 'Instrument Serif',
+        heading: 'Inter',
         fitsViewport: true,
       });
+      // Only download the serif on pages that actually render it.
+      expect(typography.loadedFamilies, path).toContain('Inter');
+      if (path.startsWith('/guides/')) expect(typography.loadedFamilies, path).toContain('Instrument Serif');
+      expect(typography.headingWeight, path).toBeGreaterThanOrEqual(550);
       expect(typography.bodySize, path).toBeGreaterThanOrEqual(16);
       expect(typography.bodyLineHeight, path).toBeGreaterThanOrEqual(1.5);
       expect(typography.headingSize, path).toBeGreaterThanOrEqual(32);

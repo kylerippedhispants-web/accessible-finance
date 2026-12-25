@@ -13,6 +13,10 @@
   --af-gold-ink: #865414;
   --af-serif: 'Instrument Serif', Georgia, serif;
   --af-sans: 'Inter', system-ui, sans-serif;
+  --af-display-size: clamp(2.25rem, 1rem + 3.6vw, 4.8rem);
+  --af-section-size: clamp(1.75rem, 1rem + 1.65vw, 2.875rem);
+  --af-card-size: clamp(1.25rem, 1rem + .54vw, 1.56rem);
+  --af-card-font: 620 var(--af-card-size)/1.23 var(--af-sans);
   --af-gutter: clamp(1.25rem, 4vw, 4rem);
   --af-width: 83rem;
   --af-measure: 67ch;
@@ -40,6 +44,30 @@ html.af-clarity body {
   font-family: var(--af-sans);
   font-size: var(--type-compact, 1rem);
   line-height: var(--line-compact, 1.6);
+}
+
+/* Match the homepage display type. Keep the serif for long-form reading,
+   quotations and the figures in worked examples. */
+@media screen {
+  html.af-clarity body:not(.af-home) #main-content h1 {
+    --type-title: var(--af-display-size);
+    --line-title: 1.06;
+    font: 640 var(--type-title)/var(--line-title) var(--af-sans);
+    letter-spacing: -.052em !important;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  html.af-clarity body:not(.af-home) #main-content :is(h2.section-title, .newsletter-band h2, .newsletter-box h2, .planner-bridge h2) {
+    --type-section: var(--af-section-size);
+    --line-heading: 1.13;
+    font: 610 var(--type-section)/var(--line-heading) var(--af-sans);
+    letter-spacing: -.043em !important;
+    text-wrap: balance;
+  }
+  html.af-clarity body:not(.af-home) #main-content :is(h1, h2.section-title) :is(em, .notranslate) {
+    font: inherit;
+    letter-spacing: inherit !important;
+  }
 }
 
 html.af-clarity :is(a, button, input, select, summary, textarea):focus-visible {
@@ -550,20 +578,34 @@ html.af-clarity .af-search input:focus-visible { outline: 2px solid var(--af-gre
   .af-search-results { margin-bottom: .25rem; }
 }
 html.af-clarity footer.shared-footer {
-  border-block-start: .5rem solid var(--af-lime);
+  border-block-start: .25rem solid var(--af-lime);
   background: var(--af-deep);
 }
-html.af-clarity footer.shared-footer .footer-wordmark { flex-wrap: wrap; gap: .8rem; }
-html.af-clarity footer.shared-footer .footer-wordmark img { width: 56px; height: 56px; border-radius: 0; }
+html.af-clarity footer.shared-footer .footer-wordmark { flex-wrap: wrap; gap: .65rem; }
+html.af-clarity footer.shared-footer .footer-wordmark img { width: 48px; height: 48px; border-radius: 9px; }
 html.af-clarity footer.shared-footer .footer-wordmark :is(.name, span) {
   color: var(--af-paper);
-  font: 400 clamp(1.875rem,3vw,3rem)/1 var(--af-serif);
+  font: 650 clamp(1.1rem,1.6vw,1.375rem)/1.18 var(--af-sans);
   text-transform: none;
-  letter-spacing: -.035em;
+  letter-spacing: -.045em !important;
 }
 html.af-clarity footer.shared-footer .footer-brand p { max-width: 31ch; font: 400 1rem/1.6 var(--af-sans); color: #e0e9da; }
-html.af-clarity footer.shared-footer .footer-col { padding-top: .8rem; border-top: 1px solid #6c8472; }
-html.af-clarity footer.shared-footer .footer-col h2 { font: 400 1.875rem/1.1 var(--af-serif); color: var(--af-lime); }
+html.af-clarity footer.shared-footer .footer-col { padding-top: .75rem; border-top: 1px solid #ffffff40; }
+html.af-clarity footer.shared-footer .footer-col h2 {
+  font: 630 1.125rem/1.35 var(--af-sans);
+  letter-spacing: -.025em !important;
+  color: var(--af-lime);
+}
+html.af-clarity footer.shared-footer .footer-col a {
+  font-size: .9375rem;
+  color: #e0e9da;
+  text-decoration: none;
+}
+html.af-clarity footer.shared-footer .footer-col a:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--af-white);
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
 @media (width < 1024px) {
   .af-search-trigger { width: 44px; padding: 0; font-size: 0; gap: 0; }
   .af-search-trigger::after { left: calc(50% + .22rem); }

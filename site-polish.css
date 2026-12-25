@@ -712,10 +712,8 @@ html:is(.site-ca, .site-us) :is(
   .other-card h3, .related-card h3, .account-card h3, .card h3,
   .legal-body h2, .visual-heading h2, .breakdown-heading h3, .reading-grid h3
 ) {
-  font-family: var(--serif, Georgia, serif);
-  font-size: var(--type-subheading);
-  font-weight: 400;
-  line-height: var(--line-heading);
+  font: var(--af-card-font);
+  letter-spacing: -.03em !important;
 }
 
 html:is(.site-ca, .site-us) :is(

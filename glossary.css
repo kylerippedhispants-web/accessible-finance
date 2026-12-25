@@ -28,15 +28,11 @@
 }
 .dictionary-page .glossary-head .eyebrow::before { background: currentColor; }
 .dictionary-page #glossTitle {
-  --type-title: clamp(3.25rem, 6.6vw, 6.125rem);
+  --af-display-size: clamp(2rem, .8rem + 4vw, 4.5rem);
   --type-section: var(--type-title);
-  --line-title: 1;
-  --line-heading: 1;
+  --line-heading: var(--line-title);
   margin-block: .8rem 0;
   color: inherit;
-  font-family: var(--af-serif);
-  font-weight: 400;
-  letter-spacing: -.018em !important;
   text-wrap: pretty;
 }
 .dictionary-page #glossTitle em { display: block; color: var(--af-lime); }
@@ -235,7 +231,7 @@ html.af-clarity .glossary .is-preview .term-item { padding-block: 1.25rem; }
     gap: .9rem .7rem;
   }
   .dictionary-page .glossary-head > div:first-child { padding: 0; grid-area: 1 / 1; }
-  .dictionary-page #glossTitle { --type-title: clamp(2rem, 10.6vw, 3.6rem); margin-top: .6rem; }
+  .dictionary-page #glossTitle { margin-top: .6rem; }
   .dictionary-page .glossary-head .right { grid-area: 2 / 1 / auto / -1; padding: 0; font-size: 1rem; }
   .dictionary-page .glossary-cover { grid-area: 1 / 2; align-self: center; aspect-ratio: 1; border-radius: 12px; overflow: hidden; }
   .dictionary-page .glossary-layout { padding-top: 1.25rem; }
@@ -268,7 +264,7 @@ html.af-clarity .glossary .is-preview .term-item { padding-block: 1.25rem; }
 @container glossary-view (width < 18rem) {
   .dictionary-page .glossary-head { display: block; padding: 1.2rem 5vw; }
   .dictionary-page .glossary-cover { display: none; }
-  .dictionary-page #glossTitle { --type-title: 1.7rem; hyphens: auto; }
+  .dictionary-page #glossTitle { --af-display-size: 1.7rem; hyphens: auto; }
   .dictionary-page .glossary-head .right { margin-top: .6rem; }
   .dictionary-page .glossary-layout { padding-inline: 5vw; }
   .glossary .glossary-sticky, .glossary .glossary-group { padding-inline: .55rem; }

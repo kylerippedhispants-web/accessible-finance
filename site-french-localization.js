@@ -34,6 +34,12 @@ export function translate(text) {
 
 function lookup(text, element) {
   const key = text.trim().replace(/\s+/g, ' ');
+  // Format the original U.S. limits without duplicating the amounts in the dictionary.
+  if (path === '/us/accounts' && element.matches('.limit-card strong') && /^\$[\d,]+$/.test(key)) {
+    return Number(key.slice(1).replaceAll(',', '')).toLocaleString('fr-CA', {
+      style: 'currency', currency: 'USD', maximumFractionDigits: 0,
+    });
+  }
   if (!Object.hasOwn(dictionary, key)) return;
   // These small fragments are split by inline emphasis in the original markup.
   if (key === 'for' && element.matches('.page-hero h1 em')) return 'chaque compte';

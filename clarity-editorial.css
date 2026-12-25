@@ -123,14 +123,13 @@ body:has(.library-masthead, .article-head, .account-detail-section) :where(main,
   align-items: stretch;
 }
 .library-masthead ~ .featured-wrap .featured:hover { transform: none; background: #1d503c; }
-.library-masthead ~ .featured-wrap .featured > div:first-child { padding: clamp(1.5rem, 5vw, 3rem); align-self: center; }
+.library-masthead ~ .featured-wrap .featured > div:first-child { padding: clamp(min(1.5rem, 6vw), 5vw, 3rem); align-self: center; }
 .library-masthead ~ .featured-wrap .featured :is(h2, h2 em, .ex) { color: var(--editorial-paper); }
 .library-masthead ~ .featured-wrap .featured h2 {
   max-width: 22ch;
   margin: var(--space-12) 0 0;
-  font-size: clamp(2.05rem, 3.7vw, 3.55rem);
-  font-weight: 400;
-  line-height: 1.02;
+  font: 610 clamp(1.6rem, 1rem + 1.55vw, 2.55rem)/1.14 var(--af-sans);
+  letter-spacing: -.04em !important;
   text-wrap: balance;
 }
 .library-masthead ~ .featured-wrap .featured .ex { font-size: var(--type-compact); line-height: 1.65; }
@@ -378,7 +377,6 @@ body:has(.account-detail-section) .comparison-table td { font-size: var(--type-c
 }
 
 @media (max-width: 420px) {
-  #main-content .library-masthead h1 { --type-title: clamp(2.6rem, 12vw, 3.2rem); }
   .article-head .brief-item { padding: var(--space-12) var(--space-16); }
 }
 
@@ -482,8 +480,13 @@ body:has(.account-detail-section) .comparison-table td { font-size: var(--type-c
   .library-masthead ~ .featured-wrap .featured { border-radius: 0; background: var(--af-deep); }
   .library-masthead ~ .featured-wrap .featured :is(.featured-badge, h2 em) { color: var(--af-lime); }
   .library-masthead ~ .featured-wrap .featured-visual {
-    min-height: clamp(12rem, 17vw, 19rem);
-    background: #e1d3c1 url('/assets/editorial-time.webp') center 54% / cover no-repeat;
+    width: 100%;
+    aspect-ratio: 1.2;
+    align-self: stretch;
+    background: #e1d3c1 url('/assets/editorial-time.webp') center / cover no-repeat;
+  }
+  @media (38rem <= width <= 48rem) {
+    .library-masthead ~ .featured-wrap .featured { grid-template-columns: minmax(0, 1fr) 38%; }
   }
   .grid-wrap #articlesGrid { display: block; }
   #articlesGrid .card {
@@ -502,7 +505,7 @@ body:has(.account-detail-section) .comparison-table td { font-size: var(--type-c
 
   /* A compact practical briefing beside the guide replaces a full-width summary deck. */
   #main-content .article-head { background: var(--field-forest); color: var(--field-light); --gold: var(--field-lime); }
-  #main-content .article-head h1 { color: var(--field-light); --type-title: clamp(2.9rem, 5.8vw, 5.95rem); --line-title: 1; }
+  #main-content .article-head h1 { color: var(--field-light); }
   #main-content .article-head h1 em { color: var(--field-lime); }
   #main-content .article-head :is(.deck, .article-meta, .crumb, .crumb a, .publisher-note, .publisher-note strong) { color: var(--field-secondary); }
   #main-content .article-head :is(.article-example-links a, .publisher-note a, .crumb a:hover, .cat-tag) { color: var(--field-lime); }

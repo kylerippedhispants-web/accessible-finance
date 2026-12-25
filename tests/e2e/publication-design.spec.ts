@@ -28,6 +28,52 @@ for (const width of [320, 375, 768, 1280]) {
   });
 }
 
+test('the French FIRE cards keep long words intact across desktop widths', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('accessibleFinanceLanguage', 'fr'));
+  await page.goto('/us/fire');
+  const title = page.locator('.pillar-card h3').filter({ hasText: 'Revenus complémentaires' });
+  await expect(title).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [900, 1100, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const lines = await title.evaluate(el => {
+      const text = el.firstChild!;
+      const word = document.createRange();
+      word.setStart(text, text.textContent!.indexOf('complémentaires'));
+      word.setEnd(text, text.textContent!.length);
+      return word.getClientRects().length;
+    });
+    expect(lines, String(width)).toBe(1);
+  }
+});
+
+test('the French U.S. account limits keep the original amounts and identify the currency', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/us/accounts');
+  const limits = page.locator('.limit-card strong');
+  const original = await limits.allTextContents();
+  expect(original).toHaveLength(4);
+  await page.evaluate(() => localStorage.setItem('accessibleFinanceLanguage', 'fr'));
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr-CA');
+  const format = new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  await expect(limits).toHaveText(original.map(text => format.format(Number(text.replace(/[$,]/g, '')))));
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 812 });
+    expect(await limits.evaluateAll(elements => elements.every(el =>
+      el.scrollWidth <= el.clientWidth + 1 && el.clientHeight < 1.5 * parseFloat(getComputedStyle(el).lineHeight)
+    )), String(width)).toBe(true);
+    if (width >= 1024) {
+      const tops = await limits.evaluateAll(elements => elements.map(el => el.getBoundingClientRect().top));
+      expect(tops[0]).toBe(tops[1]);
+    }
+  }
+  await page.evaluate(() => localStorage.setItem('accessibleFinanceLanguage', 'en'));
+  await page.reload();
+  await expect(limits).toHaveText(original);
+});
+
 test('definition permalinks work from the keyboard and keep the translated term', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/glossary.html');

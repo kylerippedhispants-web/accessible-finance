@@ -207,8 +207,12 @@
             <label class="field"><span>Other income adjustments</span><span class="money-input"><b>$</b><input id="otherAdjustments" type="number" inputmode="decimal" min="0" step="100" value="0"></span><small>Simplified total for eligible above-the-line adjustments.</small></label>
             <label class="field full-field"><span>Potential itemized deductions</span><span class="money-input"><b>$</b><input id="itemizedDeductions" type="number" inputmode="decimal" min="0" step="500" value="0"></span><small>The calculator automatically uses the larger of this amount and the 2026 standard deduction.</small></label>
             <label class="field full-field"><span>State deductions and exemptions</span><span class="money-input"><b>$</b><input id="stateDeductions" type="number" inputmode="decimal" min="0" step="500" value="0" aria-describedby="stateDeductionHelp"></span><small id="stateDeductionHelp" data-calculator-copy>Optional. Enter state-specific deductions and exemptions to subtract from adjusted gross income.</small></label>
+            <label class="field full-field">
+              <span id="stateOverrideLabel">Known state taxable income (optional override)</span>
+              <span class="money-input"><b>$</b><input id="stateTaxableOverride" type="number" inputmode="decimal" min="0" step="any" aria-labelledby="stateOverrideLabel" aria-describedby="stateOverrideHelp"></span>
+              <small id="stateOverrideHelp">Leave blank to use the estimate. Use a state worksheet to include additions, subtractions and exemptions. This replaces the adjusted-income-minus-deductions estimate. Gains and contribution savings are not compared while an override is used.</small>
+            </label>
           </div>
-          <label class="field full-field"><span>Known state taxable income (optional override)</span><span class="money-input"><b>$</b><input id="stateTaxableOverride" type="number" inputmode="decimal" min="0" step="any" placeholder="Leave blank to use the estimate"></span><small>Use a state worksheet to include additions, subtractions and exemptions. This replaces the adjusted-income-minus-deductions estimate. Gains and contribution savings are not compared while an override is used.</small></label>
           <button class="form-reset" type="reset">Reset estimate</button>
         </form>
 
