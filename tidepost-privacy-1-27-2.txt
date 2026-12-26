@@ -1,0 +1,62 @@
+Tidepost privacy policy
+Accessible Finance · Android 1.27.2
+Last updated 2026-12-25
+
+Your garden, deliveries and focus sessions stay on your device.
+
+The coast, games, timer and music work offline. Tidepost 1.27.2 for Android offers an online banner at the bottom of the expanded coast menu. The iOS app and browser preview have no ads.
+
+WHAT STAYS ON YOUR DEVICE
+
+Your settings, garden arrangements, delivery progress, selected harbor and focus timer details are saved locally so they are there when you return.
+
+Tidepost has no user accounts and does not send this saved information to a server.
+
+YOUR MENU ADVERTISING CHOICE ON ANDROID
+
+You can tap an age range in the coast menu or choose Skip. Every activity is available either way. Tidepost uses the range only to decide whether it can show menu ads. It never asks for your exact age or saves the range you tap.
+
+Ads stay off until you choose an adult range. If you choose Skip, Tidepost remembers that choice and stops asking. You can revisit it in Settings under Menu ads. Choosing a range under 18 saves a restriction that keeps ads off on this device.
+
+Remember on this device starts checked on new installs. It saves adult status locally so you only need to answer once. On a shared device, uncheck it before choosing an age range to limit adult status to this visit. Choose Switch user to clear adult status before handing the device to someone else.
+
+For adults, the menu banner is on by default. Tidepost keeps any previous choice to turn it off. Before requesting an ad, Tidepost contacts Google to check which privacy choices apply in your region and shows a consent form when required. Adults can turn the banner off in Menu ads. Tidepost saves that preference locally. Ad privacy options are available there when required.
+
+HOW THE BANNER USES DATA
+
+Google AdMob uses your IP address, which can indicate your approximate location. Its advertising services can also receive device or account identifiers, app and ad interactions such as taps, and diagnostic information such as crashes and load times. Google uses this information to deliver and measure advertising, understand performance and prevent fraud. The SDK encrypts information it sends.
+
+Tidepost requests non-personalized ads. It does not send your age range, garden, delivery records or timer details to Google. The harbor coordinates come from a built-in list. Tidepost does not request access to your device’s location.
+
+OPTIONAL TIMER REMINDERS
+
+If you enable timer reminders, your device uses its notification, alarm and vibration features to alert you. Permission requests and reminder settings are optional; you can use the coast without enabling them.
+
+Your device may show a timer notification, finish time or remaining time on its lock screen. You control notification visibility, sound and vibration in Tidepost and your phone’s settings.
+
+KEEPING OR REMOVING YOUR DATA
+
+Saved app data stays on your device until you remove it. On Android, clearing Tidepost’s app data in your phone’s settings erases its local settings and progress. Uninstalling Tidepost removes its local app data.
+
+Clearing app storage also removes the local age restriction and stored privacy choices. Removing local data does not delete information Google already received. Google explains its use of advertising data and your choices at policies.google.com/technologies/partner-sites. Your device or operating system controls any system backups.
+
+WEAR OS
+
+The standalone watch app works offline. Its pond preferences and focus timer are stored on the watch. The watch app has no ads and does not send this information to Accessible Finance or Google AdMob.
+
+CONTACT
+
+Accessible Finance
+accessiblefinanceca@gmail.com
+
+If you choose to contact support, the developer receives what you include in your message.
+
+MORE INFORMATION
+
+How Google uses information from apps that use its services
+https://policies.google.com/technologies/partner-sites
+
+Previous Android versions
+1.27.1  https://accessible-finance.com/tidepost-ads-privacy-1-27-1.html
+1.27.0  https://accessible-finance.com/tidepost-ads-privacy.html
+Earlier offline editions  https://accessible-finance.com/tidepost-privacy.html
