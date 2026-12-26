@@ -116,8 +116,8 @@
     #main-content .filters-wrap .library-start { margin-inline-start: auto; }
   }
   @media (max-width: 768px) {
-    #main-content .library-masthead { grid-template-columns: minmax(0,1fr); gap: 1.125rem; padding-block: 1.5rem; }
-    #main-content .library-masthead h1 { margin-block-start: .65rem; }
+    #main-content .library-masthead { grid-template-columns: minmax(0,1fr); gap: 1.125rem; padding: 1.5rem min(var(--book-gutter), 6vw); }
+    #main-content .library-masthead h1 { --af-display-size: clamp(1.625rem, 17.5vw, 2.25rem); margin-block-start: .65rem; }
     .library-cover { grid-column: 1; grid-row: 2; aspect-ratio: 2.65; }
     .library-cover img { object-position: 50% 64%; }
     .library-search-controls button { min-width: 0; padding-inline: .6rem; }

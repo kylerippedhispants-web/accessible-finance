@@ -796,6 +796,7 @@
 }
 /* Each entry group can be narrow on a phone or in a two-column tablet form. */
 .af-tool .cash-controls .entry-group { container: cash-entries / inline-size; }
+.af-tool .cash-controls .flow-kind { white-space: normal; overflow-wrap: anywhere; }
 @container cash-entries (max-width: 25rem) {
   .af-tool .cash-controls .entry-columns { display: none; }
   .af-tool .cash-controls .flow-row {
@@ -808,6 +809,12 @@
 }
 @container cash-entries (max-width: 17.5rem) {
   .af-tool .cash-controls .flow-kind-label { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+}
+/* At enlarged text sizes, give the native fields space before wrapping. */
+@media (max-width: 25rem) {
+  .af-tool .cash-planner-section { --tool-gutter: min(1.25rem, 5vw); }
+  .af-tool .cash-controls { padding-inline: min(1rem, 4vw); }
+  .af-tool .cash-controls .flow-name { padding-inline: 8px; }
 }
 @media (max-width: 22rem) {
   .af-tool :is(.benchmark-list, .metric-strip) { grid-template-columns: repeat(2, minmax(0, 1fr)); }

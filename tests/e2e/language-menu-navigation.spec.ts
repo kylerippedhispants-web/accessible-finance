@@ -92,6 +92,37 @@ test('the drawer keeps its close button and expanded language choices reachable'
   await expect(page.locator('#hamburger')).toBeFocused();
 });
 
+test('the French guide title and drawer close icon fit enlarged mobile text', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('accessibleFinanceLanguage', 'fr'));
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/articles');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr-CA');
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  const title = page.locator('.library-masthead h1 em');
+  await expect(title).toContainText('financière');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 740 });
+    expect(await title.evaluate(el => {
+      const word = document.createRange();
+      word.setStart(el.firstChild!, el.textContent!.indexOf('financière'));
+      word.setEnd(el.firstChild!, el.textContent!.length);
+      return word.getClientRects().length;
+    }), String(width)).toBe(1);
+    await page.locator('#hamburger').click();
+    const close = page.locator('#mobile-menu .menu-close');
+    await expect(close).toBeInViewport({ ratio: 1 });
+    expect(await close.evaluate(el => {
+      const button = el.getBoundingClientRect();
+      const cross = document.createRange();
+      cross.selectNodeContents(el);
+      const glyph = cross.getBoundingClientRect();
+      return button.width >= 44 && button.height >= 44 && glyph.top >= button.top && glyph.bottom <= button.bottom;
+    })).toBe(true);
+    await close.click();
+  }
+});
+
 test('enlarged desktop text keeps the language list within the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 580 });
   await page.goto('/us/');

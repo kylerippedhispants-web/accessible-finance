@@ -97,6 +97,20 @@ test('search opens an app on its showcase page in the current edition', async ({
   await expect(page.locator('#stock-tracker')).toBeInViewport();
 });
 
+test('search distinguishes Money Run on Google Play from the Rainy Day Run preview', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  for (const query of ['moneyrun', 'money run', 'rainy day run']) {
+    const preview = query === 'rainy day run';
+    await page.getByRole('button', { name: 'Search Accessible Finance' }).click();
+    const dialog = page.locator('#af-search');
+    await dialog.getByRole('searchbox').fill(query);
+    const name = preview ? 'Rainy Day Run Game preview' : 'Money Run App';
+    await dialog.getByRole('link', { name, exact: true }).click();
+    await expect(page.locator(preview ? '#rainy-day-run' : '#moneyrun')).toBeInViewport();
+  }
+});
+
 test('a direct definition link honors the destination with a saved US edition', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('accessibleFinanceRegion', 'us'));
   await page.goto('/index.html#term-portfolio');

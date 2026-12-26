@@ -16,6 +16,9 @@
 .af-apps :is(h1, h2, h3) { margin: 0; color: inherit; font-family: var(--af-sans); font-weight: 620; letter-spacing: -.035em !important; }
 .apps-intro h1 em { color: var(--af-green); }
 .apps-intro > p { max-width: 40ch; margin: 0; padding-bottom: .15em; font-size: var(--type-lead); line-height: 1.5; }
+.apps-intro a { display: inline-block; max-width: 100%; color: var(--af-green); font-weight: 610; text-decoration: underline; text-underline-offset: .18em; }
+.apps-intro a:hover { color: var(--af-deep); }
+.af-apps :is(h3, p, a, button), .app-viewer :is(h2, a, button) { overflow-wrap: anywhere; }
 .apps-section-heading {
   display: flex;
   align-items: center;
@@ -77,6 +80,7 @@
   cursor: zoom-in;
 }
 .app-art img { display: block; width: 100%; height: auto; }
+.app-art img[hidden] { display: none; }
 .app-art-money { grid-area: 1 / 2 / -1; border-radius: 0 .9rem .9rem 0; background: #d4ddbe; }
 .app-art-money img { border-radius: inherit; }
 .app-enlarge {
@@ -107,7 +111,7 @@
 .app-card .app-copy > p:not(.app-platform) { margin-bottom: 1.25rem; }
 .app-card .app-links { margin-top: auto; }
 .af-apps .app-links a, .af-apps .apps-section-heading a { font-size: .975rem; }
-.af-apps .app-links .app-store-link { border-radius: .6rem; padding: .75rem 1rem; }
+.af-apps .app-links .app-store-link { border-radius: 999px; padding: .75rem 1.1rem; justify-content: center; }
 html.af-clarity .af-apps .app-links .app-store-link:focus-visible { outline-color: var(--af-green); }
 html.af-clarity .af-apps .apps-feature .app-links a:focus-visible { outline-color: var(--af-lime); }
 .apps-section-heading { border-top-color: #a8b3a5; padding-block: 1.35rem; }
@@ -120,8 +124,52 @@ html.af-clarity .af-apps .apps-feature .app-links a:focus-visible { outline-colo
 .app-art-game { background: #40545a; }
 .app-card .app-copy { padding: clamp(1.25rem, 2.2vw, 2.15rem); }
 .app-card h3 { font-size: clamp(1.5rem, 2.25vw, 2rem); line-height: 1.16; }
-.apps-projects { margin-top: var(--af-section); }
+.apps-collection + .apps-collection { margin-top: clamp(2rem, 4vw, 4rem); }
 .af-apps article[id] { scroll-margin-block-start: .8rem; }
+.af-apps article:focus-visible { outline-color: var(--af-green); }
+
+/* Preview the game in place, with no download or store action. */
+.app-preview-card {
+  container: game-preview / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 1.25rem clamp(1.4rem, 3vw, 3rem);
+  align-items: center;
+  padding: clamp(1.25rem, 3vw, 2.75rem);
+  border-radius: 1rem;
+  color: var(--af-white);
+  background: var(--af-deep);
+}
+.app-preview-card .app-copy { align-self: end; }
+.app-preview-card .app-platform { color: var(--af-lime); }
+.app-preview-card h3 { font-size: clamp(1.75rem, 3vw, 2.6rem); line-height: 1.12; }
+.app-preview-card .app-art {
+  grid-area: 1 / 2 / 3;
+  aspect-ratio: 1366 / 768;
+  width: 100%;
+  background: #313454;
+  border-radius: .75rem;
+}
+.app-preview-card img { border-radius: inherit; }
+.app-cities:not([hidden]) {
+  align-self: start;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+.app-cities button {
+  min-height: 44px;
+  padding: .5rem .6rem;
+  border: 1px solid #94ac9c;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: 570 .925rem/1.35 var(--af-sans);
+  cursor: pointer;
+}
+.app-cities button:hover { border-color: var(--af-white); background: #ffffff15; }
+.app-cities button[aria-pressed="true"] { color: var(--af-deep); background: var(--af-lime); border-color: var(--af-lime); }
+html.af-clarity .app-preview-card :focus-visible { outline-color: var(--af-white); }
 .app-viewer {
   width: fit-content;
   max-width: min(94vw, 76rem);
@@ -136,7 +184,17 @@ html.af-clarity .af-apps .apps-feature .app-links a:focus-visible { outline-colo
   color: var(--af-deep);
 }
 .app-viewer::backdrop { background: rgb(10 25 18 / 78%); }
-.app-viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .4rem .75rem; }
+.app-viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .4rem .75rem;
+  position: sticky;
+  top: 0;
+  background: var(--af-paper);
+}
+.app-viewer-bar form { flex: none; margin: 0; }
 .app-viewer-bar h2 { margin: 0; font: 600 1rem/1.35 var(--af-sans); }
 .app-viewer-bar button {
   min-height: 44px;
@@ -148,17 +206,37 @@ html.af-clarity .af-apps .apps-feature .app-links a:focus-visible { outline-colo
   cursor: pointer;
 }
 .app-viewer-bar button:hover { background: var(--af-mint); }
-.app-viewer > img { display: block; max-width: 100%; max-height: calc(94dvh - 7.5rem); width: auto; height: auto; object-fit: contain; margin-inline: auto; }
+.app-viewer > img { display: block; max-width: 100%; max-height: max(100px, 94dvh - 7.5rem); width: auto; height: auto; object-fit: contain; margin-inline: auto; }
 .app-original-link { display: inline-flex; align-items: center; min-height: 44px; margin-inline: .75rem; color: var(--af-green); text-decoration: underline; text-underline-offset: .2em; font-weight: 600; }
 body:has(.app-viewer[open]) { overflow: hidden; }
 @media (max-width: 48rem) {
   .apps-intro { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .app-preview-card { grid-template-columns: minmax(0, 1fr); }
+  .app-preview-card .app-art { grid-area: auto; }
 }
 @media (max-width: 40rem) {
+  .apps-intro { padding-block: 2rem 1.35rem; gap: .75rem; }
+  .apps-section-heading { padding-block: .75rem; }
   .apps-feature { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
   .app-feature-heading { grid-area: auto; padding: var(--feature-inset); }
   .apps-feature .app-copy { grid-area: auto; padding: .75rem var(--feature-inset) var(--feature-inset); }
   .app-art-money { grid-area: auto; border-radius: 0; }
-  .apps-pair { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
+  .apps-pair { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .apps-section-heading { align-items: baseline; }
+  .apps-feature { --feature-inset: 1.25rem; }
+  .app-card .app-copy > p:not(.app-platform) { margin-bottom: .875rem; }
+  .af-apps .app-links { gap: .35rem 1rem; }
+  .af-apps .app-links .app-store-link { width: 100%; }
+  .app-links a { justify-content: center; }
+  .app-links { justify-content: center; }
+  .app-enlarge { inset: auto .45rem .45rem auto; padding: .23rem .55rem; }
+}
+@container game-preview (width < 15rem) {
+  .app-cities:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 24rem) {
+  .app-viewer-bar { padding: 6px 8px; gap: 6px; }
+  .app-viewer-bar button { padding: 0; width: 44px; height: 44px; font: 400 28px/1 var(--af-sans); }
+  .app-viewer-bar button span:first-child { display: none; }
+  .app-viewer-bar h2 { min-width: 0; }
 }

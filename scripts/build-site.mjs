@@ -104,10 +104,11 @@ const searchIndex = [
   ['Financial disclaimer', 'disclaimer.html', 'Publisher', 'education information risks'],
   ['Apps by Accessible Finance', 'apps.html', 'Apps', 'app directory mobile phone watch games Wear OS'],
   ['Accessible Money', 'apps.html#accessible-money', 'App', 'mobile personal finance'],
-  ['Stock Tracker', 'apps.html#stock-tracker', 'App', 'stock market watchlist Wear OS'],
+  ['Stock Tracker', 'apps.html#stock-tracker', 'App', 'stock market watchlist alerts Wear OS montre bourse actions'],
   ['Finance Dashboard', 'apps.html#finance-dashboard', 'App', 'watch face Wear OS'],
   ['Tidepost', 'apps.html#tidepost', 'App', 'focus timer'],
-  ['MoneyRun', 'apps.html#moneyrun', 'App', 'runner game'],
+  ['Money Run', 'apps.html#moneyrun', 'App', 'moneyrun Android runner game jeu course'],
+  ['Rainy Day Run', 'apps.html#rainy-day-run', 'Game preview', 'rainydayrun courier rooftop Toronto Montréal Vancouver New York emergency fund jeu course aperçu'],
 ].map(([title, path, section, keywords]) => ({ title, path, section, keywords }));
 
 await writeFile(join(root, 'type-scale.css'), typeScale.createTypeStylesheet());

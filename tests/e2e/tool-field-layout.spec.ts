@@ -34,6 +34,23 @@ for (const language of ['en', 'fr']) {
   });
 }
 
+test('long selections stay inside the form at double text size', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('accessibleFinanceLanguage', 'fr'));
+  for (const [path, selector] of [['/planner/', '.demo-preset-picker'], ['/cash-flow', '.flow-kind-label']]) {
+    await page.goto(path);
+    await expect(page.locator(selector).first()).toBeVisible();
+    await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 740 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(await page.locator(selector).evaluateAll(nodes =>
+        nodes.every(node => node.scrollWidth <= node.clientWidth + 1)
+      ), path + ' at ' + width).toBe(true);
+    }
+  }
+});
+
 test('U.S. state override instructions stay visible with and without an amount', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 812 });
   await page.goto('/us/tax-calculator');

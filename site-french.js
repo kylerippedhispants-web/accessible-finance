@@ -122,6 +122,8 @@ window.afFrench = {
   "Website privacy policy": "Politique de confidentialité du site",
   "Financial disclaimer": "Avis de non-responsabilité financière",
   "Apps by Accessible Finance": "Applis d’Accessible Finance",
+  "App": "Appli",
+  "Game preview": "Aperçu du jeu",
   "Contact and corrections": "Contact et corrections",
 
   // Canadian home and learning paths
