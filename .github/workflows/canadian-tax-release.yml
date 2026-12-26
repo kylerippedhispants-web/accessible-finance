@@ -41,7 +41,7 @@ jobs:
         run: |
           version=$(node .github/scripts/tax-release-status.cjs)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Public homepages and tax calculator: $version" >> "$GITHUB_STEP_SUMMARY"
+          echo "Public homepages, Apps gallery and tax calculator: $version" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$GITHUB_EVENT_NAME" == schedule && "$(TZ=America/Toronto date +%F)" == 2026-12-27 ]]; then
             echo "release_day=true" >> "$GITHUB_OUTPUT"
           else
@@ -49,7 +49,7 @@ jobs:
           fi
           if [[ "$version" == previous ]]; then
             # Avoid publishing unrelated changes if master advances before the reset.
-            git diff --exit-code --stat f5dbf3c98b44144a7d649cd284f5a399f2efb730 HEAD -- . \
+            git diff --exit-code --stat 65428501c24b0ba43de27a821704ccec4563329f HEAD -- . \
               ':(exclude).github/workflows/canadian-tax-release.yml' \
               ':(exclude).github/scripts/tax-release-status.cjs' \
               ':(exclude).github/scripts/verify-canadian-tax-release.cjs'
@@ -57,7 +57,7 @@ jobs:
       - run: npm ci
       - run: npm run validate
       - run: npx playwright install --with-deps chromium
-      - name: Test both homepages, Offers, FIRE Calculator, mobile links and 430 fictional tax cases
+      - name: Test both homepages, Apps, Offers, FIRE Calculator, mobile links and 430 fictional tax cases
         run: node .github/scripts/verify-canadian-tax-release.cjs --local
 
   publish:
@@ -101,7 +101,7 @@ jobs:
         run: |
           node .github/scripts/tax-release-status.cjs --wait
           node .github/scripts/verify-canadian-tax-release.cjs
-          echo "Verified both homepages, all hero images, Offers, FIRE Calculator, mobile links and [the Canadian tax calculator](https://accessible-finance.com/tax-calculator) across all 13 jurisdictions with 430 fictional cases." >> "$GITHUB_STEP_SUMMARY"
+          echo "Verified both homepages, hero images, typography, [five apps and four Rainy Day Run scenes](https://accessible-finance.com/apps), Offers, FIRE Calculator, mobile links and [the Canadian tax calculator](https://accessible-finance.com/tax-calculator) across all 13 jurisdictions with 430 fictional cases." >> "$GITHUB_STEP_SUMMARY"
 
   finish:
     needs: verify

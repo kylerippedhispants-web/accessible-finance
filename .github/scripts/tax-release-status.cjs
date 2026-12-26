@@ -11,12 +11,16 @@ function calculator(html) {
 
 function revision(sha) {
   const read = path => execFileSync('git', ['show', sha + ':' + path], { encoding: 'utf8' }).replaceAll('\r', '').trim();
-  return { tax: calculator(read('tax-calculator.html')), cover: read('clarity-home-editorial.css') };
+  return {
+    tax: calculator(read('tax-calculator.html')),
+    cover: read('clarity-home-editorial.css'),
+    sharedCss: read('clarity.css'),
+  };
 }
 
 const previous = revision('b6d1d5284197539fb206af54c7c92b28e519429b');
 const mobileFix = revision('8e9bb8a0a445662f63e97be2329e84af8c66ce17');
-const release = revision('f5dbf3c98b44144a7d649cd284f5a399f2efb730');
+const release = revision('65428501c24b0ba43de27a821704ccec4563329f');
 const knownCovers = [previous.cover, mobileFix.cover, release.cover];
 assert.notEqual(release.tax, previous.tax);
 assert.equal(release.tax, mobileFix.tax);
@@ -33,8 +37,9 @@ async function fetchText(path) {
 
 async function check() {
   // Canada inlines the cover stylesheet. The US homepage links it separately.
-  const [taxPage, home, usHome, css] = await Promise.all([
+  const [taxPage, home, usHome, css, apps] = await Promise.all([
     fetchText('/tax-calculator'), fetchText('/'), fetchText('/us/'), fetchText('/clarity-home-editorial.css'),
+    fetchText('/apps'),
   ]);
   const tax = calculator(taxPage);
   assert.ok([release.tax, previous.tax].includes(tax), 'Unrecognized public calculator');
@@ -42,7 +47,11 @@ async function check() {
   assert.ok(knownCovers.some(cover => home.includes(cover)), 'Unrecognized Canadian cover');
   // The previous hero label shared this stylesheet. Check the actual links too.
   const updated = [home, usHome].every(html => /<a\b[^>]*href="[^"]*#fire-(?:calculator|planner)"[^>]*>\s*FIRE Calculator\s*<svg\b/i.test(html));
-  return tax === release.tax && css === release.cover && home.includes(release.cover) && updated ? 'current' : 'previous';
+  // The earlier redesign already has these hero links and calculator rates.
+  // The inlined shared stylesheet and new gallery distinguish the final build.
+  const polished = home.includes(release.sharedCss) && apps.includes('id="rainy-day-run"');
+  return tax === release.tax && css === release.cover && home.includes(release.cover) && updated && polished
+    ? 'current' : 'previous';
 }
 
 async function main() {
@@ -55,7 +64,7 @@ async function main() {
         console.log(version);
         return;
       }
-      console.error('Waiting for Netlify to publish both homepages and the Canadian tax calculator.');
+      console.error('Waiting for Netlify to publish both homepages, the Apps gallery and the Canadian tax calculator.');
     } catch (error) {
       if (Date.now() >= deadline) throw error;
       console.error(error.message);

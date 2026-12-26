@@ -175,6 +175,44 @@ async function verifyHomepages(page, base) {
   }
 }
 
+async function verifyApps(page, base) {
+  const mobile = page.viewportSize().width < 1024;
+  const response = await page.goto(base + '/apps?edition=' + (mobile ? 'us' : 'ca'), { waitUntil: 'domcontentloaded' });
+  assert.equal(response.status(), 200);
+  if (mobile) await page.locator('html[lang="fr-CA"]').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const apps = page.locator('main.af-apps');
+  assert.ok(await apps.locator('h1').evaluate(el => {
+    const style = getComputedStyle(el);
+    return style.fontFamily.includes('Inter') && Number(style.fontWeight) >= 600;
+  }), 'Missing updated Apps typography');
+  assert.equal(await apps.locator('.app-store-link').count(), 5);
+  for (const [id, packageId] of Object.entries({
+    'accessible-money': 'ca.accessiblefinance.mobile',
+    moneyrun: 'com.accessiblefinance.moneyrun',
+    tidepost: 'com.materialstudies.harborjelly',
+    'stock-tracker': 'com.accessiblefinance.stocktracker',
+    'finance-dashboard': 'com.accessiblefinance.stocktracker.watchface',
+  })) {
+    const link = apps.locator('#' + id + ' .app-store-link');
+    assert.equal(await link.getAttribute('href'), 'https://play.google.com/store/apps/details?id=' + packageId);
+  }
+  const preview = apps.locator('#rainy-day-run');
+  assert.equal(await preview.locator('.app-store-link').count(), 0);
+  for (const city of ['montreal', 'vancouver', 'nyc', 'toronto']) {
+    const button = preview.locator('[aria-controls="run-' + city + '"]');
+    if (mobile) await button.tap();
+    else await button.click();
+    const screen = preview.locator('img:visible');
+    assert.equal(await screen.count(), 1);
+    const url = await screen.evaluate(async img => { await img.decode(); return img.src; });
+    assert.equal(url, base + '/assets/apps/rainy-day-' + city + '.png');
+    assert.equal(await preview.locator('[data-app-preview]').evaluate(link => link.href), url);
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Apps layout overflow');
+  console.log('PASS: Apps typography, five Google Play links and four Rainy Day Run screenshots', mobile ? 'mobile FR' : 'desktop EN');
+}
+
 async function checkPage(browser, base, options, check) {
   const context = await browser.newContext({ locale: 'en-CA', serviceWorkers: 'block', ...options });
   try {
@@ -209,8 +247,15 @@ async function run() {
       base = 'http://127.0.0.1:4249';
     }
     await checkPage(browser, base, { hasTouch: true, isMobile: true, viewport: { width: 414, height: 930 } }, verifyMobileRibbon);
-    await checkPage(browser, base, { viewport: { width: 1280, height: 800 } }, verifyHomepages);
-    await checkPage(browser, base, { hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } }, verifyHomepages);
+    for (const options of [
+      { viewport: { width: 1280, height: 800 } },
+      { hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } },
+    ]) {
+      await checkPage(browser, base, options, async (page, origin) => {
+        await verifyHomepages(page, origin);
+        await verifyApps(page, origin);
+      });
+    }
     await checkPage(browser, base, {}, verify);
     console.log('PASS: 430 fictional cases, 13 jurisdictions, English and French, desktop and mobile.');
   } finally {
