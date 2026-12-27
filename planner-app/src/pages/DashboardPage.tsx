@@ -284,6 +284,7 @@ export function DashboardPage() {
     { year: fireModel.plannedRetirementYear, label: 'Planned retirement', kind: 'planned' as const },
   ], [fireEstimate, fireModel.plannedRetirementYear]);
   const overrides = useMemo(() => whatIfOverrides(plan, whatIf, syntheticAssetId), [plan, syntheticAssetId, whatIf]);
+  const hasPreview = Boolean(scenarioName || Object.values(overrides).some(Boolean));
   const comparison = useMemo(() => projectFinances(plan, overrides), [overrides, plan]);
   const retirementPoint = baseline.find((row) => row.age >= plan.retirement.targetRetirementAge) ?? baseline.at(-1)!;
 
@@ -361,12 +362,13 @@ export function DashboardPage() {
     <div className="page dashboard-page">
       <header className="page-header dashboard-header">
         <div>
-          <span className="eyebrow">Financial overview</span>
+          <span className="eyebrow">Your plan · {plan.baseYear} · CAD</span>
           <h1>Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, {plan.profile.firstName || 'there'}.</h1>
-          <p>See the modeled amount and year on your path to financial independence, then inspect every assumption behind it.</p>
+        </div>
+        <div className="dashboard-tools">
+          <a className="text-button" href="#fire-path-chart">View projection <span aria-hidden="true">↓</span></a>
           <Link className="money-ai-entry" to="/money-ai"><span aria-hidden="true">✦</span> Ask Money AI <span aria-hidden="true">→</span></Link>
         </div>
-        <div className="as-of-card"><span>Projection starts</span><strong>{plan.baseYear}</strong><small>End-of-year values · CAD</small></div>
       </header>
 
       {plan.assumptions.effectiveTaxPercent === 0 && (
@@ -405,7 +407,7 @@ export function DashboardPage() {
               <strong>{planner.mode === 'demo' ? 'Save this demo session' : 'Sync the cloud plan'}</strong>
               <p>{planner.mode === 'demo'
                 ? 'Choose Save changes in the header to keep the fictional plan in this browser session. Your demo plan is never uploaded or synced.'
-                : 'Choose Save changes in the header to save your plan to your account. Saved confirms you can open it after signing in on another browser or device.'}</p>
+                : 'Choose Save changes. In Accessible Money, open More → Website planner with the same account to view your plan and scenarios.'}</p>
             </div>
           </li>
         </ul>
@@ -498,7 +500,7 @@ export function DashboardPage() {
         <ProjectionChart baseline={baseline} comparison={comparison} comparisonLabel="Live what-if" dollarView={dollarView} milestones={chartMilestones} />
       </section>
 
-      <section id="fire-what-if" className="what-if-layout" aria-labelledby="what-if-title">
+      <section id="fire-what-if" className="what-if-layout" aria-labelledby="what-if-title" data-planner-draft={hasPreview || undefined}>
         <div className="panel what-if-panel">
           <div className="panel-heading">
             <div><span className="eyebrow">Interactive model</span><h2 id="what-if-title">What if you changed the plan?</h2></div>

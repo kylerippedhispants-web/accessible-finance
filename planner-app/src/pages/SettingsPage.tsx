@@ -1,7 +1,8 @@
-import { type ChangeEvent, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { ZodError } from 'zod';
 import { useAuth } from '../auth/AuthContext';
+import { MobileCompanion } from '../components/MobileCompanion';
 import { NumberField, SelectField, TextField, validateNumberFields } from '../components/FormFields';
 import { CANADIAN_PROVINCES_AND_TERRITORIES, type ProvinceOrTerritory } from '../domain';
 import { downloadPlanExport, MAX_PLAN_TRANSFER_BYTES, parsePlanImport, PLAN_TRANSFER_SIZE_MESSAGE } from '../data/planTransfer';
@@ -29,6 +30,16 @@ export function exportFilename(planName: string): string {
 
 export function SettingsPage() {
   const planner = usePlanner();
+  const location = useLocation();
+  useEffect(() => {
+    if (location.hash !== '#accessible-money') return;
+    const frame = requestAnimationFrame(() => {
+      const panel = document.getElementById('accessible-money');
+      panel?.focus({ preventScroll: true });
+      panel?.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location]);
   const auth = useAuth();
   const snapshot = planner.snapshot!;
   const plan = snapshot.plan;
@@ -183,6 +194,11 @@ export function SettingsPage() {
           <label className="field"><span className="field-label">Currency</span><input value="Canadian dollar (CAD)" readOnly aria-readonly="true" /></label>
         </div>
         {profileError && <p className="form-status error" role="alert">{profileError}</p>}
+      </section>
+
+      <section id="accessible-money" className="panel companion-panel" aria-labelledby="companion-title" tabIndex={-1}>
+        <div><span className="eyebrow">Android app</span><h2 id="companion-title">Accessible Money</h2></div>
+        <MobileCompanion />
       </section>
 
       {planner.mode === 'cloud' ? (

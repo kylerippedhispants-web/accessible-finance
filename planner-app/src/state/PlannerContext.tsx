@@ -19,6 +19,7 @@ import {
 } from '../data/demoPlan';
 import {
   CloudRepositoryError,
+  loadPlannerRevision,
   loadPlannerSnapshot,
   savePlannerSnapshot,
 } from '../data/supabaseRepository';
@@ -27,6 +28,7 @@ import { downloadPlanExport } from '../data/planTransfer';
 
 export type PlannerMode = 'demo' | 'cloud';
 export type SaveState = 'idle' | 'saving' | 'saved' | 'offline' | 'conflict' | 'error';
+export type SyncState = 'idle' | 'checking' | 'synced' | 'pending' | 'error';
 
 interface PlannerContextValue {
   mode: PlannerMode | null;
@@ -38,6 +40,8 @@ interface PlannerContextValue {
   hasSuspendedCloudDraft: boolean;
   exportSuspendedCloudDraft: () => boolean;
   offline: boolean;
+  syncState: SyncState;
+  checkForUpdates: () => Promise<void>;
   saveState: SaveState;
   saveMessage?: string;
   startDemo: (preset?: DemoPresetId) => void;
@@ -61,6 +65,17 @@ interface SuspendedCloudDraft {
 
 const PlannerContext = createContext<PlannerContextValue | null>(null);
 const DEMO_STORAGE_KEY = 'accessibleFinancePlannerDemoV1';
+
+// Some edits are local to a screen until applied. A clean snapshot alone cannot
+// tell us whether it is safe to replace the inputs underneath an editor.
+function hasOpenDraft(): boolean {
+  return Boolean(document.querySelector([
+    '[data-planner-draft="true"]', 'dialog[open]', '.entity-editor', '.scenario-inline-rename',
+    '.scenario-editor', '.scenario-preview-banner', '.money-page .money-turn',
+    'input[data-number-field]:invalid', '#planner-main [aria-invalid="true"]',
+    '#planner-main input[type="file"]:disabled', '#planner-main :is(input,textarea,select):focus',
+  ].join(',')) || document.querySelector<HTMLTextAreaElement>('#money-question')?.value);
+}
 
 function readDemoSnapshot(): PlannerSnapshot | null {
   try {
@@ -175,6 +190,8 @@ export function PlannerProvider({ children }: PropsWithChildren) {
   const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && !navigator.onLine);
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [saveMessage, setSaveMessage] = useState<string>();
+  const [syncState, setSyncState] = useState<SyncState>('idle');
+  const syncRequestRef = useRef<symbol | null>(null);
   const manualModeRef = useRef<PlannerMode | null>(initialDemo ? 'demo' : null);
   const onboardingRequiredRef = useRef(false);
   const snapshotRef = useRef<PlannerSnapshot | null>(initialDemo);
@@ -191,7 +208,12 @@ export function PlannerProvider({ children }: PropsWithChildren) {
   const backedUpSuspendedDraftRef = useRef<SuspendedCloudDraft | undefined>(undefined);
 
   const userId = auth.user?.id;
-  const firstName = userFirstName(auth.user?.user_metadata);
+  // Token refreshes can change metadata without changing who is signed in.
+  // A first-name update must not reload the plan or reset in-progress changes.
+  const firstNameRef = useRef('');
+  useEffect(() => {
+    firstNameRef.current = userFirstName(auth.user?.user_metadata);
+  }, [auth.user?.user_metadata]);
   const mode: PlannerMode | null = userId ? 'cloud' : manualMode;
   const effectiveLoading = loading || Boolean(userId && activeCloudUserId !== userId);
   const hasSuspendedCloudDraft = !userId
@@ -215,7 +237,7 @@ export function PlannerProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     const handleOffline = () => {
       setOffline(true);
-      if (activeCloudUserRef.current && dirtyRef.current) {
+      if (activeCloudUserRef.current && dirtyRef.current && !conflictBlockedRef.current) {
         setSaveState('offline');
         setSaveMessage('You are offline. Your changes remain open; reconnect and choose Save changes.');
       }
@@ -238,6 +260,7 @@ export function PlannerProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     if (!auth.ready) return undefined;
 
+    setSyncState('idle');
     const generation = loadGenerationRef.current + loadAttempt + 1;
     loadGenerationRef.current = generation;
     let cancelled = false;
@@ -310,7 +333,7 @@ export function PlannerProvider({ children }: PropsWithChildren) {
 
     void (async () => {
       try {
-        const loaded = await loadPlannerSnapshot();
+        const loaded = await loadPlannerSnapshot(nextUserId);
         if (cancelled || loadGenerationRef.current !== generation || activeCloudUserRef.current !== nextUserId) return;
 
         const validated = loaded
@@ -349,9 +372,10 @@ export function PlannerProvider({ children }: PropsWithChildren) {
           lastSavedRef.current = validated.data;
           revisionRef.current = loaded.revision;
           installOnboardingRequired(false);
+          setSyncState('synced');
         } else {
           const next: PlannerSnapshot = {
-            plan: createBlankPlan({ firstName }),
+            plan: createBlankPlan({ firstName: firstNameRef.current }),
             scenarios: [],
           };
           installSnapshot(next);
@@ -380,16 +404,105 @@ export function PlannerProvider({ children }: PropsWithChildren) {
 
     return () => {
       cancelled = true;
+      syncRequestRef.current = null;
     };
   }, [
     auth.ready,
-    firstName,
     installDirty,
     installOnboardingRequired,
     installSnapshot,
     loadAttempt,
     userId,
   ]);
+
+  const checkForUpdates = useCallback(async () => {
+    const planId = snapshotRef.current?.plan.id;
+    const revision = revisionRef.current;
+    if (!auth.ready || !userId || activeCloudUserRef.current !== userId || !planId || revision === null
+      || onboardingRequiredRef.current || document.hidden || !navigator.onLine
+      || inFlightSaveRef.current || conflictBlockedRef.current || syncRequestRef.current) return;
+
+    const request = Symbol();
+    syncRequestRef.current = request;
+    const isCurrent = () => syncRequestRef.current === request && activeCloudUserRef.current === userId
+      && revisionRef.current === revision && snapshotRef.current?.plan.id === planId;
+
+    // Recheck after *each* network boundary. An edit, save or sign-out can
+    // happen between the small revision lookup and the complete snapshot read.
+    function canReplace() {
+      if (dirtyRef.current) {
+        conflictBlockedRef.current = true;
+        setSaveState('conflict');
+        setSaveMessage('Your plan was saved elsewhere. Your edits are still open here.');
+        setSyncState('idle');
+        return false;
+      }
+      if (document.hidden || !navigator.onLine || hasOpenDraft()) {
+        setSyncState('pending');
+        return false;
+      }
+      return true;
+    }
+
+    setSyncState('checking');
+    try {
+      const latest = await loadPlannerRevision(userId, planId);
+      if (!isCurrent()) return;
+      if (latest === revision) {
+        setSyncState('synced');
+        return;
+      }
+      if (latest < revision) {
+        setSyncState('error');
+        return;
+      }
+      if (!canReplace()) return;
+      const loaded = await loadPlannerSnapshot(userId);
+      if (!isCurrent()) return;
+      if (!loaded || loaded.revision < latest || loaded.snapshot.plan.id !== planId) {
+        setSyncState('error');
+        return;
+      }
+      if (!canReplace()) return;
+      // The repository validates the whole snapshot and checks its revision
+      // again after reading the child tables. Never merge partial collections.
+      revisionRef.current = loaded.revision;
+      lastSavedRef.current = loaded.snapshot;
+      installSnapshot(loaded.snapshot);
+      setSaveState('saved');
+      setSaveMessage('Updated with the latest saved plan.');
+      setSyncState('synced');
+    } catch {
+      if (isCurrent()) setSyncState('error');
+    } finally {
+      if (syncRequestRef.current === request) syncRequestRef.current = null;
+    }
+  }, [auth.ready, installSnapshot, userId]);
+
+  useEffect(() => {
+    if (!userId || !auth.ready) return;
+    const check = () => { void checkForUpdates(); };
+    window.addEventListener('focus', check);
+    window.addEventListener('online', check);
+    document.addEventListener('visibilitychange', check);
+    const interval = window.setInterval(check, 60_000);
+    return () => {
+      window.removeEventListener('focus', check);
+      window.removeEventListener('online', check);
+      document.removeEventListener('visibilitychange', check);
+      window.clearInterval(interval);
+    };
+  }, [auth.ready, checkForUpdates, userId]);
+
+  useEffect(() => {
+    if (syncState !== 'pending') return;
+    // Wait locally for a panel or draft to close. There is no network polling
+    // on this short interval while an editor stays open.
+    const interval = window.setInterval(() => {
+      if (!document.hidden && !hasOpenDraft()) void checkForUpdates();
+    }, 3_000);
+    return () => window.clearInterval(interval);
+  }, [checkForUpdates, syncState]);
 
   useEffect(() => {
     const warnIfDirty = (event: BeforeUnloadEvent) => {
@@ -431,8 +544,7 @@ export function PlannerProvider({ children }: PropsWithChildren) {
     installOnboardingRequired(false);
     installDirty(false);
     setSaveState(stored ? 'saved' : 'error');
-    setSaveMessage(stored
-      ? 'Fictional demo data is saved for this browser session only.'
+    setSaveMessage(stored ? undefined
       : 'Your browser cannot keep the example after a refresh. Changes last until you leave this page.');
   }, [installDirty, installOnboardingRequired, installSnapshot]);
 
@@ -513,6 +625,8 @@ export function PlannerProvider({ children }: PropsWithChildren) {
     const generation = loadGenerationRef.current;
     const editSequence = editSequenceRef.current;
     const expectedRevision = revisionRef.current;
+    syncRequestRef.current = null;
+    setSyncState('idle');
     setSaveState('saving');
     setSaveMessage(currentMode === 'demo'
       ? 'Saving in this browser session…'
@@ -539,6 +653,7 @@ export function PlannerProvider({ children }: PropsWithChildren) {
 
         revisionRef.current = savedRevision;
         lastSavedRef.current = validated.data;
+        if (currentMode === 'cloud') setSyncState('synced');
         if (editSequenceRef.current === editSequence) {
           installDirty(false);
           setSaveState('saved');
@@ -606,6 +721,8 @@ export function PlannerProvider({ children }: PropsWithChildren) {
 
   const value = useMemo<PlannerContextValue>(() => ({
     mode,
+    syncState,
+    checkForUpdates,
     snapshot,
     loading: effectiveLoading,
     loadError,
@@ -626,6 +743,7 @@ export function PlannerProvider({ children }: PropsWithChildren) {
     retryCloudLoad,
     discardAndReloadCloud,
   }), [
+    checkForUpdates,
     completeOnboarding,
     dirty,
     discardAndReloadCloud,
@@ -645,6 +763,7 @@ export function PlannerProvider({ children }: PropsWithChildren) {
     setScenarios,
     snapshot,
     startDemo,
+    syncState,
     updatePlan,
   ]);
 

@@ -119,7 +119,11 @@ test('Money AI sends only the signed-in question and discards a cancelled respon
   const calls: string[] = [];
   let finish!: () => void;
   const pending = new Promise<void>(resolve => { finish = resolve; });
-  await page.route('**/rest/v1/rpc/save_planner_snapshot', route => route.fulfill({ json: 1 }));
+  let savedPlanId: string | undefined;
+  await page.route('**/rest/v1/rpc/save_planner_snapshot', route => {
+    savedPlanId = route.request().postDataJSON().p_payload.plan.id;
+    return route.fulfill({ json: 1 });
+  });
   await page.route('**/.netlify/functions/planner-ai', async route => {
     const request = route.request();
     calls.push(request.postData()!);
@@ -137,6 +141,19 @@ test('Money AI sends only the signed-in question and discards a cancelled respon
   await page.locator('#onboarding-income').fill('81234');
   await page.locator('#onboarding-expenses').fill('34567');
   await page.getByRole('button', { name: 'See my FIRE estimate' }).click();
+  const check = page.getByRole('button', { name: 'Check for updates', exact: true });
+  await expect(check).toBeVisible();
+  const checks: string[] = [];
+  await page.route('**/rest/v1/financial_plans?*', route => {
+    const query = new URL(route.request().url()).searchParams;
+    checks.push(query.get('select')!);
+    expect(query.get('user_id')).toBe('eq.' + fakeUserId);
+    expect(query.get('id')).toBe('eq.' + savedPlanId);
+    return route.fulfill({ json: [{ id: savedPlanId, user_id: fakeUserId, revision: 1 }] });
+  });
+  await check.click();
+  await expect(page.locator('.plan-sync.synced')).toContainText('Saved to your account');
+  expect(checks).toContain('id,user_id,revision');
   await page.getByRole('link', { name: 'Ask Money AI', exact: true }).click();
   const field = page.getByRole('textbox', { name: 'Your question' });
   await field.fill('What is my net worth?');

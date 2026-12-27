@@ -252,10 +252,10 @@ function PrivacyNotice({ mode }: { mode: PlannerMode | null }) {
     <aside className="collection-privacy notice" aria-label="How these changes are saved">
       <strong>Review first, then save.</strong>
       <span>
-        Submit an item to update the open plan and projection. It is not saved automatically; use <strong>Save changes</strong> in the header.
+        Add an item to update your projection. Choose <strong>Save changes</strong> to keep it
         {' '}{mode === 'demo'
-          ? 'This stores fictional edits for this browser session; nothing is uploaded.'
-          : 'This saves your inputs to your private account. Your financial amounts are not sent to analytics.'}
+          ? 'in this tab for the current session.'
+          : 'in your account and view it in Accessible Money.'}
       </span>
     </aside>
   );

@@ -30,6 +30,11 @@ export function AppShell() {
   const previousPath = useRef(location.pathname);
   const cloudOffline = planner.mode === 'cloud' && planner.offline;
   const saveConflict = planner.saveState === 'conflict';
+  const syncLabel = planner.syncState === 'pending' ? 'A newer save is waiting. Finish your edits or close the preview to update.'
+    : planner.syncState === 'error' ? 'Couldn’t check for a newer plan. Your work is still here.'
+    : planner.saveState === 'saving' ? 'Saving your plan…'
+    : planner.dirty ? 'Unsaved changes on this device'
+    : planner.syncState === 'checking' ? 'Checking for updates…' : 'Saved to your account';
   const modeLabel = planner.mode === 'demo' ? 'Demo Mode' : cloudOffline ? 'Offline · Local Draft' : 'Cloud Plan';
   const compactModeLabel = planner.mode === 'demo' ? 'Demo' : cloudOffline ? 'Offline' : 'Cloud';
 
@@ -219,10 +224,10 @@ export function AppShell() {
           </nav>
           <div className="sidebar-bottom">
             <div className="sidebar-learning" aria-label="Learn alongside your plan">
-              <strong>Learn alongside your plan</strong>
+              <strong>Resources</strong>
+              <Link to="/settings#accessible-money" className="text-button" onClick={() => closeMenu()}>Accessible Money app</Link>
               <a href="/articles.html" className="text-button" target="_blank" rel="noopener noreferrer">Educational guides <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>
               <a href="/fire.html" className="text-button" target="_blank" rel="noopener noreferrer">FIRE basics <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>
-              <p>Website links open in a new tab so your plan stays open here.</p>
             </div>
             <p>{planner.mode === 'demo' ? 'Session-only demo data' : auth.user?.email}</p>
             <button className="text-button" type="button" onClick={() => void leavePlanner()}>
@@ -250,8 +255,15 @@ export function AppShell() {
           )}
           {planner.mode === 'demo' && (
             <div className="demo-banner" role="status">
-              <strong>Demo Mode.</strong>{' '}
-              <span>Fictional example. Use made-up entries. Changes stay in this tab.</span>
+              <strong>Fictional example.</strong>{' '}
+              <span>Use made-up entries. Changes stay in this tab.</span>
+            </div>
+          )}
+          {planner.mode === 'cloud' && !cloudOffline && !saveConflict && (
+            <div className={`plan-sync ${planner.syncState}`}>
+              <span role="status">{syncLabel}</span>
+              <button className="text-button" type="button" onClick={() => void planner.checkForUpdates()}
+                disabled={planner.syncState === 'checking' || planner.saveState === 'saving'}>Check for updates</button>
             </div>
           )}
           {!saveConflict && <div className={`save-announcement ${planner.saveState}`} role={planner.saveState === 'error' ? 'alert' : 'status'} aria-live="polite" aria-atomic="true">

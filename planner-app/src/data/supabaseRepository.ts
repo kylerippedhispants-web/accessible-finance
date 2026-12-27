@@ -439,15 +439,40 @@ async function loadCollectionRows(
   return rows;
 }
 
-export async function loadPlannerSnapshot(): Promise<LoadedPlannerSnapshot | null> {
+/** Check only the active owner's plan version before fetching any financial data. */
+export async function loadPlannerRevision(userId: string, planId: string): Promise<number> {
+  try {
+    const result = await clientOrThrow()
+      .from('financial_plans')
+      .select('id,user_id,revision')
+      .eq('user_id', userId)
+      .eq('id', planId)
+      .eq('is_default', true)
+      .maybeSingle();
+    failIf(result.error, 'revision check', result.status);
+    const row = result.data as Row | null;
+    if (!row || row.user_id !== userId || row.id !== planId) invalidCloudValue('plan owner or ID');
+    const revision = integerValue(row.revision, 'plan revision');
+    if (revision < 0) invalidCloudValue('plan revision');
+    return revision;
+  } catch (error) {
+    throw asRepositoryError(error, 'revision check');
+  }
+}
+
+export async function loadPlannerSnapshot(userId?: string): Promise<LoadedPlannerSnapshot | null> {
   try {
     const supabase = clientOrThrow();
     // Read the plan revision first and again after all related queries. Atomic
     // RPC saves change the revision in the same transaction as every child row,
     // so equal revisions prove this multi-request read did not straddle a save.
-    const planResult = await supabase
-      .from('financial_plans')
-      .select(PLAN_COLUMNS)
+    const plans = supabase.from('financial_plans').select(PLAN_COLUMNS);
+    const profiles = supabase.from('profiles').select(PROFILE_COLUMNS);
+    if (userId) {
+      plans.eq('user_id', userId);
+      profiles.eq('user_id', userId);
+    }
+    const planResult = await plans
       .order('is_default', { ascending: false })
       .order('updated_at', { ascending: false })
       .limit(1)
@@ -459,7 +484,7 @@ export async function loadPlannerSnapshot(): Promise<LoadedPlannerSnapshot | nul
     const planId = stringValue(selectedPlanRow.id, 'plan ID');
     const revision = integerValue(selectedPlanRow.revision, 'plan revision');
     const [profileResult, incomeRows, expenseRows, assetRows, debtRows, retirementResult, scenarioRows, overrideRows] = await Promise.all([
-      supabase.from('profiles').select(PROFILE_COLUMNS).limit(1).maybeSingle(),
+      profiles.limit(1).maybeSingle(),
       loadCollectionRows((from, to) => supabase.from('income_sources').select(INCOME_COLUMNS, { count: 'exact' }).eq('plan_id', planId).order('position').order('id').range(from, to), MAX_PLAN_COLLECTION_ITEMS, 'income'),
       loadCollectionRows((from, to) => supabase.from('expenses').select(EXPENSE_COLUMNS, { count: 'exact' }).eq('plan_id', planId).order('position').order('id').range(from, to), MAX_PLAN_COLLECTION_ITEMS, 'expense'),
       loadCollectionRows((from, to) => supabase.from('assets').select(ASSET_COLUMNS, { count: 'exact' }).eq('plan_id', planId).order('position').order('id').range(from, to), MAX_PLAN_COLLECTION_ITEMS, 'asset'),

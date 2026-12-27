@@ -42,9 +42,8 @@ export function FireOverview({
     <section className={`fire-overview fire-status-${estimate.status}`} aria-labelledby="fire-overview-title">
       <header className="fire-overview-header">
         <div>
-          <span className="eyebrow">Your financial independence path</span>
           <h2 id="fire-overview-title">Your FIRE outlook</h2>
-          <p><strong>FIRE</strong> means financial independence, retire early. This annual estimate is built from the cash flow, assets, debts, and assumptions in your plan.</p>
+          <p>Financial independence, retire early. Here’s when your plan could cover your costs through age {estimate.horizonAge}.</p>
         </div>
         <span className={`fire-confidence${model.estimateNeedsReview ? ' needs-review' : ''}`}>
           {model.estimateNeedsReview ? 'Estimate needs review' : 'Inputs modeled'}
@@ -98,7 +97,7 @@ export function FireOverview({
             aria-label="Current assets as a share of projected opening FIRE amount"
             aria-valuetext={progressDescription}
           />
-          <p>{progressDescription} Both amounts use base-year dollars and exclude property; this is not progress toward a fixed target.</p>
+          <p>{progressDescription} Both amounts exclude property. This estimate changes with your assumptions.</p>
         </div>
       )}
 

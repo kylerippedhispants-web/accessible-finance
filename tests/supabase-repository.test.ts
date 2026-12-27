@@ -6,6 +6,7 @@ import {
   debtToRow,
   expenseToRow,
   incomeToRow,
+  loadPlannerRevision,
   loadPlannerSnapshot,
   overridesToRows,
 } from '../planner-app/src/data/supabaseRepository';
@@ -153,6 +154,23 @@ function mockDatabase(snapshot: PlannerSnapshot, options: {
 beforeEach(() => getClient.mockReset());
 
 describe('complete and bounded cloud snapshot loading', () => {
+  it('probes only revision and identity for the signed-in owner and default plan', async () => {
+    const snapshot = createDemoSnapshot();
+    const { tables, requests } = mockDatabase(snapshot);
+    const owner = '11111111-1111-4111-8111-111111111111';
+    const id = snapshot.plan.id;
+    tables.financial_plans[0].user_id = owner;
+    tables.profiles[0].user_id = owner;
+    await expect(loadPlannerRevision(owner, id)).resolves.toBe(7);
+    expect(requests).toEqual([expect.objectContaining({ table: 'financial_plans', columns: 'id,user_id,revision' })]);
+    await expect(loadPlannerRevision('another-user', id)).rejects.toMatchObject({ code: 'invalid_data' });
+    await expect(loadPlannerRevision(owner, 'another-plan')).rejects.toMatchObject({ code: 'invalid_data' });
+    await expect(loadPlannerSnapshot('another-user')).resolves.toBeNull();
+    await expect(loadPlannerSnapshot(owner)).resolves.toMatchObject({ snapshot, revision: 7 });
+    tables.financial_plans[0].revision = -2;
+    await expect(loadPlannerRevision(owner, id)).rejects.toMatchObject({ code: 'invalid_data' });
+  });
+
   it('loads a saved plan whose child collections are empty', async () => {
     const snapshot = { plan: createBlankPlan({ firstName: 'Taylor' }), scenarios: [] };
     mockDatabase(snapshot);

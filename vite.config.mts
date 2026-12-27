@@ -27,6 +27,7 @@ export default defineConfig({
           'text/html; charset=utf-8': ['privacy.html'],
           'image/png': ['Logo-256.png'],
           'image/jpeg': ['assets/flags/ca.jpg'],
+          'image/webp': ['assets/cover-summit-924.webp', 'assets/cover-summit-1344.webp', 'assets/cover-summit-1816.webp'],
           'image/svg+xml': ['assets/flags/us.svg', 'assets/auth/google-signin-light.svg'],
         };
         for (const [contentType, files] of Object.entries(sharedAssets)) {

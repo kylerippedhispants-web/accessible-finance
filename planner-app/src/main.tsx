@@ -6,6 +6,7 @@ import { AuthProvider } from './auth/AuthContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PlannerProvider } from './state/PlannerContext';
 import './styles.css';
+import './planner-theme.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Planner root element is missing.');

@@ -479,7 +479,7 @@ export function ScenariosPage() {
   };
 
   return (
-    <div className="page scenarios-page">
+    <div className="page scenarios-page" data-planner-draft={preview || draft || renamingId ? 'true' : undefined}>
       <header className="page-header">
         <div><span className="eyebrow">Compare paths to financial independence</span><h1>Scenarios</h1><p>See how a set of assumptions changes your modeled FIRE year, opening amount, and full projection. A preview never rewrites your core plan or saves itself.</p></div>
         <button className="button button-secondary" type="button" onClick={returnToBaseline}>Return to baseline</button>

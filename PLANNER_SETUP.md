@@ -12,6 +12,22 @@ cloud and release checks below pass.
 Use [NEXT_STEPS.md](NEXT_STEPS.md) for the ordered setup and release checklist,
 and [SUPABASE_VERIFICATION.md](SUPABASE_VERIFICATION.md) for cloud acceptance.
 
+## Accessible Money and saved plans
+
+Choose **Save changes** on the web. In Accessible Money on Android, open
+**More → Website planner** and sign in with the same account. The app reads
+the saved Canadian plan and scenarios on sign-in and when returning to the
+viewer. Use **Refresh website plan** to fetch a new save while it is open.
+Phone transactions, device profiles, bank imports, chat and fictional demos
+are separate. Editing happens in the web Planner.
+
+While signed in, the web Planner checks the active plan revision on focus,
+when the tab becomes visible, on reconnect and once a minute while visible.
+**Check for updates** runs that check immediately. Newer revisions are read
+as complete snapshots. An open editor or comparison defers replacement.
+Conflicting applied edits stay available for export before an explicit reload.
+Save still requires a user action.
+
 ## Money AI
 
 Open **Money AI** from the Planner navigation or the dashboard. The **Explain**
