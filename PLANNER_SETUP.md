@@ -18,12 +18,21 @@ Open **Money AI** from the Planner navigation or the dashboard. Local questions 
 the current plan in memory, including unsaved entries. They work in Demo Mode.
 Retirement and spending comparisons never write a scenario or modify the plan.
 
-For online explanations, use a confirmed Planner account. The same-origin
-`/.netlify/functions/planner-ai` route passes a single submitted question to
-the existing authenticated Supabase `ask-money` function (protocol v2). That
-service verifies the account, enforces the shared account quota and moderates
-questions and answers. The web client accepts plain text or supported local
-calculation requests. The model cannot execute arbitrary actions.
+Choose **Try Money AI** on the landing page for guest access without an account.
+Opening the page sends no question. The same-origin `/.netlify/functions/planner-ai`
+route sends only the submitted question to the app’s existing Supabase service
+using the single-question protocol (v2). Guests use `guest-money`, while
+signed-in users use `ask-money`. Both services moderate questions and answers.
+Only the browser calculates plan values. No history or plan is attached.
+
+On the first guest submission the bridge sets an HttpOnly, SameSite=Strict
+cookie limited to the function path. It expires at midnight UTC and is Secure
+on HTTPS. The browser must return this cookie before the guest service is
+called. HTTP 204 signals that the browser should return the cookie once, before any metered call.
+The service enforces the app’s per-installation, network and shared guest
+limits. Hosted web traffic can share an outbound network and usage pool.
+Account errors never trigger guest fallback. Do not forward browser cookies
+or guest identifiers to OpenAI.
 
 Make the existing public `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
 available at build time and in Netlify's Functions environment. They must point

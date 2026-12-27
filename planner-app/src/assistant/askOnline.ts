@@ -10,21 +10,34 @@ const unavailable = 'Money AI is unavailable right now. Try again later or use a
 
 export class MoneyAIError extends Error {}
 
-export async function askOnline(plan: FinancialPlan, prompt: string, token: string, signal: AbortSignal): Promise<Reply> {
+// null explicitly selects guest mode. A missing account token must never switch quotas.
+export async function askOnline(plan: FinancialPlan, prompt: string, token: string | null | undefined, signal: AbortSignal): Promise<Reply> {
   const question = prompt.trim();
-  if (!token) throw new MoneyAIError('Sign in again to use online answers.');
+  if (token !== null && !token?.trim()) throw new MoneyAIError('Your online session is unavailable. Try again or continue on this device.');
   if (!question || question.length > maxQuestionLength) throw new MoneyAIError('Use a question of up to 400 characters.');
   if (privateQuestion(question)) throw new MoneyAIError('Remove email addresses, account numbers, passwords and other identifiers before sending.');
   // Never serialize the plan, other questions, or the local reply.
   const timer = AbortSignal.timeout(25000);
   try {
-    const response = await fetch('/.netlify/functions/planner-ai', {
-      method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'origin',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    else headers['X-Planner-Guest'] = '1';
+    const send = () => fetch('/.netlify/functions/planner-ai', {
+      method: 'POST', credentials: token ? 'omit' : 'same-origin', cache: 'no-store', redirect: 'error', referrerPolicy: 'origin',
+      headers,
       body: JSON.stringify({ question }),
       signal: AbortSignal.any([signal, timer]),
     });
-    if (response.status === 401 || response.status === 403) throw new MoneyAIError('Online answers need a confirmed Planner account. Check your sign-in and try again.');
+    let response = await send();
+    // Only the first-party cookie setup can return 204, before any provider call.
+    if (!token && response.status === 204) {
+      signal.throwIfAborted();
+      response = await send();
+      if (response.status === 204) throw new MoneyAIError('Allow first-party cookies for guest AI or keep using on-device answers.');
+    }
+    if (response.status === 401 || response.status === 403) throw new MoneyAIError(token
+      ? 'Your online session is unavailable. Sign in again or continue on this device.'
+      : 'Guest AI is unavailable right now. You can still use on-device answers.');
     if (response.status === 429) throw new MoneyAIError('The question limit was reached or Money AI is busy. Try again later. Local questions are still available.');
     if (response.status === 400 || response.status === 413) throw new MoneyAIError('Shorten your question and remove any identifying details.');
     if (response.status === 504) throw new MoneyAIError('The answer took too long. Your question was not retried.');

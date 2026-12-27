@@ -393,7 +393,7 @@ export function DashboardPage() {
             <div>
               <strong>{planner.mode === 'demo' ? 'Save this demo session' : 'Sync the cloud plan'}</strong>
               <p>{planner.mode === 'demo'
-                ? 'Choose Save changes in the header to keep the fictional demo in this browser session. Demo data is never uploaded or synced.'
+                ? 'Choose Save changes in the header to keep the fictional plan in this browser session. Your demo plan is never uploaded or synced.'
                 : 'Choose Save changes in the header to save your plan to your account. Saved confirms you can open it after signing in on another browser or device.'}</p>
             </div>
           </li>

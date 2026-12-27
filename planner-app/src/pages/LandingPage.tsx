@@ -9,11 +9,12 @@ import { formatCadMetric } from '../lib/formatters';
 
 interface LandingPageProps {
   onTryDemo: (preset?: DemoPresetId) => void;
+  onTryAI: (preset: DemoPresetId) => void;
   hasSuspendedCloudDraft?: boolean;
   onExportSuspendedCloudDraft?: () => boolean;
 }
 
-export function LandingPage({ onTryDemo, hasSuspendedCloudDraft = false, onExportSuspendedCloudDraft }: LandingPageProps) {
+export function LandingPage({ onTryDemo, onTryAI, hasSuspendedCloudDraft = false, onExportSuspendedCloudDraft }: LandingPageProps) {
   const { configured } = useAuth();
   const [preset, setPreset] = useState<DemoPresetId>('alex');
   const openDemo = () => onTryDemo(preset);
@@ -52,6 +53,9 @@ export function LandingPage({ onTryDemo, hasSuspendedCloudDraft = false, onExpor
             </div>
             <div className="landing-actions">
               <button className="button button-primary" type="button" onClick={openDemo}>Try the fictional demo</button>
+              <button className="button button-secondary" type="button" onClick={() => onTryAI(preset)}>
+                <span aria-hidden="true">✦</span> Try Money AI
+              </button>
               {configured
                 ? <a className="button button-secondary" href="#account-access">Save across devices</a>
                 : <a className="button button-secondary" href="/articles.html">Explore the guides</a>}
@@ -59,8 +63,8 @@ export function LandingPage({ onTryDemo, hasSuspendedCloudDraft = false, onExpor
             <p className="demo-preset-note">All amounts, people, taxes, and future benefits are invented for learning. These are examples, not recommended budgets.</p>
             <ul className="trust-list" aria-label="Planner highlights">
               <li><span aria-hidden="true">✓</span> Calculations run in your browser</li>
-              <li><span aria-hidden="true">✓</span> Demo data stays in this browser session</li>
-              <li><span aria-hidden="true">✓</span> No account needed for Demo Mode</li>
+              <li><span aria-hidden="true">✓</span> Your demo plan stays in this tab</li>
+              <li><span aria-hidden="true">✓</span> No account needed for Demo Mode or Money AI</li>
             </ul>
           </div>
           <div className="projection-preview" aria-label={`${selectedExample.name}: modeled FIRE estimate`} aria-live="polite">

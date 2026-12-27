@@ -40,7 +40,7 @@
 .money-composer { display: grid; gap: .65rem; margin: 1.15rem 0; }
 .money-composer:focus-within { border-color: var(--green); }
 .money-modes { display: flex; align-items: center; flex-wrap: wrap; gap: .375rem; color: var(--green-dark); }
-.money-modes :is(button, span) {
+.money-modes button {
   border: 1px solid var(--chat-rule);
   background: var(--surface);
   color: inherit;
@@ -49,8 +49,7 @@
   padding: .35rem .85rem;
 }
 .money-modes button { min-height: 44px; }
-.money-modes button[aria-pressed=true], .money-modes span { background: var(--chat-tint); border-color: var(--chat-tint); }
-.money-modes button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--green); }
+.money-modes button[aria-pressed=true] { background: var(--chat-tint); border-color: var(--green); }
 .money-page textarea {
   color: var(--ink);
   resize: vertical;

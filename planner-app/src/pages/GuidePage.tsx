@@ -294,7 +294,7 @@ export function GuidePage() {
           </article>
           <article>
             <span aria-hidden="true">✦</span>
-            <div><h3>Money AI</h3><p>Ask about your baseline or try a retirement age without changing your plan. Calculations run here. With a confirmed account you can also send one question at a time to OpenAI. Keep private details out of questions and check important answers.</p><Link to="/money-ai" className="text-button">Open Money AI</Link></div>
+            <div><h3>Money AI</h3><p>Ask about your baseline or try a retirement age without changing your plan. Calculations run here. Anyone can choose Online AI and send one question at a time to OpenAI. Keep private details out of questions and check important answers.</p><Link to="/money-ai" className="text-button">Open Money AI</Link></div>
           </article>
           <article>
             <span aria-hidden="true">J</span>

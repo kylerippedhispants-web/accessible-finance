@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext';
 import { AppShell, PlannerLoading, PlannerRouteLoading } from './components/AppShell';
@@ -47,8 +47,13 @@ function PlannerGate() {
 
 function StartRoute() {
   const planner = usePlanner();
-  if (!planner.mode) return <LandingPage onTryDemo={planner.startDemo} hasSuspendedCloudDraft={planner.hasSuspendedCloudDraft} onExportSuspendedCloudDraft={planner.exportSuspendedCloudDraft} />;
+  const [openAI, setOpenAI] = useState(false);
+  if (!planner.mode) return <LandingPage onTryDemo={planner.startDemo} onTryAI={preset => {
+    setOpenAI(true);
+    planner.startDemo(preset);
+  }} hasSuspendedCloudDraft={planner.hasSuspendedCloudDraft} onExportSuspendedCloudDraft={planner.exportSuspendedCloudDraft} />;
   if (planner.loading) return <PlannerLoading />;
+  if (openAI && planner.mode === 'demo') return <Navigate to="/money-ai" state={{ online: true }} replace />;
   return <Navigate to={planner.onboardingRequired ? '/onboarding' : '/dashboard'} replace />;
 }
 

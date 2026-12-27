@@ -8,7 +8,7 @@ export async function serveMoneyAI(req: IncomingMessage, res: ServerResponse, en
   const abort = new AbortController();
   res.on('close', () => abort.abort());
   const headers = new Headers();
-  for (const name of ['origin', 'authorization', 'content-type', 'content-encoding', 'content-length']) {
+  for (const name of ['origin', 'authorization', 'x-planner-guest', 'cookie', 'content-type', 'content-encoding', 'content-length']) {
     const value = req.headers[name];
     if (typeof value === 'string') headers.set(name, value);
   }

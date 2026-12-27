@@ -17,8 +17,9 @@ it('updates the landing estimate and demo action for every selected fictional ex
   document.body.innerHTML = '<div id="root"></div>';
   const root = createRoot(document.getElementById('root')!);
   const open = vi.fn<(preset?: string) => void>();
+  const openAI = vi.fn<(preset: string) => void>();
   try {
-    await act(async () => root.render(createElement(LandingPage, { onTryDemo: open })));
+    await act(async () => root.render(createElement(LandingPage, { onTryDemo: open, onTryAI: openAI })));
     for (const preset of DEMO_PRESETS) {
       const selector = document.querySelector('select')!;
       await act(async () => {
@@ -38,6 +39,10 @@ it('updates the landing estimate and demo action for every selected fictional ex
       }
       await act(async () => (document.querySelector('.landing-actions button') as HTMLButtonElement).click());
       expect(open).toHaveBeenLastCalledWith(preset.id);
+      const ai = Array.from(document.querySelectorAll<HTMLButtonElement>('.landing-actions button'))
+        .find(button => button.textContent?.includes('Try Money AI'));
+      await act(async () => ai!.click());
+      expect(openAI).toHaveBeenLastCalledWith(preset.id);
     }
   } finally {
     act(() => root.unmount());

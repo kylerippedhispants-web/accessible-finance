@@ -22,6 +22,14 @@ function legacyKey(role: string) {
   return 'test.' + Buffer.from(JSON.stringify({ role })).toString('base64url') + '.signature';
 }
 
+function guest(headers: Record<string, string> = {}, body: unknown = { question }) {
+  return new Request(origin + '/.netlify/functions/planner-ai', {
+    method: 'POST',
+    headers: { origin, 'content-type': 'application/json', 'x-planner-guest': '1', ...headers },
+    body: JSON.stringify(body),
+  });
+}
+
 beforeEach(() => {
   vi.stubEnv('VITE_SUPABASE_URL', project + '/');
   vi.stubEnv('VITE_SUPABASE_ANON_KEY', publicKey);
@@ -35,6 +43,50 @@ afterEach(() => {
 });
 
 describe('Planner AI bridge', () => {
+  it('establishes one guest identity and sends only the question to the app guest endpoint', async () => {
+    const first = await plannerAi(guest({ 'x-money-installation': 'a'.repeat(64) }));
+    expect(first.status).toBe(204);
+    expect(call).not.toHaveBeenCalled();
+    const setCookie = first.headers.get('set-cookie')!;
+    const [cookie] = setCookie.split(';');
+    expect(cookie).toMatch(/^af_money_guest=[a-f0-9]{64}$/);
+    expect(setCookie).toContain('Path=/.netlify/functions/planner-ai; HttpOnly; SameSite=Strict;');
+    expect(setCookie).toContain('00:00:00 GMT; Secure');
+    expect(first.headers.get('cache-control')).toBe('no-store');
+    const id = cookie.split('=')[1];
+    expect(id).not.toBe('a'.repeat(64));
+    call.mockResolvedValueOnce(Response.json(answer)).mockResolvedValueOnce(new Response(null, { status: 429 }));
+    const input = { cookie: 'unrelated=private; ' + cookie, 'x-money-installation': 'b'.repeat(64) };
+    const result = await plannerAi(guest(input));
+    expect(await result.json()).toEqual(answer);
+    expect(result.headers.get('set-cookie')).toBeNull();
+    const limited = await plannerAi(guest(input));
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('set-cookie')).toBeNull();
+    expect(call).toHaveBeenCalledTimes(2);
+    for (const [url, options] of call.mock.calls) {
+      expect(url).toBe(project + '/functions/v1/guest-money');
+      expect(options?.headers).toEqual({
+        apikey: publicKey, 'Content-Type': 'application/json', 'X-Money-Assistant': '2', 'X-Money-Installation': id,
+      });
+      expect(options?.body).toBe(JSON.stringify({ question }));
+    }
+  });
+
+  it('refuses mixed access, foreign origins, sensitive inputs and extra guest data', async () => {
+    const cookie = 'af_money_guest=' + 'b'.repeat(64);
+    for (const req of [
+      guest({ cookie, authorization: bearer }), guest({ cookie, origin: 'https://example.invalid' }),
+      guest({ cookie }, { question, history: [] }), guest({ cookie }, { question: 'PIN 1234' }),
+    ]) {
+      const result = await plannerAi(req);
+      expect([400, 403]).toContain(result.status);
+      expect(result.headers.has('set-cookie')).toBe(false);
+    }
+    expect((await plannerAi(guest({ cookie: 'af_money_guest=broken' }))).status).toBe(204);
+    expect(call).not.toHaveBeenCalled();
+  });
+
   it('sends only the trimmed question and signed-in service headers to the configured project', async () => {
     call.mockResolvedValue(Response.json(answer, { headers: { 'set-cookie': 'ignored' } }));
     const result = await plannerAi(request({ question: '  ' + question + '  ' }, {
@@ -60,7 +112,7 @@ describe('Planner AI bridge', () => {
     expect(await result.json()).toEqual(lookup);
   });
 
-  it('requires same-origin authenticated JSON POST before contacting Supabase', async () => {
+  it('requires same-origin JSON POST and an explicit guest or account request', async () => {
     const url = origin + '/.netlify/functions/planner-ai';
     const cases: [Request, number][] = [
       [new Request(url), 405],

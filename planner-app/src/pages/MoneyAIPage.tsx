@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { usePlanner } from '../state/PlannerContext';
 import type { FinancialPlan } from '../domain';
@@ -52,21 +52,21 @@ export function MoneyAIPage() {
   const plan = snapshot!.plan;
   return (
     <Conversation key={[mode, user?.id, plan.id].join(':')} plan={plan}
-      token={mode === 'cloud' ? session?.access_token : undefined} offline={offline} />
+      token={mode === 'demo' ? null : session?.access_token} offline={offline} />
   );
 }
 
-function Conversation({ plan, token, offline }: { plan: FinancialPlan; token?: string; offline: boolean }) {
+function Conversation({ plan, token, offline }: { plan: FinancialPlan; token: string | null | undefined; offline: boolean }) {
+  const location = useLocation();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [question, setQuestion] = useState('');
-  const [online, setOnline] = useState(false);
+  const [sendOnline, setOnline] = useState(() => location.state?.online === true && token === null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const input = useRef<HTMLTextAreaElement>(null);
   const output = useRef<HTMLDivElement>(null);
   const running = useRef<AbortController | null>(null);
   const last = turns.at(-1);
-  const sendOnline = Boolean(token && online);
 
   useEffect(() => {
     // Page visibility changes should not leave a private conversation open.
@@ -134,7 +134,7 @@ function Conversation({ plan, token, offline }: { plan: FinancialPlan; token?: s
       focusInput();
       return;
     }
-    if (!sendOnline || !token) {
+    if (!sendOnline) {
       calculate(text);
       return;
     }
@@ -158,7 +158,6 @@ function Conversation({ plan, token, offline }: { plan: FinancialPlan; token?: s
     }
   }
 
-  const modeLabel = sendOnline ? 'Online AI' : 'On this device';
   const followUp = last?.comparison?.kind === 'age'
     ? 'What about ' + (last.comparison.age === 62 ? 65 : 62) + '?'
     : last?.comparison?.kind === 'spend' ? (Math.abs(last.comparison.change) === 100 ? 'What about $200?' : 'What about $100?') : '';
@@ -177,15 +176,13 @@ function Conversation({ plan, token, offline }: { plan: FinancialPlan; token?: s
         <Answer turn={last} />
       </div> : <div className="money-intro">
         <h2>What would you like <span>to know?</span></h2>
-        <p>Explore your numbers or try a change. Your saved plan stays the same.</p>
+        <p>{sendOnline ? 'Ask a finance question in your own words. No account needed.' : 'Explore your numbers or try a change. Your saved plan stays the same.'}</p>
       </div>}
 
       <form className="money-composer" onSubmit={submit}>
         <div className="money-modes" role="group" aria-label="Where to answer">
-          {token ? <>
-            <button type="button" disabled={pending} onClick={() => { setOnline(false); setError(''); }} aria-pressed={!sendOnline}>On this device</button>
-            <button type="button" disabled={pending} onClick={() => { setOnline(true); setError(''); }} aria-pressed={sendOnline}>Online AI</button>
-          </> : <span>{modeLabel}</span>}
+          <button type="button" disabled={pending} onClick={() => { setOnline(false); setError(''); }} aria-pressed={!sendOnline}>On this device</button>
+          <button type="button" disabled={pending} onClick={() => { setOnline(true); setError(''); }} aria-pressed={sendOnline}>Online AI</button>
         </div>
         <label htmlFor="money-question" className="sr-only">Your question</label>
         <textarea id="money-question" ref={input} rows={2} autoComplete="off" spellCheck={false}
@@ -201,8 +198,9 @@ function Conversation({ plan, token, offline }: { plan: FinancialPlan; token?: s
           }} />
         <div id="money-disclosure">
           {sendOnline
-            ? 'Only the question above goes to OpenAI through the question service. Omit private details. Your plan and previous messages are not attached.'
+            ? 'Send to AI or Enter shares only this question with OpenAI. Leave out private details. Your plan and earlier messages stay here.'
             : 'Calculations use your current plan in this browser. Nothing is sent to AI.'}
+          {sendOnline && token === null && ' A first-party cookie helps enforce guest limits until midnight UTC.'}
         </div>
         <div className="money-send">
           <span>{question.length} / {maxQuestionLength}</span>
@@ -233,7 +231,7 @@ function Conversation({ plan, token, offline }: { plan: FinancialPlan; token?: s
         </div>
       </section>
       <p className="money-privacy">
-        {!token && 'Demo Mode uses local tools. Online AI explanations are available with a confirmed Planner account. '}
+        {token === null && 'Guest AI has a daily limit. On-device calculations remain available offline. '}
         The last eight exchanges stay in this view until you clear it, leave Money AI or hide the tab.
         {' '}<a target="_blank" rel="noopener noreferrer" href="/privacy.html#money-ai">Money AI privacy</a>
       </p>

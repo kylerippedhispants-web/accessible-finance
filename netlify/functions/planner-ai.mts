@@ -1,9 +1,29 @@
-// A same-origin bridge to the existing signed-in Money AI service. Supabase
-// verifies the user, reserves quota, moderates the question and holds the AI key.
+// The app's guest and account services handle quota, moderation and OpenAI.
+import { randomBytes } from 'node:crypto';
+
 const responseHeaders = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 const json = /^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i;
 const maxQuestionBytes = 4096;
 const maxAnswerBytes = 8192;
+const guestCookie = 'af_money_guest';
+
+// Only a guest's first explicit online submission needs a quota cookie.
+// Require it back before sending anything to the metered guest service.
+function guestIdentity(request: Request, url: URL): string | Response {
+  const secure = url.protocol === 'https:';
+  if (!secure && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return failure(403);
+  const cookie = request.headers.get('cookie')?.split(';').map(value => value.trim())
+    .find(value => value.startsWith(guestCookie + '='));
+  const id = cookie?.slice(guestCookie.length + 1);
+  if (id && /^[a-f0-9]{64}$/.test(id)) return id;
+
+  const reset = new Date();
+  reset.setUTCHours(24, 0, 0, 0);
+  const value = guestCookie + '=' + randomBytes(32).toString('hex') +
+    '; Path=/.netlify/functions/planner-ai; HttpOnly; SameSite=Strict; Expires=' + reset.toUTCString() +
+    (secure ? '; Secure' : '');
+  return new Response(null, { status: 204, headers: { ...responseHeaders, 'Set-Cookie': value } });
+}
 
 function failure(status: number) {
   return new Response(null, {
@@ -64,10 +84,13 @@ export default function plannerAi(request: Request): Promise<Response> {
 // Vite and Netlify supply the same public Planner configuration on the server.
 export async function askMoney(request: Request, env: Record<string, string | undefined>): Promise<Response> {
   if (request.method !== 'POST') return failure(405);
+  const url = new URL(request.url);
   const origin = request.headers.get('origin');
-  if (!origin || origin === 'null' || origin !== new URL(request.url).origin) return failure(403);
+  if (!origin || origin === 'null' || origin !== url.origin) return failure(403);
   const authorization = request.headers.get('authorization');
-  if (!authorization || !/^Bearer [\w.-]+$/i.test(authorization)) return failure(401);
+  const guest = request.headers.get('x-planner-guest') === '1';
+  if (guest && authorization !== null) return failure(400);
+  if (!guest && (!authorization || !/^Bearer [\w.-]+$/i.test(authorization))) return failure(401);
   if (!json.test(request.headers.get('content-type') ?? '') || request.headers.has('content-encoding')) return failure(415);
 
   const project = env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '') ?? '';
@@ -82,13 +105,25 @@ export async function askMoney(request: Request, env: Record<string, string | un
   }
   if (!question) return failure(400);
 
+  const headers: Record<string, string> = {
+    apikey, 'Content-Type': 'application/json', 'X-Money-Assistant': '2',
+  };
+  if (guest) {
+    const installation = guestIdentity(request, url);
+    if (installation instanceof Response) return installation;
+    headers['X-Money-Installation'] = installation;
+  } else if (authorization) {
+    headers.Authorization = authorization;
+  }
+
   // A failed request can consume quota, so never retry on the user's behalf.
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(22_000)]);
   try {
     signal.throwIfAborted();
-    const result = await fetch(project + '/functions/v1/ask-money', {
+    const endpoint = guest ? 'guest-money' : 'ask-money';
+    const result = await fetch(project + '/functions/v1/' + endpoint, {
       method: 'POST', redirect: 'error', credentials: 'omit', signal,
-      headers: { apikey, Authorization: authorization, 'Content-Type': 'application/json', 'X-Money-Assistant': '2' },
+      headers,
       body: JSON.stringify({ question }),
     });
     signal.throwIfAborted();

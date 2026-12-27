@@ -31,8 +31,8 @@ test('demo suggestions answer offline without sending requests, editing the plan
   });
   await openDemoAssistant(page);
   const before = await storedData(page);
-  await expect(page.getByRole('button', { name: 'Online AI' })).toHaveCount(0);
-  await expect(page.getByText('On this device', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Online AI' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: 'On this device' })).toHaveAttribute('aria-pressed', 'true');
   const input = page.getByRole('textbox', { name: 'Your question' });
   await expect(input).toHaveAccessibleDescription(/Nothing is sent to AI/);
   await context.setOffline(true);
@@ -46,6 +46,44 @@ test('demo suggestions answer offline without sending requests, editing the plan
   await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeDisabled();
   expect(await storedData(page)).toEqual(before);
   expect(requests).toEqual([]);
+});
+
+test('a visitor can use Money AI without a Planner account or any automatic submissions', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const calls: string[] = [];
+  await page.route('**/.netlify/functions/planner-ai', async route => {
+    const request = route.request();
+    expect(request.headers().authorization).toBeUndefined();
+    expect(request.headers()['x-planner-guest']).toBe('1');
+    calls.push(request.postData()!);
+    if (calls.length === 1) return route.fulfill({
+      status: 204, headers: { 'set-cookie': 'af_money_guest=' + 'a'.repeat(64) + '; Path=/.netlify/functions/planner-ai; HttpOnly; SameSite=Strict' },
+    });
+    expect((await request.allHeaders()).cookie).toContain('af_money_guest=');
+    if (calls.length === 2) return route.fulfill({ json: { version: 2, intent: 'explain', explanation: 'An example explanation.' } });
+    return route.fulfill({ status: 429 });
+  });
+  await page.goto('/planner/');
+  await page.getByRole('button', { name: 'Try Money AI', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Online AI' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#money-disclosure')).toContainText('OpenAI');
+  await page.getByRole('button', { name: /Explain compound growth/ }).click();
+  const input = page.getByRole('textbox', { name: 'Your question' });
+  const question = await input.inputValue();
+  expect(calls).toHaveLength(0);
+  await page.getByRole('button', { name: 'Send to AI' }).click();
+  await expect(page.locator('.money-latest')).toContainText('An example explanation.');
+  expect(calls.map(body => JSON.parse(body))).toEqual([{ question }, { question }]);
+  await input.fill('What is inflation?');
+  await input.press('Enter');
+  await expect(page.getByText(/question limit was reached/)).toBeVisible();
+  expect(calls).toHaveLength(3);
+  expect(JSON.parse(calls[2])).toEqual({ question: 'What is inflation?' });
+  await page.getByRole('button', { name: 'On this device' }).click();
+  await input.fill('What’s my net worth?');
+  await input.press('Enter');
+  await expect(page.locator('.money-latest')).toContainText('Opening net worth');
+  expect(calls).toHaveLength(3);
 });
 
 test('retirement follow-ups use the baseline and clearing or leaving the chat forgets the comparison', async ({ page }) => {

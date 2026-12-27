@@ -53,6 +53,25 @@ describe('Money AI conversation', () => {
 });
 
 describe('Online planner assistant', () => {
+  it('stops when the guest browser cannot retain its quota cookie', async () => {
+    vi.stubGlobal('fetch', call);
+    call.mockResolvedValue(new Response(null, { status: 204 }));
+    await expect(askOnline(plan, 'What is a bond?', null, new AbortController().signal)).rejects.toThrow(/first-party cookies/);
+    expect(call).toHaveBeenCalledTimes(2);
+    expect(call.mock.calls[0][1]).toMatchObject({
+      credentials: 'same-origin', headers: { 'X-Planner-Guest': '1' },
+    });
+  });
+
+  it('never switches a missing cloud session or rejected account over to the guest quota', async () => {
+    vi.stubGlobal('fetch', call);
+    await expect(askOnline(plan, 'What is a bond?', undefined, new AbortController().signal)).rejects.toThrow();
+    expect(call).not.toHaveBeenCalled();
+    call.mockResolvedValue(new Response(null, { status: 401 }));
+    await expect(askOnline(plan, 'What is a bond?', 'fictional', new AbortController().signal)).rejects.toThrow();
+    expect(call).toHaveBeenCalledTimes(1);
+  });
+
   it('only releases the current question, and gets calculated amounts from the planner', async () => {
     vi.stubGlobal('fetch', call);
     call.mockResolvedValue(Response.json({ intent: 'netWorth', period: 'thisMonth', subject: null, amount: 12345 }));
