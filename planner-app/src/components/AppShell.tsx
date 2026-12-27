@@ -5,6 +5,7 @@ import { usePlanner } from '../state/PlannerContext';
 
 const navigation = [
   { to: '/dashboard', label: 'Dashboard', icon: '⌁' },
+  { to: '/money-ai', label: 'Money AI', icon: '✦' },
   { to: '/guide', label: 'Planning guide', icon: '?' },
   { to: '/income', label: 'Income', icon: '↗' },
   { to: '/expenses', label: 'Expenses', icon: '↙' },

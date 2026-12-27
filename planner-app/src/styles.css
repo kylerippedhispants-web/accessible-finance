@@ -293,6 +293,7 @@ input[readonly] { background: var(--bg-warm); color: var(--ink-2); }
   @media (forced-colors: none) {
     .nav-icon { font-size: 0; }
     .nav-icon::before { content: ''; width: 1.2rem; height: 1.2rem; max-width: 100%; max-height: 100%; background: currentColor; mask: var(--nav-glyph) center / contain no-repeat; }
+    .app-sidebar a[href$="/money-ai"] .nav-icon { --nav-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round' d='M10.5 4c1.6 6.3 2.7 7.4 9 9-6.3 1.6-7.4 2.7-9 9-1.6-6.3-2.7-7.4-9-9 6.3-1.6 7.4-2.7 9-9ZM19 1v7m-3.5-3.5h7'/%3E%3C/svg%3E"); }
     .app-sidebar a[href$="/dashboard"] .nav-icon { --nav-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round' d='M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z'/%3E%3C/svg%3E"); }
     .app-sidebar a[href$="/guide"] .nav-icon { --nav-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round' d='M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4Q16 3 12 6v15'/%3E%3C/svg%3E"); }
     .app-sidebar a[href$="/income"] .nav-icon { --nav-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round' d='M3 18l6-6 4 4 8-10m-7 0h7v7'/%3E%3C/svg%3E"); }
@@ -345,6 +346,21 @@ input[readonly] { background: var(--bg-warm); color: var(--ink-2); }
 
 /* Dashboard */
 .dashboard-header .as-of-card { min-width: 0; padding: .75rem 1rem; border: 1px solid var(--border); background: var(--surface); border-radius: var(--planner-radius); }
+.money-ai-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  margin-top: .8rem;
+  padding: .55rem 1rem;
+  color: var(--forest);
+  background: var(--green-light);
+  border: 1px solid var(--green-border);
+  border-radius: 2rem;
+  font: 630 .9375rem/1.4 var(--sans);
+  text-decoration: none;
+}
+.money-ai-entry:hover { background: var(--lime); }
 .as-of-card span, .as-of-card small { display: block; color: var(--ink-3); font: 520 var(--type-caption)/1.45 var(--sans); }
 .as-of-card strong { display: block; margin: 3px 0; font: 560 var(--type-value)/var(--line-value) var(--sans); font-variant-numeric: tabular-nums; color: var(--green-dark); letter-spacing: -.025em; }
 .tax-warning { justify-content: space-between; align-items: center; margin-bottom: var(--space-24); }

@@ -12,6 +12,32 @@ cloud and release checks below pass.
 Use [NEXT_STEPS.md](NEXT_STEPS.md) for the ordered setup and release checklist,
 and [SUPABASE_VERIFICATION.md](SUPABASE_VERIFICATION.md) for cloud acceptance.
 
+## Money AI
+
+Open **Money AI** from the Planner navigation or the dashboard. Local questions use
+the current plan in memory, including unsaved entries. They work in Demo Mode.
+Retirement and spending comparisons never write a scenario or modify the plan.
+
+For online explanations, use a confirmed Planner account. The same-origin
+`/.netlify/functions/planner-ai` route passes a single submitted question to
+the existing authenticated Supabase `ask-money` function (protocol v2). That
+service verifies the account, enforces the shared account quota and moderates
+questions and answers. The web client accepts plain text or supported local
+calculation requests. The model cannot execute arbitrary actions.
+
+Make the existing public `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
+available at build time and in Netlify's Functions environment. They must point
+to the same project. The OpenAI key stays in the existing Supabase function
+secrets. Never put it in Vite, the client bundle or the website repository.
+`npm run dev` includes the same server handler for local testing. A plain
+static preview has only the on-device tools.
+
+To verify with fictional data, try “When could I retire?”, “Retire at 58” and
+“What about 62?”. In online mode, submit “What is compound growth?” and check
+that the body contains only the question. New chat, navigating away and
+backgrounding the tab clear the conversation. Avoid recording authorization
+headers or question text in diagnostics.
+
 ## Architecture
 
 ```text

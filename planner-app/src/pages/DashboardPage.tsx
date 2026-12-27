@@ -353,6 +353,7 @@ export function DashboardPage() {
           <span className="eyebrow">Financial overview</span>
           <h1>Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, {plan.profile.firstName || 'there'}.</h1>
           <p>See the modeled amount and year on your path to financial independence, then inspect every assumption behind it.</p>
+          <Link className="money-ai-entry" to="/money-ai"><span aria-hidden="true">✦</span> Ask Money AI <span aria-hidden="true">→</span></Link>
         </div>
         <div className="as-of-card"><span>Projection starts</span><strong>{plan.baseYear}</strong><small>End-of-year values · CAD</small></div>
       </header>

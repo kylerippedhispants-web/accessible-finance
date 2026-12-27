@@ -113,3 +113,62 @@ test('successful Google callback opens onboarding without persisting tokens or w
   await expect(page.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: googleLabel, exact: true })).toBeVisible();
 });
+
+test('Money AI sends only the signed-in question and discards a cancelled response', async ({ page, baseURL }) => {
+  const provider = await fakeGoogleProvider(page, baseURL!, 'success');
+  const calls: string[] = [];
+  let finish!: () => void;
+  const pending = new Promise<void>(resolve => { finish = resolve; });
+  await page.route('**/rest/v1/rpc/save_planner_snapshot', route => route.fulfill({ json: 1 }));
+  await page.route('**/.netlify/functions/planner-ai', async route => {
+    const request = route.request();
+    calls.push(request.postData()!);
+    expect(request.method()).toBe('POST');
+    expect(request.headers().authorization).toBe('Bearer ' + provider.accessToken);
+    expect(request.headers().origin).toBe(new URL(baseURL!).origin);
+    if (calls.length === 1) return route.fulfill({ json: { intent: 'income', period: 'thisYear', subject: null } });
+    if (calls.length === 2) return route.fulfill({ json: { version: 2, intent: 'explain', explanation: 'An example explanation.' } });
+    await pending;
+    return route.fulfill({ json: { version: 2, intent: 'explain', explanation: 'Late answer.' } });
+  });
+  await openConfiguredPlanner(page);
+  await page.getByRole('button', { name: googleLabel, exact: true }).click();
+  await page.locator('#onboarding-firstName').fill('PrivateTaylor');
+  await page.locator('#onboarding-income').fill('81234');
+  await page.locator('#onboarding-expenses').fill('34567');
+  await page.getByRole('button', { name: 'See my FIRE estimate' }).click();
+  await page.getByRole('link', { name: 'Ask Money AI', exact: true }).click();
+  const field = page.getByRole('textbox', { name: 'Your question' });
+  await field.fill('What is my net worth?');
+  await field.press('Enter');
+  await expect(page.locator('.money-latest')).toBeVisible();
+  await page.getByRole('button', { name: 'Online AI', exact: true }).click();
+  await page.getByRole('button', { name: /Explain compound growth/ }).click();
+  await expect(field).toHaveValue('Explain compound growth with a simple example.');
+  await field.fill('Email me at test@example.invalid');
+  await field.press('Enter');
+  await expect(page.getByText(/Remove email addresses/)).toBeVisible();
+  expect(calls).toEqual([]);
+  await field.fill('What do I earn?');
+  await field.press('Enter');
+  await expect(page.locator('.money-latest')).toContainText('$81,234');
+  await field.fill('What is the difference between cash flow and net worth?');
+  await page.getByRole('button', { name: 'Send to AI' }).click();
+  await expect(page.locator('.money-latest')).toContainText('An example explanation.');
+  expect(calls.map(body => JSON.parse(body))).toEqual([
+    { question: 'What do I earn?' },
+    { question: 'What is the difference between cash flow and net worth?' },
+  ]);
+  try {
+    await field.fill('What is a bond?');
+    await field.press('Enter');
+    await expect.poll(() => calls.length).toBe(3);
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  } finally {
+    finish();
+  }
+  await page.getByRole('button', { name: 'New chat' }).click();
+  await expect(page.locator('.money-turn')).toHaveCount(0);
+  expect(await page.evaluate(() => [...Object.values(sessionStorage), ...Object.values(localStorage)].join(' ')))
+    .not.toMatch(/What do I earn|An example explanation|What is a bond/);
+});

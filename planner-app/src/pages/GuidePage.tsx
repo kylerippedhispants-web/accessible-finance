@@ -293,6 +293,10 @@ export function GuidePage() {
             <div><h3>Demo Mode</h3><p>Saved demo edits stay in this browser tab and are never uploaded. Unsaved edits remain on this page only. Use fictional information only, because browser storage is not a secure place for personal financial data.</p></div>
           </article>
           <article>
+            <span aria-hidden="true">✦</span>
+            <div><h3>Money AI</h3><p>Ask about your baseline or try a retirement age without changing your plan. Calculations run here. With a confirmed account you can also send one question at a time to OpenAI. Keep private details out of questions and check important answers.</p><Link to="/money-ai" className="text-button">Open Money AI</Link></div>
+          </article>
+          <article>
             <span aria-hidden="true">J</span>
             <div><h3>Downloadable backup</h3><p>Your backup contains your plan and scenarios, but no passwords or sign-in credentials. Keep the file private and share it only with people you choose.</p></div>
           </article>

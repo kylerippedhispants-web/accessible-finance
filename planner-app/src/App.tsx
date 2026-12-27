@@ -6,6 +6,7 @@ import { LandingPage } from './pages/LandingPage';
 import { usePlanner } from './state/PlannerContext';
 
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })));
+const MoneyAIPage = lazy(() => import('./pages/MoneyAIPage').then((module) => ({ default: module.MoneyAIPage })));
 const GuidePage = lazy(() => import('./pages/GuidePage').then((module) => ({ default: module.GuidePage })));
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then((module) => ({ default: module.OnboardingPage })));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })));
@@ -79,6 +80,7 @@ export function App() {
       <Route element={<PlannerGate />}>
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<Suspense fallback={<PlannerRouteLoading />}><DashboardPage /></Suspense>} />
+          <Route path="/money-ai" element={<Suspense fallback={<PlannerRouteLoading />}><MoneyAIPage /></Suspense>} />
           <Route path="/guide" element={<Suspense fallback={<PlannerRouteLoading />}><GuidePage /></Suspense>} />
           <Route path="/income" element={<Suspense fallback={<PlannerRouteLoading />}><IncomePage /></Suspense>} />
           <Route path="/expenses" element={<Suspense fallback={<PlannerRouteLoading />}><ExpensesPage /></Suspense>} />
