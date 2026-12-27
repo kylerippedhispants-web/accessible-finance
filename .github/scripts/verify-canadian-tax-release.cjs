@@ -213,6 +213,67 @@ async function verifyApps(page, base) {
   console.log('PASS: Apps typography, five Google Play links and four Rainy Day Run screenshots', mobile ? 'mobile FR' : 'desktop EN');
 }
 
+async function verifyMoneyAI(page, base) {
+  const mobile = page.viewportSize().width < 1024;
+  // Block and count accidental submissions, even if a future UI change auto-sends.
+  let submissions = 0;
+  await page.route('**/.netlify/functions/planner-ai*', route => {
+    submissions++;
+    return route.abort();
+  });
+  const response = await page.goto(base + '/planner/', { waitUntil: 'domcontentloaded' });
+  assert.equal(response.status(), 200);
+  await page.locator('.summit').evaluate(img => img.decode());
+  const companion = page.locator('#account-access .mobile-companion');
+  assert.match(await companion.innerText(), /More → Website planner/);
+  assert.equal(await companion.locator('a').getAttribute('href'), 'https://play.google.com/store/apps/details?id=ca.accessiblefinance.mobile');
+  if (!process.argv.includes('--local')) await page.locator('.planner-sign-in').waitFor();
+  await page.getByLabel('Choose a fictional example').selectOption('alex');
+  const tryAI = page.getByRole('button', { name: 'Try Money AI', exact: true });
+  const tryDemo = page.getByRole('button', { name: 'Try the fictional demo', exact: true });
+  await tryAI.waitFor();
+  await tryDemo.waitFor();
+  if (mobile) {
+    await tryDemo.tap();
+  } else {
+    await tryAI.click();
+    await page.waitForURL(base + '/planner/money-ai');
+    const online = page.getByRole('button', { name: 'Online AI', exact: true });
+    assert.equal(await online.getAttribute('aria-pressed'), 'true');
+    await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
+  }
+  await page.waitForURL(base + '/planner/dashboard');
+  const trigger = page.getByRole('button', { name: /Explain my FIRE estimate/ });
+  if (mobile) await trigger.tap();
+  else await trigger.click();
+  const panel = page.getByRole('dialog', { name: /Money AI/ });
+  assert.equal(await panel.getByRole('button', { name: 'On this device' }).getAttribute('aria-pressed'), 'true');
+  const latest = panel.getByRole('region', { name: 'Latest answer' });
+  assert.match(await latest.innerText(), /2050/);
+  await panel.getByRole('button', { name: /retire two years earlier/ }).click();
+  assert.equal(await latest.getByRole('heading').innerText(), 'Retiring at age 58 in 2052');
+  assert.ok(await panel.locator('.money-page').evaluate(el =>
+    el.scrollWidth <= el.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth), 'Money AI layout overflow');
+  await page.keyboard.press('Escape');
+  await panel.waitFor({ state: 'detached' });
+  assert.ok(await trigger.evaluate(el => el === document.activeElement), 'Money AI did not restore focus');
+  assert.equal(submissions, 0, 'Money AI submitted a question automatically');
+  console.log('PASS: fictional Planner demo, local FIRE explanation and follow-up', mobile ? 'mobile' : 'desktop');
+}
+
+async function verifyGuestHandshake(base) {
+  // A single cookie-free POST checks runtime configuration. Never return the
+  // new guest cookie to the service: that second request would consume quota.
+  const response = await fetch(base + '/.netlify/functions/planner-ai', {
+    method: 'POST', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(15000),
+    headers: { Origin: base, 'Content-Type': 'application/json', 'X-Planner-Guest': '1' },
+    body: JSON.stringify({ question: 'What is compound growth?' }),
+  });
+  assert.equal(response.status, 204, 'Money AI guest initialization failed');
+  assert.ok(response.headers.get('set-cookie')?.startsWith('af_money_guest='), 'Missing guest cookie');
+  console.log('PASS: Money AI guest initialization on Netlify, no metered request');
+}
+
 async function checkPage(browser, base, options, check) {
   const context = await browser.newContext({ locale: 'en-CA', serviceWorkers: 'block', ...options });
   try {
@@ -255,7 +316,9 @@ async function run() {
         await verifyHomepages(page, origin);
         await verifyApps(page, origin);
       });
+      await checkPage(browser, base, options, verifyMoneyAI);
     }
+    if (!process.argv.includes('--local')) await verifyGuestHandshake(base);
     await checkPage(browser, base, {}, verify);
     console.log('PASS: 430 fictional cases, 13 jurisdictions, English and French, desktop and mobile.');
   } finally {

@@ -20,7 +20,7 @@ function revision(sha) {
 
 const previous = revision('b6d1d5284197539fb206af54c7c92b28e519429b');
 const mobileFix = revision('8e9bb8a0a445662f63e97be2329e84af8c66ce17');
-const release = revision('65428501c24b0ba43de27a821704ccec4563329f');
+const release = revision('04601b33196f025f3309e8ed7fc7fca8b3a9ee3f');
 const knownCovers = [previous.cover, mobileFix.cover, release.cover];
 assert.notEqual(release.tax, previous.tax);
 assert.equal(release.tax, mobileFix.tax);
@@ -37,9 +37,9 @@ async function fetchText(path) {
 
 async function check() {
   // Canada inlines the cover stylesheet. The US homepage links it separately.
-  const [taxPage, home, usHome, css, apps] = await Promise.all([
+  const [taxPage, home, usHome, css, apps, planner, privacy] = await Promise.all([
     fetchText('/tax-calculator'), fetchText('/'), fetchText('/us/'), fetchText('/clarity-home-editorial.css'),
-    fetchText('/apps'),
+    fetchText('/apps'), fetchText('/planner/'), fetchText('/privacy'),
   ]);
   const tax = calculator(taxPage);
   assert.ok([release.tax, previous.tax].includes(tax), 'Unrecognized public calculator');
@@ -50,7 +50,8 @@ async function check() {
   // The earlier redesign already has these hero links and calculator rates.
   // The inlined shared stylesheet and new gallery distinguish the final build.
   const polished = home.includes(release.sharedCss) && apps.includes('id="rainy-day-run"');
-  return tax === release.tax && css === release.cover && home.includes(release.cover) && updated && polished
+  const moneyAI = planner.includes('Compare retirement scenarios with Money AI') && privacy.includes('id="money-ai"');
+  return tax === release.tax && css === release.cover && home.includes(release.cover) && updated && polished && moneyAI
     ? 'current' : 'previous';
 }
 
@@ -64,7 +65,7 @@ async function main() {
         console.log(version);
         return;
       }
-      console.error('Waiting for Netlify to publish both homepages, the Apps gallery and the Canadian tax calculator.');
+      console.error('Waiting for Netlify to publish the homepages, Apps, Planner with Money AI and Canadian tax calculator.');
     } catch (error) {
       if (Date.now() >= deadline) throw error;
       console.error(error.message);
