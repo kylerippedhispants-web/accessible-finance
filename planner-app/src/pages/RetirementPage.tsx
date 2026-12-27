@@ -1,5 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { MoneyInsight } from '../components/MoneyInsight';
 import { FieldValidationScope, MoneyField, NumberField, PercentField, SelectField, ToggleField } from '../components/FormFields';
 import type { FinancialPlan, ManualRetirementBenefit, RetirementSettings } from '../domain';
 import { estimateFireTarget } from '../finance-engine';
@@ -70,6 +71,7 @@ export function RetirementPage() {
     <div className="page retirement-page">
       <header className="page-header">
         <div><span className="eyebrow">Goal &amp; assumptions</span><h1>Retirement</h1><p>These inputs drive your modeled FIRE amount and year. Changes update the estimate, but nothing here is a promise or entitlement calculation.</p></div>
+        {inputsValid && <MoneyInsight topic="Retirement" />}
       </header>
 
       {!inputsValid && <p className="form-status error" role="alert">Correct the highlighted number to update the estimate. Your unfinished edit has not been applied or saved.</p>}

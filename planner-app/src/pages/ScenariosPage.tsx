@@ -1,6 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { MoneyField, NumberField, PercentField, TextField, validateNumberFields } from '../components/FormFields';
 import { ProjectionChart, type DollarView } from '../components/ProjectionChart';
+import { MoneyInsight } from '../components/MoneyInsight';
 import { applyScenarioOverrides, assetCategory, estimateFireTarget, projectFinances, type FireEstimate } from '../finance-engine';
 import type { FinancialPlan, PlanScenario, ScenarioOverrides } from '../domain';
 import { formatCad, formatCadDelta, formatPercent } from '../lib/formatters';
@@ -563,6 +564,7 @@ export function ScenariosPage() {
                 <div><span>{comparedScenario.name} at age {finalBaseline.age}</span><strong>{formatCad(comparisonFinalValue)}</strong></div>
                 <div><span>End-of-plan difference</span><strong>{formatCadDelta(comparisonFinalValue - baselineFinalValue)}</strong></div>
               </div>
+              <MoneyInsight topic="Scenario" scenario={comparedScenario} dollarView={dollarView} />
               <div className="scenario-difference-summary" aria-labelledby="differences-title">
                 <h3 id="differences-title">Differences from baseline</h3>
                 <ul className="scenario-difference-list">
@@ -574,6 +576,7 @@ export function ScenariosPage() {
           ) : (
             <>
               <div className="empty-state chart-empty"><strong>Baseline selected.</strong><p>Choose a saved scenario or preview a new one to compare both projection lines.</p></div>
+              <MoneyInsight topic="Baseline" />
               <ProjectionChart baseline={baseline} dollarView={dollarView} />
             </>
           )}

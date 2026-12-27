@@ -109,3 +109,73 @@
   .money-starters button { padding: .75rem; }
   .money-metrics div { padding: .8rem; }
 }
+
+/* Keep the answer and short follow-ups together inside the Planner sheet. */
+.money-panel .money-page {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+  scroll-padding-block: 1rem;
+}
+.money-panel .money-turn { margin: 0; }
+.money-panel .money-earlier .money-turn { margin-bottom: 1rem; }
+.money-panel .money-latest { scroll-margin: 0; }
+.money-panel .money-answer { padding: 1.15rem; }
+.money-panel .money-answer h2 { text-wrap: pretty; }
+.money-panel .money-answer .money-metrics {
+  display: block;
+  background: var(--chat-tint);
+  border-radius: .85rem;
+  padding: .2rem .85rem;
+  margin: .85rem 0 0;
+}
+.money-panel .money-metrics div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem .75rem;
+  padding: .65rem 0;
+  border-radius: 0;
+}
+.money-panel .money-metrics div + div { border-top: 1px solid var(--chat-rule); }
+.money-panel .money-metrics dd { font-size: 1.15rem; }
+.money-panel .money-detail, .money-panel .money-preview { margin-top: .85rem; }
+.money-followups { margin-top: .85rem; display: grid; gap: .45rem; }
+.money-followups button {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--green-dark);
+  font: 560 .94rem/1.45 var(--sans);
+  border-radius: .9rem;
+  padding: .65rem .9rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  justify-content: space-between;
+  min-height: 44px;
+  text-align: left;
+}
+.money-followups button:hover { border-color: var(--green); background: var(--chat-tint); }
+.money-panel .money-composer { margin: 1rem 0 .5rem; padding: 1rem; }
+.money-panel textarea { font-size: 1rem; min-height: 3rem; min-width: 0; }
+.money-panel .money-modes button { flex: auto; }
+.money-panel .money-privacy { margin-top: .75rem; }
+@media (max-width: 36rem) {
+  .money-panel .money-page { padding: .85rem .85rem max(1.25rem, env(safe-area-inset-bottom)); }
+  .money-panel .money-answer, .money-panel .money-composer { padding: .9rem; border-radius: 1rem; }
+  .money-panel .money-modes button { padding-inline: .6rem; }
+}
+@container insight (width < 18rem) {
+  .money-panel .money-page { padding: 12px; }
+  .money-panel .money-answer, .money-panel .money-composer, .money-panel .money-followups button {
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .money-panel .money-source { gap: 6px; }
+  .money-panel .money-source span { display: none; }
+  .money-panel .money-answer h2 { font-size: 1.1rem; }
+  .money-panel .money-metrics dd { font-size: 1rem; }
+  .money-panel .money-answer .money-metrics { padding: 0 10px; }
+  .money-panel .money-send .button { padding-inline: 12px; }
+}

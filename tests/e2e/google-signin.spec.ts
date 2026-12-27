@@ -127,7 +127,7 @@ test('Money AI sends only the signed-in question and discards a cancelled respon
     expect(request.headers().authorization).toBe('Bearer ' + provider.accessToken);
     expect(request.headers().origin).toBe(new URL(baseURL!).origin);
     if (calls.length === 1) return route.fulfill({ json: { intent: 'income', period: 'thisYear', subject: null } });
-    if (calls.length === 2) return route.fulfill({ json: { version: 2, intent: 'explain', explanation: 'An example explanation.' } });
+    if (calls.length === 2 || calls.length === 4) return route.fulfill({ json: { version: 2, intent: 'explain', explanation: 'An example explanation.' } });
     await pending;
     return route.fulfill({ json: { version: 2, intent: 'explain', explanation: 'Late answer.' } });
   });
@@ -164,11 +164,32 @@ test('Money AI sends only the signed-in question and discards a cancelled respon
     await field.press('Enter');
     await expect.poll(() => calls.length).toBe(3);
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Stopped waiting' })).toBeVisible();
   } finally {
     finish();
   }
   await page.getByRole('button', { name: 'New chat' }).click();
   await expect(page.locator('.money-turn')).toHaveCount(0);
+  expect(calls).toHaveLength(3);
   expect(await page.evaluate(() => [...Object.values(sessionStorage), ...Object.values(localStorage)].join(' ')))
     .not.toMatch(/What do I earn|An example explanation|What is a bond/);
+
+  await page.getByRole('link', { name: 'Income', exact: true }).click();
+  const trigger = page.getByRole('button', { name: /Explain income/ });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: /Money AI/ });
+  await expect(dialog).toContainText('$81,234');
+  await dialog.getByRole('button', { name: 'Online AI', exact: true }).click();
+  await dialog.getByRole('button', { name: /effective tax rate/ }).click();
+  const question = await dialog.getByRole('textbox').inputValue();
+  expect(question).not.toMatch(/PrivateTaylor|81,?234/);
+  expect(calls).toHaveLength(3);
+  await dialog.getByRole('button', { name: 'Send to AI' }).click();
+  await expect(dialog).toContainText('An example explanation.');
+  expect(JSON.parse(calls[3])).toEqual({ question });
+  await dialog.getByRole('button', { name: 'Close Money AI' }).click();
+  await trigger.click();
+  await expect(dialog).toContainText('$81,234');
+  await expect(dialog).not.toContainText('An example explanation.');
+  await expect(dialog.getByRole('button', { name: 'On this device' })).toHaveAttribute('aria-pressed', 'true');
 });

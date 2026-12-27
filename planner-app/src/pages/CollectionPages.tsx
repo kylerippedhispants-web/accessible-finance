@@ -1,4 +1,5 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { MoneyInsight } from '../components/MoneyInsight';
 import {
   ASSET_TYPES,
   DEBT_TYPES,
@@ -206,7 +207,7 @@ function CollectionStatus({ message, dirty }: { message: string | undefined; dir
 interface CollectionHeaderProps {
   headingId: string;
   eyebrow: string;
-  title: string;
+  title: 'Income' | 'Expenses' | 'Assets' | 'Debts';
   description: string;
   count: number;
   singular: string;
@@ -232,6 +233,7 @@ function CollectionHeader({
         <span className="eyebrow">{eyebrow}</span>
         <h1 id={headingId}>{title}</h1>
         <p>{description}</p>
+        <MoneyInsight topic={title} />
       </div>
       <div className="collection-toolbar">
         <span className="collection-count" aria-live="polite">

@@ -14,9 +14,16 @@ and [SUPABASE_VERIFICATION.md](SUPABASE_VERIFICATION.md) for cloud acceptance.
 
 ## Money AI
 
-Open **Money AI** from the Planner navigation or the dashboard. Local questions use
-the current plan in memory, including unsaved entries. They work in Demo Mode.
-Retirement and spending comparisons never write a scenario or modify the plan.
+Open **Money AI** from the Planner navigation or the dashboard. The **Explain**
+buttons open a panel alongside the current page. Its first answer runs locally,
+using the plan in memory, including applied changes awaiting save. An unfinished
+form stays open and its draft is excluded. Closing the panel clears the chat.
+
+On the dashboard and in Scenarios, the comparison follows the active preview and
+dollar display. Follow-ups use that preview as their starting point. After asking
+about another retirement age in the what-if panel, the user can explicitly preview
+that age on the slider. This keeps other slider positions and leaves the baseline
+and saved scenarios alone. These features also work in Demo Mode.
 
 Choose **Try Money AI** on the landing page for guest access without an account.
 Opening the page sends no question. The same-origin `/.netlify/functions/planner-ai`

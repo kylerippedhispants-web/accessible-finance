@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FireOverview } from '../components/FireOverview';
+import { MoneyInsight } from '../components/MoneyInsight';
 import { ProjectionChart, type DollarView } from '../components/ProjectionChart';
 import { buildFireOverviewModel } from '../dashboard/fireMetrics';
 import {
@@ -263,6 +264,7 @@ export function DashboardPage() {
   const [dollarView, setDollarView] = useState<DollarView>('real');
   const [syntheticAssetId] = useState(() => crypto.randomUUID());
   const [whatIf, setWhatIf] = useState<WhatIfValues>(() => initialWhatIf(plan, minimumWhatIfAge, maximumWhatIfAge));
+  const ageSlider = useRef<HTMLInputElement>(null);
   const [scenarioName, setScenarioName] = useState('');
   const [scenarioNotice, setScenarioNotice] = useState<string>();
 
@@ -320,6 +322,15 @@ export function DashboardPage() {
     setWhatIf(initialWhatIf(plan, minimumWhatIfAge, maximumWhatIfAge));
     setScenarioNotice(undefined);
   };
+
+  function previewAge(age: number) {
+    if (age < minimumWhatIfAge || age > maximumWhatIfAge) return;
+    updateWhatIf('retirementAge', age);
+    requestAnimationFrame(() => {
+      ageSlider.current?.focus({ preventScroll: true });
+      ageSlider.current?.scrollIntoView({ block: 'center' });
+    });
+  }
 
   const saveScenario = () => {
     const name = scenarioName.trim() || 'New what-if scenario';
@@ -503,26 +514,27 @@ export function DashboardPage() {
               : whatIfTransition
                 ? `${formatCad(dollarView === 'real' ? whatIfTransition.realOpeningModeledWithdrawableAssets : whatIfTransition.openingModeledWithdrawableAssets)} of opening modeled-withdrawable assets in ${dollarView === 'real' ? 'today’s' : 'nominal'} dollars. ${firstWhatIfShortfall ? `The first unfunded year is ${firstWhatIfShortfall.year}.` : `The screen runs through age ${finalComparison.age}.`}`
                 : 'Choose a retirement age inside the projection horizon.'}</p>
+            <MoneyInsight topic="What if" scenario={overrides} dollarView={dollarView} previewAge={previewAge} />
           </div>
           <div className="slider-grid">
             <label>
-              <span><strong>Retirement age</strong><output>{whatIf.retirementAge}</output></span>
-              <input type="range" min={minimumWhatIfAge} max={maximumWhatIfAge} value={whatIf.retirementAge} aria-valuetext={`Age ${whatIf.retirementAge}`} onChange={(event) => updateWhatIf('retirementAge', Number(event.target.value))} />
+              <span><strong>Retirement age</strong><span className="slider-value" aria-hidden="true">{whatIf.retirementAge}</span></span>
+              <input ref={ageSlider} type="range" min={minimumWhatIfAge} max={maximumWhatIfAge} value={whatIf.retirementAge} aria-valuetext={`Age ${whatIf.retirementAge}`} onChange={(event) => updateWhatIf('retirementAge', Number(event.target.value))} />
             </label>
             <label>
-              <span><strong>Investment return</strong><output>{whatIf.investmentReturn.toFixed(1)}%</output></span>
+              <span><strong>Investment return</strong><span className="slider-value" aria-hidden="true">{whatIf.investmentReturn.toFixed(1)}%</span></span>
               <input type="range" min={-5} max={12} step={0.25} value={whatIf.investmentReturn} aria-valuetext={`${whatIf.investmentReturn.toFixed(2)} percent`} onChange={(event) => updateWhatIf('investmentReturn', Number(event.target.value))} />
             </label>
             <label>
-              <span><strong>Inflation</strong><output>{whatIf.inflation.toFixed(1)}%</output></span>
+              <span><strong>Inflation</strong><span className="slider-value" aria-hidden="true">{whatIf.inflation.toFixed(1)}%</span></span>
               <input type="range" min={0} max={8} step={0.25} value={whatIf.inflation} aria-valuetext={`${whatIf.inflation.toFixed(2)} percent`} onChange={(event) => updateWhatIf('inflation', Number(event.target.value))} />
             </label>
             <label>
-              <span><strong>Annual retirement spending</strong><output>{formatCad(whatIf.retirementSpending)}</output></span>
+              <span><strong>Annual retirement spending</strong><span className="slider-value" aria-hidden="true">{formatCad(whatIf.retirementSpending)}</span></span>
               <input type="range" min={0} max={Math.max(150_000, whatIf.retirementSpending)} step={1_000} value={whatIf.retirementSpending} aria-valuetext={formatCad(whatIf.retirementSpending)} onChange={(event) => updateWhatIf('retirementSpending', Number(event.target.value))} />
             </label>
             <label>
-              <span><strong>Monthly investment contribution</strong><output>{formatCad(whatIf.monthlyContribution)}</output></span>
+              <span><strong>Monthly investment contribution</strong><span className="slider-value" aria-hidden="true">{formatCad(whatIf.monthlyContribution)}</span></span>
               <input type="range" min={0} max={10_000} step={100} value={whatIf.monthlyContribution} aria-valuetext={`${formatCad(whatIf.monthlyContribution)} per month`} onChange={(event) => updateWhatIf('monthlyContribution', Number(event.target.value))} />
             </label>
           </div>

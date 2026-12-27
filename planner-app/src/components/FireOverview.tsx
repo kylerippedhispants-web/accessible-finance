@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { MoneyInsight } from './MoneyInsight';
 import type { FinancialPlan } from '../domain';
 import type { FireOverviewModel } from '../dashboard/fireMetrics';
 import { formatCad, formatCadMetric, formatPercent } from '../lib/formatters';
@@ -66,6 +67,7 @@ export function FireOverview({
                 : `No tested retirement year funds every modeled cash flow through age ${estimate.horizonAge}.`}</p>
             </>
           )}
+          <MoneyInsight topic="FIRE" />
         </div>
 
         <div className="fire-amount-answer">

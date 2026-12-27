@@ -20,17 +20,27 @@ export default defineConfig({
             res.end();
           });
         });
-        // Keep development on the same tokens and font URLs as the static build.
-        for (const file of ['clarity.css', 'type-scale.css', 'Logo-256.png']) {
-          server.middlewares.use('/' + file, (_request, response, next) => {
-            const stream = createReadStream(resolve(import.meta.dirname, file));
-            stream.on('open', () => {
-              response.setHeader('Content-Type', file.endsWith('.png') ? 'image/png' : 'text/css; charset=utf-8');
-              stream.pipe(response);
+        // The Planner links directly to the site's Money AI privacy section.
+        const sharedAssets = {
+          'text/css; charset=utf-8': ['clarity.css', 'type-scale.css', 'site-language.css', 'site-region.css', 'site-polish.css'],
+          'text/javascript; charset=utf-8': ['site-language.js', 'site-region.js', 'site-shell.js'],
+          'text/html; charset=utf-8': ['privacy.html'],
+          'image/png': ['Logo-256.png'],
+          'image/jpeg': ['assets/flags/ca.jpg'],
+          'image/svg+xml': ['assets/flags/us.svg', 'assets/auth/google-signin-light.svg'],
+        };
+        for (const [contentType, files] of Object.entries(sharedAssets)) {
+          for (const file of files) {
+            server.middlewares.use('/' + file, (_request, response, next) => {
+              const stream = createReadStream(resolve(import.meta.dirname, file));
+              stream.on('open', () => {
+                response.setHeader('Content-Type', contentType);
+                stream.pipe(response);
+              });
+              stream.on('error', next);
+              response.on('close', () => stream.destroy());
             });
-            stream.on('error', next);
-            response.on('close', () => stream.destroy());
-          });
+          }
         }
         server.middlewares.use('/assets/fonts/', (request, response, next) => {
           const pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
