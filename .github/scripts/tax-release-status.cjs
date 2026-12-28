@@ -26,6 +26,17 @@ assert.notEqual(release.tax, previous.tax);
 assert.equal(release.tax, mobileFix.tax);
 assert.notEqual(release.cover, mobileFix.cover);
 
+// Netlify pretty URLs can rewrite both the path and the attribute quotes.
+function hasFireLink(html, target) {
+  const links = html.matchAll(/<a\b[^>]*?\shref\s*=\s*(["'])([^"']*)\1[^>]*>\s*FIRE Calculator\s*<svg\b/gi);
+  return [...links].some(match => match[2].endsWith('#fire-' + target));
+}
+
+assert.ok(hasFireLink('<a href="fire.html#fire-calculator">FIRE Calculator <svg>', 'calculator'));
+assert.ok(hasFireLink("<a class='btn-primary' href='/us/fire#fire-planner'>FIRE Calculator <svg>", 'planner'));
+assert.ok(!hasFireLink("<a href='/us/fire#fire-planner'>FIRE Calculator <svg>", 'calculator'));
+assert.ok(!hasFireLink("<a href='/fire#fire-calculator'>Try the planner <svg>", 'calculator'));
+
 async function fetchText(path) {
   const response = await fetch('https://accessible-finance.com' + path, {
     headers: { 'Cache-Control': 'no-cache' },
@@ -46,7 +57,7 @@ async function check() {
   assert.ok(knownCovers.includes(css), 'Unrecognized public cover stylesheet');
   assert.ok(knownCovers.some(cover => home.includes(cover)), 'Unrecognized Canadian cover');
   // The previous hero label shared this stylesheet. Check the actual links too.
-  const updated = [home, usHome].every(html => /<a\b[^>]*href="[^"]*#fire-(?:calculator|planner)"[^>]*>\s*FIRE Calculator\s*<svg\b/i.test(html));
+  const updated = hasFireLink(home, 'calculator') && hasFireLink(usHome, 'planner');
   // The earlier redesign already has these hero links and calculator rates.
   // The inlined shared stylesheet and new gallery distinguish the final build.
   const polished = home.includes(release.sharedCss) && apps.includes('id="rainy-day-run"');

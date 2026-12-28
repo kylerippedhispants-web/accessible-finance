@@ -1,7 +1,7 @@
 name: Accessible Finance homepage and tax release (December 27, 2026)
 
 on:
-  # The setup push rehearses the checks without publishing.
+  # Pushes never publish. On release day a checker fix can verify the existing deployment.
   push:
     branches: [master]
     paths:
@@ -42,12 +42,12 @@ jobs:
           version=$(node .github/scripts/tax-release-status.cjs)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Public homepages, Apps, Planner, Money AI and tax calculator: $version" >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$GITHUB_EVENT_NAME" == schedule && "$(TZ=America/Toronto date +%F)" == 2026-12-27 ]]; then
+          if [[ "$(TZ=America/Toronto date +%F)" == 2026-12-27 && ( "$GITHUB_EVENT_NAME" == schedule || "$version" == current ) ]]; then
             echo "release_day=true" >> "$GITHUB_OUTPUT"
           else
             echo "Rehearsal only. No production push." >> "$GITHUB_STEP_SUMMARY"
           fi
-          if [[ "$version" == previous ]]; then
+          if [[ "$version" == previous || "$GITHUB_EVENT_NAME" == push ]]; then
             # Avoid publishing unrelated changes if master advances before the reset.
             git diff --exit-code --stat 04601b33196f025f3309e8ed7fc7fca8b3a9ee3f HEAD -- . \
               ':(exclude).github/workflows/canadian-tax-release.yml' \
